@@ -1,0 +1,115 @@
+Производный текст из Maxsus_auksion_batafsil_va_jarayon_sxemalari.docx; при расхождении проверять оригинал.
+
+MAXSUS AUKSION
+Yirik davlat korxonalari tomonidan ishlar va xizmatlarni xarid qilish mexanizmi
+Infografika va 2026-yil 10-noyabrdagi Vazirlar Mahkamasi qarori loyihasi asosida tayyorlangan batafsil tavsif hamda jarayon sxemalari. Qaror loyihasi yakuniy normativ hujjat emas.
+1. Asosiy ko‘rsatkichlar
+Ko‘rsatkich | Mazmun
+Boshlanish sanasi | 2027-yil 1-yanvar (loyiha)
+Buyurtmachilar | Ro‘yxatdagi 21 ta yirik davlat korxonasi
+Xarid predmeti | Ishlar va xizmatlar
+Ishtirokchilar | O‘zbekiston Respublikasi rezidentlari
+E’lon muddati | Auksion boshlanishidan kamida 2 ish kuni oldin
+Narx chegarasi | Shartnoma qiymatiga cheklov yo‘q
+Vositachilik yig‘imi | Buyurtmachi va ishtirokchining har biridan boshlang‘ich narxning 0,5%
+Zakalat | Infografikada har ikki tomon uchun 3% ko‘rsatilgan; yakuniy tartib bilan tekshiriladi
+G‘olib | Eng past narx taklif etgan ishtirokchi
+2. Dastlabki ro‘yxat (Long list)
+Ishtirokchi tanlangan operator orqali dastlabki ro‘yxatga kirish uchun ariza yuboradi.
+Operatorlararo almashinuv orqali ariza va ishtirokchi ma’lumotlari yagona tartibda yuritiladi.
+Infografikaga ko‘ra arizani ko‘rib chiqish muddati 5 ish kuni.
+Korxona holati, soliq qarzdorligi, bankrotlik, insofsiz ijrochilar reyestri va tegishli cheklovlar tekshiriladi.
+Faoliyat turiga ko‘ra litsenziya, ruxsatnoma, malakali xodimlar va texnika ma’lumotlari olinadi.
+Long listga kiritish, rad etish, ma’lumotlarni yangilash va qaror tarixini saqlash nazarda tutiladi.
+3. Avtomatik reyting
+Infografikada reyting 24 oylik ma’lumotlar asosida 100 ballik tizimda hisoblanishi ko‘rsatilgan.
+Mezon | Mazmun
+1 | Tegishli klassifikator kodi bo‘yicha bajarilgan shartnomalar ulushi
+2 | Shartnomalarni o‘z vaqtida bajarish darajasi
+3 | Ishtirokchi aybi bilan bekor qilingan shartnomalar ulushi
+4 | G‘oliblikdan keyin shartnoma tuzishdan bosh tortish holatlari
+Reytingni davriy qayta hisoblash, ma’lumot manbasini belgilash, operatorlar bilan sinxronlash va hisoblash tarixini saqlash kerak.
+4. Komissiya va saralangan ro‘yxat (Short list)
+Infografikada komissiya tarkibi 26 ovozli a’zo sifatida ko‘rsatilgan.
+Komissiya yig‘ilishlari har oyning 1-kuni o‘tkazilishi ko‘rsatilgan.
+60–100 ball: saralash uchun komissiyaga taqdim etish.
+40–59 ball: qo‘shimcha ma’lumotlar asosida ko‘rib chiqish.
+0–39 ball: Short listga kiritmaslik.
+Komissiya elektron ovoz berish orqali klassifikator kodi kesimida qaror qabul qiladi.
+Short list va komissiya qarorlari barcha tegishli operatorlarga uzatiladi.
+5. Maxsus auksion e’lonini yaratish
+E’lonni faqat vakolatli yirik davlat korxonasi yaratadi.
+Xarid predmeti, ish/xizmat hajmi, klassifikator kodi, texnik topshiriq, bajarish muddati va joyi, boshlang‘ich narx va shartnoma loyihasi kiritiladi.
+E’lon komplayens-nazorat bosqichidan, so‘ng operator moderatsiyasidan o‘tadi.
+Tasdiqlangan e’lon barcha operatorlar tizimlarida e’lon qilinadi.
+Auksion boshlanishigacha kamida 2 ish kuni saqlanishi nazorat qilinadi.
+6. Savdo va g‘olibni aniqlash
+Faqat tegishli klassifikator bo‘yicha Short listdagi ishtirokchilar narx taklifi bera oladi.
+Auksion boshlang‘ich narxni pasaytirish tamoyili asosida ishlaydi.
+Takliflar operatorlar o‘rtasida real vaqt rejimida almashiladi.
+Har bir yangi taklif amaldagi eng past narxdan past bo‘lishi kerak.
+Kamida ikki ishtirokchidan taklif bo‘lmasa, auksion o‘tkazilmagan hisoblanadi.
+Auksion yakunida eng past narx avtomatik g‘olib deb belgilanadi; teng narxda asosiy operator qayd vaqti hisobga olinadi.
+7. HKKP: zakalat va vositachilik yig‘imi
+Infografikada buyurtmachi va ishtirokchi uchun 3% zakalat, shuningdek 0,5% vositachilik yig‘imi keltirilgan. Qaror loyihasining 4-bandida vositachilik yig‘imi boshlang‘ich narxning 0,5 foizi ekanligi ko‘rsatilgan.
+Zakalat va yig‘im hisoblash, band qilish, yechish va qaytarish operatsiyalari alohida yuritiladi.
+Narx 20% yoki undan ko‘proq pasayganda qo‘shimcha zakalat mexanizmi loyihadagi aniq qoidalar bo‘yicha sozlanadi.
+G‘olib bo‘lmagan ishtirokchilar mablag‘ini blokdan chiqarish va g‘olib zakalatini saqlash shartlari reglament bilan tekshiriladi.
+Operatorlararo HKKP holatlari takroriy bloklashning oldini oladigan tarzda sinxronlanadi.
+8. Shartnoma, ijro va nazorat
+G‘olib narxi bo‘yicha elektron shartnoma shakllantiriladi.
+To‘lov bajarilgan ishlar yoki ko‘rsatilgan xizmatlar natijasi asosida, zaruratga ko‘ra bosqichma-bosqich amalga oshiriladi.
+Dalolatnomalar, to‘lovlar, ijro muddati va holatlari tizimda saqlanadi.
+Bekor qilishda sabab, aybdor taraf va tasdiqlovchi hujjatlar qayd etiladi.
+Infografikada ishtirokchi izohi uchun 5 ish kuni ko‘rsatilgan.
+Komplayens tuzilmalari, Hisob palatasi va moliyaviy nazorat organlari vakolatlari doirasida monitoring yuritadi.
+9. Short listdan chiqarish va e’tiroz
+Ishtirokchining reytingi, reyestr holati va shartnoma ijrosiga ko‘ra Short list maqomi qayta ko‘rib chiqiladi.
+Infografikada e’tiroz bildirish uchun 10 ish kuni va qayta ko‘rib chiqish uchun 5 ish kuni ko‘rsatilgan.
+E’tiroz, ilova hujjatlar, komissiya qarori va o‘zgarishlar tarixi saqlanadi.
+10. Operatorlararo axborot almashinuvi
+E’lon, moderatsiya va e’lon holatlari.
+Long list, Short list, reyting va komissiya qarorlari.
+Narx takliflari, ularning vaqt belgilari va auksion natijalari.
+Zakalat va yig‘imlar, shartnomalar va ijro holatlari.
+Audit jurnali, xatoliklarni qayta ishlash va takroriy so‘rovlarni nazorat qilish.
+11. Jarayon sxemasi — to‘liq asosiy oqim
+1. Ishtirokchi → Long list uchun ariza
+↓
+2. Ma’lumotlar tekshiruvi → Long list
+↓
+3. 24 oylik ma’lumotlar → avtomatik reyting
+↓
+4. Komissiya → Short list qarori
+↓
+5. Buyurtmachi → maxsus auksion e’loni
+↓
+6. Komplayens → operator moderatsiyasi
+↓
+7. Barcha operatorlarda e’lonni joylashtirish
+↓
+8. Short list ishtirokchilari → narx takliflari
+↓
+9. Eng past narxni aniqlash → g‘olib
+↓
+10. Elektron shartnoma → ijro va hisob-kitob
+↓
+11. Monitoring → yakunlash
+↓
+Izoh: takliflar yetarli bo‘lmagan holatda auksion “O‘tkazilmadi” natijasi bilan yakunlanadi va qayta e’lon qilish jarayoni boshlanishi mumkin.
+12. Jarayon sxemasi — qaror nuqtalari
+Shart | Ha | Yo‘q
+Long list tekshiruvlaridan o‘tdimi? | Reytingga o‘tadi | Rad etish / ma’lumotni to‘ldirish
+Short listga kiritildimi? | Auksionda qatnashish huquqi | Narx taklifini berolmaydi
+E’lon tasdiqlandimi? | Barcha operatorlarda e’lon | Tuzatish uchun qaytariladi
+Kamida 2 taklif bormi? | G‘olib aniqlanadi | Auksion o‘tkazilmadi
+Shartnoma bajarildimi? | Yakunlash va hisob-kitob | Bekor qilish / nizoni ko‘rib chiqish
+13. Dasturchilar uchun modullar
+Long list arizalari va tekshiruvlar
+Avtomatik reyting va hisoblash tarixi
+Komissiya kabineti va Short list
+E’lon yaratish, moderatsiya va auksion dvijogi
+HKKP, zakalat, qo‘shimcha zakalat va komissiya
+Shartnoma, ijro, bekor qilish va e’tiroz
+Operatorlararo API, monitoring va audit
+Manbalar: foydalanuvchi taqdim etgan “Maxsus auksion” infografikasi va “Qaror loyihasi (10.11.2026)” PDF. Infografika va loyiha yakuniy huquqiy hujjat emas; tafsilotlar tasdiqlangan tahrir bilan solishtirilishi lozim.

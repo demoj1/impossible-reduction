@@ -1,0 +1,18 @@
+# Distribution Trade System
+
+Проектирование распределённых специальных аукционов: центральный портал (ЦП) и равноправные операторы закупочных площадок.
+
+Начни с [текущего состояния](doc/overview.md). Правила ведения проекта — [AGENTS.md](AGENTS.md).
+
+- [Входящие материалы](incoming/README.md): оригиналы, происхождение, недостающие источники.
+- [Словарь](GLOSSARY.md).
+- [Модель сущностей](doc/model/entities.md) и [состояния и операции](doc/model/lifecycles.md).
+- [Интеграции](doc/integrations/README.md).
+- [Вопросы](doc/questions/README.md).
+- [Архитектурные решения](doc/adr/README.md).
+- [Сценарии проверки модели](doc/scenarios/README.md).
+- [Разбор документов EBIRJA](doc/research/ebirja.md).
+- [Схемы](doc/diagrams/README.md).
+- [Шаблоны](doc/templates/README.md).
+
+Это проектная документация. Реализация, API и требования нормативного документа пока не утверждены.

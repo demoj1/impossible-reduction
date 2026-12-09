@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="710" viewBox="0 0 1240 710">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#526079"/></marker>
+    <style>
+      text {font-family:DejaVu Sans,sans-serif;fill:#22304a;text-anchor:middle;font-size:17px}
+      .title {font-size:26px;font-weight:bold}
+      .head {font-size:21px;font-weight:bold}
+      .small {font-size:14px;fill:#5c6980}
+      .box {stroke-width:2;rx:14}
+      .link {fill:none;stroke:#526079;stroke-width:2;marker-start:url(#arrow);marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1240" height="710" fill="#fff"/>
+  <text x="620" y="42" class="title">Специальный аукцион · границы систем</text>
+  <text x="620" y="72" class="small">Рабочий набросок: ЦП координирует, распределение владения данными уточняем</text>
+  <rect x="25" y="110" width="355" height="420" class="box" fill="#f5f8ff" stroke="#9bb5e0"/>
+  <text x="202" y="146" class="head">XT / tpro</text>
+  <rect x="50" y="170" width="305" height="75" class="box" fill="#fff" stroke="#9bb5e0"/>
+  <text x="202" y="201">Наши интерфейсы и процессы</text>
+  <text x="202" y="227" class="small">Торги · договоры · исполнение</text>
+  <path d="M202 251 V279" class="link"/>
+  <rect x="50" y="285" width="305" height="103" class="box" fill="#e6eeff" stroke="#678ed0"/>
+  <text x="202" y="315">Общая модель данных</text>
+  <text x="202" y="341" class="small">Независима от оператора</text>
+  <text x="202" y="367" class="small">Локальная копия · общий ID ↔ наш ID</text>
+  <path d="M202 394 V424" class="link"/>
+  <rect x="50" y="430" width="305" height="70" class="box" fill="#fff3d4" stroke="#d5a649"/>
+  <text x="202" y="459">Адаптер XT</text>
+  <text x="202" y="484" class="small">Преобразование · доставка · повторы</text>
+  <rect x="460" y="110" width="320" height="420" class="box" fill="#f2faf5" stroke="#87b99a"/>
+  <text x="620" y="146" class="head">Центральный портал</text>
+  <rect x="485" y="190" width="270" height="100" class="box" fill="#e0f3e7" stroke="#71a888"/>
+  <text x="620" y="232">Координатор</text>
+  <text x="620" y="263" class="small">Общий процесс и его правила</text>
+  <path d="M620 296 V331" class="link"/>
+  <rect x="485" y="337" width="270" height="85" class="box" fill="#fff" stroke="#71a888"/>
+  <text x="620" y="372">Данные ЦП</text>
+  <text x="620" y="399" class="small">Состав и владельцев уточняем</text>
+  <text x="620" y="477" class="small">Команды ↔ подтверждения / события</text>
+  <path d="M361 459 H454" class="link"/>
+  <rect x="860" y="110" width="355" height="420" class="box" fill="#f8f6fc" stroke="#b6a4ce"/>
+  <text x="1037" y="146" class="head">Биржа / другой оператор</text>
+  <rect x="885" y="190" width="305" height="100" class="box" fill="#fff" stroke="#b6a4ce"/>
+  <text x="1037" y="233">Его интерфейсы</text>
+  <text x="1037" y="260">и процессы</text>
+  <path d="M1037 296 V326" class="link"/>
+  <rect x="885" y="332" width="305" height="62" class="box" fill="#eee8f7" stroke="#b6a4ce"/>
+  <text x="1037" y="369">Данные оператора</text>
+  <path d="M1037 400 V424" class="link"/>
+  <rect x="885" y="430" width="305" height="70" class="box" fill="#fff3d4" stroke="#d5a649"/>
+  <text x="1037" y="471">Адаптер оператора</text>
+  <path d="M786 459 H879" class="link"/>
+  <rect x="25" y="555" width="1190" height="130" rx="14" fill="#f5f6f8" stroke="#d8dce4"/>
+  <text x="620" y="586" class="head">Следующий шаг — карта сущностей и владельцев</text>
+  <text x="620" y="616">Участник · квалификация · допуск · рейтинг · аукцион · ставка · обеспечение · договор · исполнение · спор</text>
+  <text x="620" y="653" class="small">Для каждой: кто владеет оригиналом → кто меняет → кто получает события → кто хранит копию</text>
+</svg>
