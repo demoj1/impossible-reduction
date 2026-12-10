@@ -14,6 +14,13 @@
 Владение допуском — [Q-006](../../questions/Q-006-admission-owner.md).
 Композитный ID — [Q-007](../../questions/Q-007-auction-id.md).
 
+## Предложения для согласования
+
+- [RFC-001](../../proposals/RFC-001-auction-state.md) — место чтения/хранения состояния; [сравнение вариантов](../../research/auction-state-placement.md) · см. сравнение.
+- [RFC-002](../../proposals/RFC-002-websocket.md) — прямой WebSocket без общего брокера; обязательный idempotency_key остаётся частью обмена · по ADR-003 и предложению [SRC-008](../../../incoming/session/2026-12-10-api-websocket-rfc.md).
+
+Оба RFC в review, формат транспорта и хранения пока не согласован всеми. Детали Q-012 остаются отдельным предметом; листы голосования RFC не дублируем здесь.
+
 ## Сбор форматов
 
 У каждого оператора одинаковая структура: formats/, schemas/, examples/, mapping.md, transport.md.

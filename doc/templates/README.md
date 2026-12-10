@@ -1,6 +1,7 @@
 # Шаблоны
 
 - [Вопрос](question.md)
+- [RFC — предложение для общего согласования](proposal.md)
 - [ADR](adr.md)
 - [ВТР — требование регулятора](regulator-requirement.md)
 - [Сущность](entity.md)

@@ -16,6 +16,8 @@
 
 ## Что уже есть
 
+- [Сравнение API мастера и локальных копий](research/auction-state-placement.md) — инженерная оценка по обсуждению; [RFC-001](proposals/RFC-001-auction-state.md) и [ADR-004](adr/ADR-004-auction-state-api.md) предлагают API по умолчанию, [RFC-002](proposals/RFC-002-websocket.md) — прямой WebSocket. Всё требует подтверждения четырёх участников · см. [SRC-008](../incoming/session/2026-12-10-api-websocket-rfc.md).
+
 - [Организации Hayotbirja для торгов](integrations/platforms/hayotbirja/formats/organizations.md): минимальные поля, branches и источники. [Q-010](questions/Q-010-company-matching.md) — сопоставление компаний с учётом филиалов.
 
 - [101 ВТР из проекта ПКМ](requirements/regulator/README.md): все пункты полученных приложений 1–6, [покрытие источника](requirements/regulator/coverage.md), перечни 21 заказчика и 83 работ/услуг. Приложение 7 остаётся пробелом.
