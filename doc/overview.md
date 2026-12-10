@@ -2,25 +2,25 @@
 
 Обновлено: 2026-12-10.
 
-Текущая позиция проекта: у каждой площадки свой мини-ЦП; создатель аукциона объявляет себя мастером и ведёт аукцион. Участники — UZEX, EBIRJA, Hayotbirja, Cooperation. Общее межоператорское согласование ещё не проведено.
+Текущая позиция проекта: у каждой площадки свой мини-ЦП; создатель аукциона объявляет себя мастером и ведёт аукцион. Операторы — UZEX, EBIRJA, Hayotbirja, Cooperation. Решения сейчас принимает проект; операторы подключаются по мере работы, итоговое ТЗ и протокол согласуются вместе — [порядок](participants.md). Решений проекта по вопросам и позиций операторов пока нет.
 
 Две основные сущности — допуск и закупка. Владение допуском при нескольких мини-ЦП — [Q-006](questions/Q-006-admission-owner.md). Прежняя схема единственного ЦП и ADR-001 требуют пересмотра; они отражают предыдущую итерацию.
 
 Исторические границы: [ADR-001](adr/ADR-001-central-portal.md). Источники: [реестр](../incoming/README.md).
 
-Мастерство площадки создания для отдельного аукциона оформлено в [ADR-002](adr/ADR-002-auction-master.md); межоператорское согласование ожидается.
+Мастерство площадки создания для отдельного аукциона оформлено в [ADR-002](adr/ADR-002-auction-master.md); он остаётся proposed — решение проекта не принято.
 
-Модель обмена — [ADR-003](adr/ADR-003-command-event-read.md): команды и события с уникальным ключом, повторы отправителем, дедупликация получателем; обычное чтение актуальных данных без всеобщего журнала состояний. [Контракт](integrations/platforms/exchange.md) пока черновой, [Q-012](questions/Q-012-operation-delivery.md) открыт для всех участников.
+Модель обмена — [ADR-003](adr/ADR-003-command-event-read.md): команды и события с уникальным ключом, повторы отправителем, дедупликация получателем; обычное чтение актуальных данных без всеобщего журнала состояний. [Контракт](integrations/platforms/exchange.md) пока черновой, ADR-003 остаётся proposed, [Q-012](questions/Q-012-operation-delivery.md) открыт.
 
-Сейчас собираем [форматы площадок](integrations/platforms/README.md). Каждый вопрос согласуют все [участники](participants.md).
+Сейчас собираем [форматы площадок](integrations/platforms/README.md). Порядок принятия решений и операторы — в [участниках](participants.md).
 
 ## Что уже есть
 
-- [Сравнение API мастера и локальных копий](research/auction-state-placement.md) — инженерная оценка по обсуждению; [RFC-001](proposals/RFC-001-auction-state.md) и [ADR-004](adr/ADR-004-auction-state-api.md) предлагают API по умолчанию, [RFC-002](proposals/RFC-002-websocket.md) — прямой WebSocket. Всё требует подтверждения четырёх участников · см. [SRC-008](../incoming/session/2026-12-10-api-websocket-rfc.md).
+- [Сравнение API мастера и локальных копий](research/auction-state-placement.md) — инженерная оценка по обсуждению; [RFC-001](proposals/RFC-001-auction-state.md) и [ADR-004](adr/ADR-004-auction-state-api.md) предлагают API по умолчанию, [RFC-002](proposals/RFC-002-websocket.md) — прямой WebSocket. Решения проекта по ним нет · см. [SRC-008](../incoming/session/2026-12-10-api-websocket-rfc.md).
 
 - [Организации Hayotbirja для торгов](integrations/platforms/hayotbirja/formats/organizations.md): минимальные поля, branches и источники. [Q-010](questions/Q-010-company-matching.md) — сопоставление компаний с учётом филиалов.
 
-- Дома знаний разделены ([ADR-005](adr/ADR-005-knowledge-homes.md), proposed): норма — в [разборе по пунктам](../concepts/README.md), вывод из неё — в [ППТ](requirements/preproject/README.md), выбор — в Q/RFC/ADR. Перенесена область Long list: 15 пунктов разбора, 7 ППТ; остальные десять областей ждут переноса.
+- Дома знаний разделены ([ADR-005](adr/ADR-005-knowledge-homes.md), accepted): норма — в [разборе по пунктам](../concepts/README.md), вывод из неё — в [ППТ](requirements/preproject/README.md), выбор — в Q/RFC/ADR. Перенесены все одиннадцать областей; ссылки в вопросах, RFC и ADR ведут на пункты разбора.
 
 - [101 карточка ВТР из проекта ПКМ](requirements/regulator/README.md) — прежняя форма записи нормы; все закрыты, норма перенесена в [разбор по пунктам](../concepts/README.md) (166 пунктов), выводы — в [29 ППТ](requirements/preproject/README.md). Охвачены все пункты полученных приложений 1–6: [покрытие источника](requirements/regulator/coverage.md), перечни 21 заказчика и 83 работ/услуг. Приложение 7 остаётся пробелом.
 
