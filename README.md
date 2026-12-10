@@ -10,6 +10,7 @@
 - [Интеграции](doc/integrations/README.md) и [форматы четырёх площадок](doc/integrations/platforms/README.md).
 - [Участники согласования](doc/participants.md).
 - [Вопросы](doc/questions/README.md).
+- [ВТР — внешние требования регулятора](doc/requirements/regulator/README.md), с [покрытием ПКМ](doc/requirements/regulator/coverage.md).
 - [Архитектурные решения](doc/adr/README.md).
 - [Сценарии проверки модели](doc/scenarios/README.md).
 - [Разбор документов EBIRJA](doc/research/ebirja.md).

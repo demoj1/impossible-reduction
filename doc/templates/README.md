@@ -2,6 +2,7 @@
 
 - [Вопрос](question.md)
 - [ADR](adr.md)
+- [ВТР — требование регулятора](regulator-requirement.md)
 - [Сущность](entity.md)
 - [Интеграция](integration.md)
 - [Сценарий](scenario.md)
