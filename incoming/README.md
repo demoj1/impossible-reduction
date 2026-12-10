@@ -17,3 +17,5 @@
 Новые форматы: [UZEX](platforms/uzex/README.md), [EBIRJA](platforms/ebirja/README.md), [Hayotbirja](platforms/hayotbirja/README.md), [Cooperation](platforms/cooperation/README.md).
 
 [SRC-006 — уточнения беседы 2026-12-10](session/2026-12-10.md): мини-ЦП, мастерство, участники и общее согласование.
+
+[SRC-007 — обмен операциями](session/2026-12-10-exchange.md): ответственность за повторную доставку и дедупликацию, уникальные ключи, обычное чтение без хранения всех состояний.
