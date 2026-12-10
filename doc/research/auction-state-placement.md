@@ -41,9 +41,9 @@
 
 ## Граница с требованиями ПКМ
 
-- [VTR-033](../requirements/regulator/VTR-033.md) — рассылка и публикация объявления у всех · по VTR-033.
-- [VTR-049](../requirements/regulator/VTR-049.md) — рассылка результата · по VTR-049.
-- [VTR-017](../requirements/regulator/VTR-017.md), [VTR-019](../requirements/regulator/VTR-019.md), [VTR-100](../requirements/regulator/VTR-100.md) — общий набор данных Long list/исполнения/рейтинга, история исправлений и аудит · по указанным ВТР из проекта ПКМ.
+- [NC-008#N7](../../concepts/nc-008-announcement.md#N7), [NC-008#N8](../../concepts/nc-008-announcement.md#N8) — рассылка и размещение объявления у всех · по NC-008#N7, N8.
+- [NC-009#N10](../../concepts/nc-009-bidding.md#N10) — рассылка результата · по NC-009#N10.
+- [NC-003#N3](../../concepts/nc-003-data-exchange-portal.md#N3), [NC-003#N5](../../concepts/nc-003-data-exchange-portal.md#N5), [NC-003#N6](../../concepts/nc-003-data-exchange-portal.md#N6), [NC-003#N16](../../concepts/nc-003-data-exchange-portal.md#N16) — общий набор данных Long list/исполнения/рейтинга, исправление новой записью и журнал аудита · по указанным пунктам разбора проекта ПКМ.
 
 API по умолчанию не отменяет эти потоки и хранение обязательных записей. Состав каталога, локального кеша и сохраняемых фактов нужно определить по типам данных.
 
