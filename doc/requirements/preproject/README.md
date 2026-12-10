@@ -54,7 +54,7 @@ concepts/NC-NNN#Nk (что сказано в норме) ─┐
 
 ## Реестр
 
-Все требования — выводы AI-агента от 2026-12-10, архитектором и юристом не проверены.
+Все требования — выводы AI-агента от 2026-12-10, архитектором и юристом не проверены. Всего 29: 7 по Long list и 22 по остальным областям. Требование может опираться на пункты нескольких концептов; раздел реестра называет его главную область.
 
 ### Long list
 
@@ -68,26 +68,229 @@ concepts/NC-NNN#Nk (что сказано в норме) ─┐
 | [PPT-long-list-deadline-evidence](PPT-long-list-deadline-evidence.md) | Моменты начала и конца сроков фиксируются | operator | NC-004#N4, N7, N14 |
 | [PPT-long-list-recurring-checks](PPT-long-list-recurring-checks.md) | Проверки повторяемы ежедневно по каждой записи | operator | NC-004#N5, N12 |
 
+### Роли и обмен
+
+| ППТ | Требование | Кого касается | Основание |
+|---|---|---|---|
+| [PPT-roles-main-operator-known](PPT-roles-main-operator-known.md) | У каждого аукциона один основной оператор, и он известен всем операторам | exchange | NC-002#N2, N3; NC-009#N6; NC-008#N7 |
+| [PPT-exchange-creator-signature](PPT-exchange-creator-signature.md) | Подпись оператора-создателя доходит до каждого получателя сведения и проверяется им | exchange | NC-003#N4, N5; NC-002#N8 |
+| [PPT-exchange-correction-link](PPT-exchange-correction-link.md) | Исправление — новая запись, которая указывает исправляемую; хранятся обе | exchange | NC-003#N6; NC-006#N14; NC-011#N14 |
+| [PPT-exchange-no-home-advantage](PPT-exchange-no-home-advantage.md) | Основной оператор не даёт своим участникам преимущества в обмене | exchange | NC-003#N7; NC-002#N4; NC-008#N7; NC-009#N7 |
+
+### Рейтинг и сверка
+
+| ППТ | Требование | Кого касается | Основание |
+|---|---|---|---|
+| [PPT-rating-identical-result](PPT-rating-identical-result.md) | Из одинаковых входных данных каждый оператор получает одну и ту же таблицу результатов | exchange | NC-006#N1, N4, N5, N6; NC-005#N5 |
+| [PPT-rating-empty-base-distinct](PPT-rating-empty-base-distinct.md) | «Нет договоров» отличается от «0 процентов» | exchange | NC-005#N7, N9, N13 |
+| [PPT-reconciliation-common-input](PPT-reconciliation-common-input.md) | Все операторы считают рейтинг от одного и того же набора сводных показателей | exchange | NC-006#N3, N10, N4, N6 |
+| [PPT-reconciliation-previous-day-kept](PPT-reconciliation-previous-day-kept.md) | Оператор хранит вчерашние сводные показатели каждого оператора и последние подтверждённые результаты | operator | NC-006#N10, N9 |
+| [PPT-reconciliation-outcome-known](PPT-reconciliation-outcome-known.md) | Каждый оператор знает исход сверки и вид действующего результата | exchange | NC-006#N5, N6, N7, N9, N8 |
+| [PPT-reconciliation-common-keys](PPT-reconciliation-common-keys.md) | Участник и код классификатора обозначены у всех операторов одинаково | exchange | NC-006#N2, N3; NC-011#N5 |
+| [PPT-rating-fact-traceability](PPT-rating-fact-traceability.md) | У любого оператора по каждому показателю доступны исходные сведения и оператор, который их зафиксировал | exchange | NC-006#N12, N13; NC-011#N4 |
+
+### Short list и объявление
+
+| ППТ | Требование | Кого касается | Основание |
+|---|---|---|---|
+| [PPT-short-list-admission-check](PPT-short-list-admission-check.md) | Ценовое предложение принимается только от участника, включённого в Short list | exchange | NC-007#N1, N4, N15; NC-008#N9 |
+| [PPT-short-list-decision-intake](PPT-short-list-decision-intake.md) | Оператор принимает решения комиссии с портала без ручного участия и публикует их в полученном составе | exchange | NC-007#N15, N29, N30, N22 |
+| [PPT-announcement-full-content](PPT-announcement-full-content.md) | Объявление передаётся всем операторам целиком и размещается без изменений | exchange | NC-008#N5, N7, N8, N3; NC-002#N4 |
+
+### Торги и задаток
+
+| ППТ | Требование | Кого касается | Основание |
+|---|---|---|---|
+| [PPT-bidding-single-order](PPT-bidding-single-order.md) | У аукциона один порядок ценовых предложений; двух предложений на одном месте не бывает | exchange | NC-009#N7, N9 |
+| [PPT-bidding-current-price-shared](PPT-bidding-current-price-shared.md) | Текущая наименьшая цена доводится до участников всех операторов | exchange | NC-009#N5; NC-003#N7; NC-002#N4 |
+| [PPT-bidding-participant-identity](PPT-bidding-participant-identity.md) | В ценовом предложении участник обозначен так, что основной оператор отличает одного участника от двух | exchange | NC-009#N2, N8, N6 |
+| [PPT-bidding-result-per-participant](PPT-bidding-result-per-participant.md) | По результату аукциона каждый оператор определяет исход для каждого своего участника | exchange | NC-009#N10; NC-010#N8, N9 |
+| [PPT-collateral-release-trigger](PPT-collateral-release-trigger.md) | Оператор, удерживающий задаток победителя, узнаёт об исполнении или расторжении договора | exchange | NC-010#N9, N6; NC-011#N3, N9, N10 |
+
+### Договор и исполнение
+
+| ППТ | Требование | Кого касается | Основание |
+|---|---|---|---|
+| [PPT-execution-contract-id-unique](PPT-execution-contract-id-unique.md) | ID договора не повторяется у разных операторов | exchange | NC-011#N5, N7, N8, N9, N10, N4 |
+| [PPT-execution-dispute-flag](PPT-execution-dispute-flag.md) | Спорное расторжение помечено в обмене и не входит в K3 до новой записи | exchange | NC-011#N13, N14; NC-003#N6 |
+
+### Сроки
+
+| ППТ | Требование | Кого касается | Основание |
+|---|---|---|---|
+| [PPT-operator-deadline-evidence](PPT-operator-deadline-evidence.md) | Моменты начала и конца сроков оператора фиксируются | operator | NC-008#N3, N6; NC-011#N4, N12; NC-006#N2, N4, N8, N14, N11; NC-002#N5 |
+
 ## Покрытие: пункт разбора → ППТ
 
 Таблица проверяет, что каждый пункт разбора рассмотрен: у него есть ППТ либо записано, почему следствия нет. Это единственный обратный список, который ведётся вручную.
 
 | Пункт разбора | ППТ либо причина отсутствия |
 |---|---|
+| NC-001#N1 | следствия нет: цель акта |
+| NC-001#N2 | следствия нет: дата и область применения |
+| NC-001#N3 | следствия нет: отсылка к Закону, текст которого не получен (пробел 4) |
+| NC-001#N4 | следствия нет: предмет Положения |
+| NC-001#N5 | следствия нет: состав акта |
+| NC-001#N6 | следствия нет: кто проверяет заказчика по перечню, не сказано (пробел 9); обозначение заказчика — Q-010 |
+| NC-001#N7 | следствия нет: определение объекта |
+| NC-001#N8 | следствия нет: закрытость перечня и коды не определены (пробелы 1, 6, 9; Q-008) |
+| NC-001#N9 | следствия нет: обязанность заказчика; состав объявления — NC-008#N5 |
+| NC-001#N10 | следствия нет: ограничения нет — требование не возникает |
+| NC-001#N11 | следствия нет: кто проверяет резидентство, не сказано (пробел 8) |
+| NC-001#N12 | следствия нет: обязанности заказчиков и контролирующих органов |
+| NC-001#N13 | следствия нет: обязанности заказчиков и контролирующих органов |
+| NC-001#N14 | следствия нет: обязанности заказчиков и контролирующих органов |
+| NC-002#N1 | следствия нет: определение |
+| NC-002#N2 | roles-main-operator-known |
+| NC-002#N3 | roles-main-operator-known |
+| NC-002#N4 | exchange-no-home-advantage, announcement-full-content, bidding-current-price-shared |
+| NC-002#N5 | operator-deadline-evidence |
+| NC-002#N6 | следствия нет: ответственность заказчика |
+| NC-002#N7 | следствия нет: отсылка к законодательству |
+| NC-002#N8 | exchange-creator-signature |
+| NC-003#N1 | следствия нет: определение; состав обмена раскрыт нормами областей |
+| NC-003#N2 | следствия нет: способ назван, условия — технический регламент (пробел 1) |
+| NC-003#N3 | следствия нет: предмет приложения |
+| NC-003#N4 | exchange-creator-signature |
+| NC-003#N5 | exchange-creator-signature |
+| NC-003#N6 | exchange-correction-link, execution-dispute-flag |
+| NC-003#N7 | exchange-no-home-advantage, bidding-current-price-shared |
+| NC-003#N8 | следствия нет: состав копии и записи для портала не определён (пробел 4, Q-003) |
+| NC-003#N9 | следствия нет: функция портала; сверка рейтинга — NC-006 |
+| NC-003#N10 | следствия нет: обязанность уполномоченного органа |
+| NC-003#N11 | следствия нет: перечень функций интеграции, раскрыт нормами областей |
+| NC-003#N12 | следствия нет: технический регламент не получен (пробел 1) |
+| NC-003#N13 | следствия нет: технический регламент не получен (пробел 1) |
+| NC-003#N14 | следствия нет: технический регламент не получен (пробел 1) |
+| NC-003#N15 | следствия нет: меры безопасности не заданы (пробел 7) |
+| NC-003#N16 | следствия нет: начало срока и состав журнала не определены (пробел 8); срок назван нормой |
+| NC-003#N17 | следствия нет: способ доступа не задан |
 | NC-004#N1 | следствия нет: определение |
-| NC-004#N2 | single-writer, record-history |
-| NC-004#N3 | single-writer |
-| NC-004#N4 | deadline-evidence |
-| NC-004#N5 | recurring-checks |
-| NC-004#N6 | record-structure |
-| NC-004#N7 | deadline-evidence |
-| NC-004#N8 | record-distribution, record-structure |
-| NC-004#N9 | record-structure |
-| NC-004#N10 | record-structure |
-| NC-004#N11 | single-writer, record-history |
-| NC-004#N12 | recurring-checks |
-| NC-004#N13 | error-report, single-writer |
-| NC-004#N14 | error-report, deadline-evidence, single-writer |
-| NC-004#N15 | record-history |
+| NC-004#N2 | long-list-single-writer, long-list-record-history |
+| NC-004#N3 | long-list-single-writer |
+| NC-004#N4 | long-list-deadline-evidence |
+| NC-004#N5 | long-list-recurring-checks |
+| NC-004#N6 | long-list-record-structure |
+| NC-004#N7 | long-list-deadline-evidence |
+| NC-004#N8 | long-list-record-distribution, long-list-record-structure |
+| NC-004#N9 | long-list-record-structure |
+| NC-004#N10 | long-list-record-structure |
+| NC-004#N11 | long-list-single-writer, long-list-record-history |
+| NC-004#N12 | long-list-recurring-checks |
+| NC-004#N13 | long-list-error-report, long-list-single-writer |
+| NC-004#N14 | long-list-error-report, long-list-deadline-evidence, long-list-single-writer |
+| NC-004#N15 | long-list-record-history |
+| NC-005#N1 | следствия нет: повторило бы норму |
+| NC-005#N2 | следствия нет: предмет Методики |
+| NC-005#N3 | следствия нет: момент отсчёта периода не определён (пробел 8) |
+| NC-005#N4 | следствия нет: шкала задана нормой |
+| NC-005#N5 | rating-identical-result |
+| NC-005#N6 | следствия нет: формула; обозначения неоднозначны (пробел 1) |
+| NC-005#N7 | rating-empty-base-distinct |
+| NC-005#N8 | следствия нет: формула; охват не назван (пробелы 1, 2) |
+| NC-005#N9 | rating-empty-base-distinct |
+| NC-005#N10 | следствия нет: формула (пробелы 1–3) |
+| NC-005#N11 | следствия нет: случай без договоров не описан (пробел 3) |
+| NC-005#N12 | следствия нет: формула; охват не назван (пробел 2) |
+| NC-005#N13 | rating-empty-base-distinct |
+| NC-005#N14 | следствия нет: формула |
+| NC-005#N15 | следствия нет: применение порогов — у комиссии на портале (NC-007) |
+| NC-005#N16 | следствия нет: ограничение отсутствует |
+| NC-005#N17 | следствия нет: назначение правила не названо (пробелы 5, 10) |
+| NC-005#N18 | следствия нет: влияние на знаменатели не определено (пробел 9) |
+| NC-005#N19 | следствия нет: источник назван нормой; состав сведения — NC-011#N10 |
+| NC-005#N20 | следствия нет: примеры |
+| NC-005#N21 | следствия нет: примеры |
+| NC-006#N1 | rating-identical-result |
+| NC-006#N2 | reconciliation-common-keys, operator-deadline-evidence |
+| NC-006#N3 | reconciliation-common-input, reconciliation-common-keys |
+| NC-006#N4 | rating-identical-result, reconciliation-common-input, operator-deadline-evidence |
+| NC-006#N5 | rating-identical-result, reconciliation-outcome-known |
+| NC-006#N6 | rating-identical-result, reconciliation-common-input, reconciliation-outcome-known |
+| NC-006#N7 | reconciliation-outcome-known |
+| NC-006#N8 | reconciliation-outcome-known, operator-deadline-evidence |
+| NC-006#N9 | reconciliation-previous-day-kept, reconciliation-outcome-known |
+| NC-006#N10 | reconciliation-common-input, reconciliation-previous-day-kept |
+| NC-006#N11 | operator-deadline-evidence |
+| NC-006#N12 | rating-fact-traceability |
+| NC-006#N13 | rating-fact-traceability |
+| NC-006#N14 | exchange-correction-link, operator-deadline-evidence |
+| NC-007#N1 | short-list-admission-check |
+| NC-007#N2 | следствия нет: действие комиссии на портале |
+| NC-007#N3 | следствия нет: приложения 7 нет (пробел 1) |
+| NC-007#N4 | short-list-admission-check |
+| NC-007#N5 | следствия нет: состав и статус комиссии — вне обмена операторов |
+| NC-007#N6 | следствия нет: состав и статус комиссии — вне обмена операторов |
+| NC-007#N7 | следствия нет: состав и статус комиссии — вне обмена операторов |
+| NC-007#N8 | следствия нет: состав и статус комиссии — вне обмена операторов |
+| NC-007#N9 | следствия нет: состав и статус комиссии — вне обмена операторов |
+| NC-007#N10 | следствия нет: состав и статус комиссии — вне обмена операторов |
+| NC-007#N11 | следствия нет: работа кабинета комиссии на портале |
+| NC-007#N12 | следствия нет: работа кабинета комиссии на портале |
+| NC-007#N13 | следствия нет: работа кабинета комиссии на портале |
+| NC-007#N14 | следствия нет: работа кабинета комиссии на портале |
+| NC-007#N15 | short-list-admission-check, short-list-decision-intake |
+| NC-007#N16 | следствия нет: действия секретаря и портала |
+| NC-007#N17 | следствия нет: действия секретаря и портала |
+| NC-007#N18 | следствия нет: источник справки и пояснений не определён (пробел 9) |
+| NC-007#N19 | следствия нет: действие представителя оператора в кабинете портала; способ не определён (пробелы 10, 11) |
+| NC-007#N20 | следствия нет: голосование на портале |
+| NC-007#N21 | следствия нет: голосование на портале |
+| NC-007#N22 | short-list-decision-intake |
+| NC-007#N23 | следствия нет: голосование на портале |
+| NC-007#N24 | следствия нет: голосование на портале |
+| NC-007#N25 | следствия нет: голосование на портале |
+| NC-007#N26 | следствия нет: голосование на портале |
+| NC-007#N27 | следствия нет: голосование на портале |
+| NC-007#N28 | следствия нет: голосование на портале |
+| NC-007#N29 | short-list-decision-intake |
+| NC-007#N30 | short-list-decision-intake |
+| NC-007#N31 | следствия нет: работа портала и секретаря |
+| NC-007#N32 | следствия нет: работа портала и секретаря |
+| NC-007#N33 | следствия нет: приложения 7 нет (пробел 1) |
+| NC-008#N1 | следствия нет: действие заказчика до оператора |
+| NC-008#N2 | следствия нет: шаг заказчика; роль основного оператора — NC-002#N3 |
+| NC-008#N3 | announcement-full-content, operator-deadline-evidence |
+| NC-008#N4 | следствия нет: возврат заказчику — без межоператорского обмена |
+| NC-008#N5 | announcement-full-content |
+| NC-008#N6 | operator-deadline-evidence |
+| NC-008#N7 | roles-main-operator-known, exchange-no-home-advantage, announcement-full-content |
+| NC-008#N8 | announcement-full-content |
+| NC-008#N9 | short-list-admission-check |
+| NC-009#N1 | следствия нет: принцип |
+| NC-009#N2 | bidding-participant-identity |
+| NC-009#N3 | следствия нет: право заказчика |
+| NC-009#N4 | следствия нет: повторило бы норму; приём предложений — Q-001 |
+| NC-009#N5 | bidding-current-price-shared |
+| NC-009#N6 | roles-main-operator-known, bidding-participant-identity |
+| NC-009#N7 | exchange-no-home-advantage, bidding-single-order |
+| NC-009#N8 | bidding-participant-identity |
+| NC-009#N9 | bidding-single-order |
+| NC-009#N10 | bidding-result-per-participant |
+| NC-010#N1 | следствия нет: размер задан нормой |
+| NC-010#N2 | следствия нет: размер задан нормой |
+| NC-010#N3 | следствия нет: кто и когда перечисляет, не сказано (пробел 6) |
+| NC-010#N4 | следствия нет: расчёты между операторами не описаны (пробел 8) |
+| NC-010#N5 | следствия нет: расчёты заказчика со своим оператором |
+| NC-010#N6 | collateral-release-trigger |
+| NC-010#N7 | следствия нет: момент внесения и размер не определены (пробелы 1, 3; Q-002) |
+| NC-010#N8 | bidding-result-per-participant |
+| NC-010#N9 | bidding-result-per-participant, collateral-release-trigger |
+| NC-010#N10 | следствия нет: состав и получатели не определены (пробел 7, Q-002) |
+| NC-011#N1 | следствия нет: где подписывается договор, не определено (пробел 9) |
+| NC-011#N2 | следствия нет: условия договора |
+| NC-011#N3 | collateral-release-trigger |
+| NC-011#N4 | rating-fact-traceability, execution-contract-id-unique, operator-deadline-evidence |
+| NC-011#N5 | reconciliation-common-keys, execution-contract-id-unique |
+| NC-011#N6 | следствия нет: ID лота и его связь с договором не определены (пробел 5) |
+| NC-011#N7 | execution-contract-id-unique |
+| NC-011#N8 | execution-contract-id-unique |
+| NC-011#N9 | collateral-release-trigger, execution-contract-id-unique |
+| NC-011#N10 | collateral-release-trigger, execution-contract-id-unique |
+| NC-011#N11 | следствия нет: кто вносит сведения, не сказано (пробел 7) |
+| NC-011#N12 | operator-deadline-evidence |
+| NC-011#N13 | execution-dispute-flag |
+| NC-011#N14 | exchange-correction-link, execution-dispute-flag |
+| NC-011#N15 | следствия нет: состав прошлых сведений не определён (пробел 2) |
 
-Концепты NC-001–NC-003 и NC-005–NC-011 ещё в прежней форме, пунктов у них нет; ППТ по ним не выведены. Требования из принятых решений не выводились.
+Таблица охватывает все 166 пунктов 11 концептов. Теги даны без приставки `PPT-`. Требования из принятых решений не выводились: accepted ADR, agreed RFC и закрытых Q, которые добавляли бы требование сверх нормы, на 2026-12-10 не рассматривались.

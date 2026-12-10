@@ -13,7 +13,7 @@
 - [Первичные источники](references/README.md): нормативка (`laws/`) и материалы площадок (`platforms/`) с переводом.
 - [Концепты нормативки](concepts/README.md): что сказано в норме — разбор проекта ПКМ по пунктам, противоречия и пробелы.
 - [ППТ — предпроектные требования](doc/requirements/preproject/README.md): что обязан выполнить проект — выводы из нормы и принятых решений.
-- [ВТР](doc/requirements/regulator/README.md) — прежняя форма записи нормы, переносится в разбор; [покрытие ПКМ](doc/requirements/regulator/coverage.md).
+- [ВТР](doc/requirements/regulator/README.md) — прежняя форма записи нормы, все карточки закрыты и заменены пунктами разбора; [покрытие ПКМ](doc/requirements/regulator/coverage.md).
 - [Предложения RFC для общего согласования](doc/proposals/README.md).
 - [Архитектурные решения](doc/adr/README.md).
 - [Сценарии проверки модели](doc/scenarios/README.md).
