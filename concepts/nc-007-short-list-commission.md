@@ -3,7 +3,7 @@ title: "NC-007: Отобранный список (Short list) и комисси
 concept-id: NC-007
 owner: "@unassigned"
 status: draft
-version: 0.1.0
+version: 0.2.0
 last-reviewed: 2026-12-10
 verified-by:
   legal:
@@ -27,6 +27,8 @@ sources:
     sha256: "0c273bf5a49227ef27eccdfcafa6b854f8c625770d93e61692d21012d108c280"
     note: "Неформальный источник, уступает проекту"
 related:
+  - doc/requirements/regulator/VTR-002.md
+  - doc/requirements/regulator/VTR-027.md
   - doc/requirements/regulator/VTR-028.md
   - doc/requirements/regulator/VTR-080.md
   - doc/requirements/regulator/VTR-081.md
@@ -70,6 +72,8 @@ Short list — исполнители, прошедшие квалификаци
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
+- [VTR-002](../doc/requirements/regulator/VTR-002.md) — Комплект утверждаемых положений
+- [VTR-027](../doc/requirements/regulator/VTR-027.md) — Расчёт и отбор после Long list
 - [VTR-028](../doc/requirements/regulator/VTR-028.md) — Место ведения и пересмотр Short list
 - [VTR-080](../doc/requirements/regulator/VTR-080.md) — Состав и роли комиссии
 - [VTR-081](../doc/requirements/regulator/VTR-081.md) — Членство по должности
@@ -108,3 +112,4 @@ Short list — исполнители, прошедшие квалификаци
 | Версия | Дата | Изменение |
 |---|---|---|
 | 0.1.0 | 2026-12-10 | Создан разложением выжимки проекта ПКМ (`references/README.md`) и сверкой с текстом проекта |
+| 0.2.0 | 2026-12-10 | Добавлены ссылки на ВТР пунктов, названных в `sources`: VTR-002, VTR-027 |

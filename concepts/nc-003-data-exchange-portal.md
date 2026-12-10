@@ -3,7 +3,7 @@ title: "NC-003: Межоператорский обмен данными и сп
 concept-id: NC-003
 owner: "@unassigned"
 status: draft
-version: 0.1.0
+version: 0.2.0
 last-reviewed: 2026-12-10
 verified-by:
   legal:
@@ -17,7 +17,7 @@ tags:
   - doc-type: concept
 sources:
   - doc: "references/laws/pkm-draft-2026-11-10-special-auction_ru-uz.md"
-    articles: "пост., п. 5; прил. 2, пп. 2, 4, 21–23, 26; прил. 5, пп. 1–3, 18–20; прил. 6, п. 2"
+    articles: "пост., п. 5; прил. 2, пп. 2, 4, 19, 21–23, 26; прил. 5, пп. 1–3, 18–20; прил. 6, п. 2"
     edition: "проект ПКМ, файл «00. Qaror loyihasi (10.11.2026).pdf»; номер и дата акта не заполнены"
     sha256: "ad96cecf1941e907f310ad4d570652435207fdf0f2b9500f3afaabfd45b262bb"
     note: "Основной источник; русский текст — перевод AI, приоритет у узбекского"
@@ -30,8 +30,10 @@ related:
   - doc/requirements/regulator/VTR-019.md
   - doc/requirements/regulator/VTR-020.md
   - doc/requirements/regulator/VTR-050.md
+  - doc/requirements/regulator/VTR-082.md
   - doc/requirements/regulator/VTR-097.md
   - doc/requirements/regulator/VTR-100.md
+  - doc/requirements/regulator/VTR-101.md
   - doc/questions/Q-003-data-scope.md
   - doc/questions/Q-011-hashing.md
   - doc/questions/Q-005-sources.md
@@ -49,7 +51,7 @@ related:
 
 | Документ | Пункты | Редакция | SHA-256 оригинала |
 |---|---|---|---|
-| [pkm-draft-2026-11-10-special-auction_ru-uz.md](../references/laws/pkm-draft-2026-11-10-special-auction_ru-uz.md) | пост., п. 5; прил. 2, пп. 2, 4, 21–23, 26; прил. 5, пп. 1–3, 18–20; прил. 6, п. 2 | проект ПКМ, файл «00. Qaror loyihasi (10.11.2026).pdf»; номер и дата акта не заполнены | `ad96cecf1941…` |
+| [pkm-draft-2026-11-10-special-auction_ru-uz.md](../references/laws/pkm-draft-2026-11-10-special-auction_ru-uz.md) | пост., п. 5; прил. 2, пп. 2, 4, 19, 21–23, 26; прил. 5, пп. 1–3, 18–20; прил. 6, п. 2 | проект ПКМ, файл «00. Qaror loyihasi (10.11.2026).pdf»; номер и дата акта не заполнены | `ad96cecf1941…` |
 
 Ссылка на источник действительна для этой редакции. Новая редакция источника — новый файл в `references/`, а концепт пересматривается с записью в «Истории версий».
 
@@ -65,8 +67,10 @@ related:
 - [VTR-019](../doc/requirements/regulator/VTR-019.md) — Исправление новой записью
 - [VTR-020](../doc/requirements/regulator/VTR-020.md) — Портал как наблюдатель и орган сверки
 - [VTR-050](../doc/requirements/regulator/VTR-050.md) — Равные условия обмена
+- [VTR-082](../doc/requirements/regulator/VTR-082.md) — Кабинет на портале и идентификация
 - [VTR-097](../doc/requirements/regulator/VTR-097.md) — Информационная безопасность
 - [VTR-100](../doc/requirements/regulator/VTR-100.md) — Аудит и доступ контролирующих органов
+- [VTR-101](../doc/requirements/regulator/VTR-101.md) — Умышленно неверные данные
 
 ## Противоречия и пробелы источника
 
@@ -88,3 +92,4 @@ related:
 | Версия | Дата | Изменение |
 |---|---|---|
 | 0.1.0 | 2026-12-10 | Создан разложением выжимки проекта ПКМ (`references/README.md`) и сверкой с текстом проекта |
+| 0.2.0 | 2026-12-10 | Добавлены ссылки на ВТР пунктов, названных в `sources`: VTR-082, VTR-101; в `sources` добавлен прил. 2, п. 19 — основание VTR-016 |

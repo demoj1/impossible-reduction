@@ -3,7 +3,7 @@ title: "NC-009: Торги на понижение и определение п�
 concept-id: NC-009
 owner: "@unassigned"
 status: draft
-version: 0.1.0
+version: 0.2.0
 last-reviewed: 2026-12-10
 verified-by:
   legal:
@@ -22,6 +22,7 @@ sources:
     sha256: "ad96cecf1941e907f310ad4d570652435207fdf0f2b9500f3afaabfd45b262bb"
     note: "Основной источник; русский текст — перевод AI, приоритет у узбекского"
 related:
+  - doc/requirements/regulator/VTR-042.md
   - doc/requirements/regulator/VTR-043.md
   - doc/requirements/regulator/VTR-044.md
   - doc/requirements/regulator/VTR-045.md
@@ -29,6 +30,8 @@ related:
   - doc/requirements/regulator/VTR-047.md
   - doc/requirements/regulator/VTR-048.md
   - doc/requirements/regulator/VTR-049.md
+  - doc/requirements/regulator/VTR-050.md
+  - doc/requirements/regulator/VTR-098.md
   - doc/questions/Q-001-bid-authority.md
   - doc/questions/Q-002-collateral.md
   - doc/questions/Q-007-auction-id.md
@@ -54,6 +57,7 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
+- [VTR-042](../doc/requirements/regulator/VTR-042.md) — Обмен состояниями обеспечения
 - [VTR-043](../doc/requirements/regulator/VTR-043.md) — Понижение цены
 - [VTR-044](../doc/requirements/regulator/VTR-044.md) — Не менее двух участников
 - [VTR-045](../doc/requirements/regulator/VTR-045.md) — Действия после несостоявшихся торгов
@@ -61,6 +65,8 @@ related:
 - [VTR-047](../doc/requirements/regulator/VTR-047.md) — Порядок ставок и победитель
 - [VTR-048](../doc/requirements/regulator/VTR-048.md) — Равные минимальные цены
 - [VTR-049](../doc/requirements/regulator/VTR-049.md) — Рассылка результата
+- [VTR-050](../doc/requirements/regulator/VTR-050.md) — Равные условия обмена
+- [VTR-098](../doc/requirements/regulator/VTR-098.md) — Ответственность основного оператора и заказчика
 
 ## Противоречия и пробелы источника
 
@@ -82,3 +88,4 @@ related:
 | Версия | Дата | Изменение |
 |---|---|---|
 | 0.1.0 | 2026-12-10 | Создан разложением выжимки проекта ПКМ (`references/README.md`) и сверкой с текстом проекта |
+| 0.2.0 | 2026-12-10 | Добавлены ссылки на ВТР пунктов, названных в `sources`: VTR-042, VTR-050, VTR-098 |
