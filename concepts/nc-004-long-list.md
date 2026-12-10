@@ -54,13 +54,13 @@ Long list — список потенциальных исполнителей, 
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [ВТР-012](../doc/requirements/regulator/VTR-012.md) — Определения Long list и Short list
-- [ВТР-021](../doc/requirements/regulator/VTR-021.md) — Первичная проверка поставщика
-- [ВТР-022](../doc/requirements/regulator/VTR-022.md) — Результат квалификации
-- [ВТР-023](../doc/requirements/regulator/VTR-023.md) — Состав записи Long list
-- [ВТР-024](../doc/requirements/regulator/VTR-024.md) — Регулярные проверки Long list
-- [ВТР-025](../doc/requirements/regulator/VTR-025.md) — Исправление ошибки по сигналу другого оператора
-- [ВТР-026](../doc/requirements/regulator/VTR-026.md) — Смена ведущего оператора
+- [VTR-012](../doc/requirements/regulator/VTR-012.md) — Определения Long list и Short list
+- [VTR-021](../doc/requirements/regulator/VTR-021.md) — Первичная проверка поставщика
+- [VTR-022](../doc/requirements/regulator/VTR-022.md) — Результат квалификации
+- [VTR-023](../doc/requirements/regulator/VTR-023.md) — Состав записи Long list
+- [VTR-024](../doc/requirements/regulator/VTR-024.md) — Регулярные проверки Long list
+- [VTR-025](../doc/requirements/regulator/VTR-025.md) — Исправление ошибки по сигналу другого оператора
+- [VTR-026](../doc/requirements/regulator/VTR-026.md) — Смена ведущего оператора
 
 ## Противоречия и пробелы источника
 

@@ -14,6 +14,6 @@
 
 ## Материалы операторов
 
-Новые форматы: [UZEX](platforms/uzex/README.md), [EBIRJA](platforms/ebirja/README.md), [XT](platforms/xt/README.md), [Cooperation](platforms/cooperation/README.md).
+Новые форматы: [UZEX](platforms/uzex/README.md), [EBIRJA](platforms/ebirja/README.md), [Hayotbirja](platforms/hayotbirja/README.md), [Cooperation](platforms/cooperation/README.md).
 
 [SRC-006 — уточнения беседы 2026-12-10](session/2026-12-10.md): мини-ЦП, мастерство, участники и общее согласование.

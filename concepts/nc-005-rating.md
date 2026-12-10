@@ -57,18 +57,18 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [ВТР-027](../doc/requirements/regulator/VTR-027.md) — Расчёт и отбор после Long list
-- [ВТР-062](../doc/requirements/regulator/VTR-062.md) — Период данных рейтинга
-- [ВТР-063](../doc/requirements/regulator/VTR-063.md) — Общий балл
-- [ВТР-064](../doc/requirements/regulator/VTR-064.md) — Точность процентов и границы интервалов
-- [ВТР-065](../doc/requirements/regulator/VTR-065.md) — K1: исполнение по коду
-- [ВТР-066](../doc/requirements/regulator/VTR-066.md) — K2: исполнение в срок
-- [ВТР-067](../doc/requirements/regulator/VTR-067.md) — K3: расторжения по вине участника
-- [ВТР-068](../doc/requirements/regulator/VTR-068.md) — K4: отказы после победы
-- [ВТР-069](../doc/requirements/regulator/VTR-069.md) — Порог направления на комиссию
-- [ВТР-070](../doc/requirements/regulator/VTR-070.md) — Приоритет при равных баллах
-- [ВТР-071](../doc/requirements/regulator/VTR-071.md) — Исключения из негативных показателей
-- [ВТР-072](../doc/requirements/regulator/VTR-072.md) — Контрольный пример итогового рейтинга
+- [VTR-027](../doc/requirements/regulator/VTR-027.md) — Расчёт и отбор после Long list
+- [VTR-062](../doc/requirements/regulator/VTR-062.md) — Период данных рейтинга
+- [VTR-063](../doc/requirements/regulator/VTR-063.md) — Общий балл
+- [VTR-064](../doc/requirements/regulator/VTR-064.md) — Точность процентов и границы интервалов
+- [VTR-065](../doc/requirements/regulator/VTR-065.md) — K1: исполнение по коду
+- [VTR-066](../doc/requirements/regulator/VTR-066.md) — K2: исполнение в срок
+- [VTR-067](../doc/requirements/regulator/VTR-067.md) — K3: расторжения по вине участника
+- [VTR-068](../doc/requirements/regulator/VTR-068.md) — K4: отказы после победы
+- [VTR-069](../doc/requirements/regulator/VTR-069.md) — Порог направления на комиссию
+- [VTR-070](../doc/requirements/regulator/VTR-070.md) — Приоритет при равных баллах
+- [VTR-071](../doc/requirements/regulator/VTR-071.md) — Исключения из негативных показателей
+- [VTR-072](../doc/requirements/regulator/VTR-072.md) — Контрольный пример итогового рейтинга
 
 ## Противоречия и пробелы источника
 

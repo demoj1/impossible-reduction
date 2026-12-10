@@ -2,7 +2,7 @@
 
 Статус: open\
 Создан: 2026-12-09\
-Кому адресован: UZEX, EBIRJA, XT, Cooperation
+Кому адресован: UZEX, EBIRJA, Hayotbirja, Cooperation
 
 ## Основание
 
@@ -31,7 +31,7 @@ SRC-002 §2 предусматривает обмен заявлениями; о
 |---|---|---|---|---|---|
 | UZEX | Не назначен | pending | — | — | Нет подтверждения |
 | EBIRJA | Не назначен | pending | — | — | Нет подтверждения |
-| XT | Не назначен | pending | — | — | Нет подтверждения |
+| Hayotbirja | Не назначен | pending | — | — | Нет подтверждения |
 | Cooperation | Не назначен | pending | — | — | Нет подтверждения |
 
 ## Применение решения
@@ -44,12 +44,12 @@ SRC-002 §2 предусматривает обмен заявлениями; о
 
 ## Связанные ВТР
 
-- [ВТР-023: Состав записи Long list](../requirements/regulator/VTR-023.md)
-- [ВТР-017: Равенство наборов данных](../requirements/regulator/VTR-017.md)
-- [ВТР-053: Источник и срок передачи исполнения](../requirements/regulator/VTR-053.md)
-- [ВТР-054: Данные события заключения договора](../requirements/regulator/VTR-054.md)
-- [ВТР-055: Данные отказа победителя от договора](../requirements/regulator/VTR-055.md)
-- [ВТР-056: Данные исполнения этапа](../requirements/regulator/VTR-056.md)
-- [ВТР-057: Данные продления срока](../requirements/regulator/VTR-057.md)
-- [ВТР-058: Данные полного исполнения](../requirements/regulator/VTR-058.md)
-- [ВТР-059: Данные расторжения и объяснение](../requirements/regulator/VTR-059.md)
+- [VTR-023: Состав записи Long list](../requirements/regulator/VTR-023.md)
+- [VTR-017: Равенство наборов данных](../requirements/regulator/VTR-017.md)
+- [VTR-053: Источник и срок передачи исполнения](../requirements/regulator/VTR-053.md)
+- [VTR-054: Данные события заключения договора](../requirements/regulator/VTR-054.md)
+- [VTR-055: Данные отказа победителя от договора](../requirements/regulator/VTR-055.md)
+- [VTR-056: Данные исполнения этапа](../requirements/regulator/VTR-056.md)
+- [VTR-057: Данные продления срока](../requirements/regulator/VTR-057.md)
+- [VTR-058: Данные полного исполнения](../requirements/regulator/VTR-058.md)
+- [VTR-059: Данные расторжения и объяснение](../requirements/regulator/VTR-059.md)

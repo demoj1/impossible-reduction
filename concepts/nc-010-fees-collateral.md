@@ -53,14 +53,14 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [ВТР-035](../doc/requirements/regulator/VTR-035.md) — Единый посреднический сбор
-- [ВТР-036](../doc/requirements/regulator/VTR-036.md) — Предоплата заказчика
-- [ВТР-037](../doc/requirements/regulator/VTR-037.md) — Взнос участника
-- [ВТР-038](../doc/requirements/regulator/VTR-038.md) — Отчисления на специальный портал
-- [ВТР-039](../doc/requirements/regulator/VTR-039.md) — Распределение остатка сбора
-- [ВТР-040](../doc/requirements/regulator/VTR-040.md) — Дополнительный задаток
-- [ВТР-041](../doc/requirements/regulator/VTR-041.md) — Освобождение и удержание обеспечения
-- [ВТР-042](../doc/requirements/regulator/VTR-042.md) — Обмен состояниями обеспечения
+- [VTR-035](../doc/requirements/regulator/VTR-035.md) — Единый посреднический сбор
+- [VTR-036](../doc/requirements/regulator/VTR-036.md) — Предоплата заказчика
+- [VTR-037](../doc/requirements/regulator/VTR-037.md) — Взнос участника
+- [VTR-038](../doc/requirements/regulator/VTR-038.md) — Отчисления на специальный портал
+- [VTR-039](../doc/requirements/regulator/VTR-039.md) — Распределение остатка сбора
+- [VTR-040](../doc/requirements/regulator/VTR-040.md) — Дополнительный задаток
+- [VTR-041](../doc/requirements/regulator/VTR-041.md) — Освобождение и удержание обеспечения
+- [VTR-042](../doc/requirements/regulator/VTR-042.md) — Обмен состояниями обеспечения
 
 ## Противоречия и пробелы источника
 

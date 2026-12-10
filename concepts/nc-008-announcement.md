@@ -58,12 +58,12 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [ВТР-029](../doc/requirements/regulator/VTR-029.md) — Предварительная модерация
-- [ВТР-030](../doc/requirements/regulator/VTR-030.md) — Окончательная модерация
-- [ВТР-031](../doc/requirements/regulator/VTR-031.md) — Данные объявления
-- [ВТР-032](../doc/requirements/regulator/VTR-032.md) — Срок публикации
-- [ВТР-033](../doc/requirements/regulator/VTR-033.md) — Рассылка и публикация объявления у всех
-- [ВТР-034](../doc/requirements/regulator/VTR-034.md) — Участие через выбранного оператора
+- [VTR-029](../doc/requirements/regulator/VTR-029.md) — Предварительная модерация
+- [VTR-030](../doc/requirements/regulator/VTR-030.md) — Окончательная модерация
+- [VTR-031](../doc/requirements/regulator/VTR-031.md) — Данные объявления
+- [VTR-032](../doc/requirements/regulator/VTR-032.md) — Срок публикации
+- [VTR-033](../doc/requirements/regulator/VTR-033.md) — Рассылка и публикация объявления у всех
+- [VTR-034](../doc/requirements/regulator/VTR-034.md) — Участие через выбранного оператора
 
 ## Противоречия и пробелы источника
 

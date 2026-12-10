@@ -2,7 +2,7 @@
 
 Статус: open\
 Создан: 2026-12-10\
-Кому адресован: UZEX, EBIRJA, XT, Cooperation
+Кому адресован: UZEX, EBIRJA, Hayotbirja, Cooperation
 
 ## Вопрос и предлагаемое направление
 
@@ -19,7 +19,7 @@
 |---|---|---|---|---|---|
 | UZEX | Не назначен | pending | — | — | Нет подтверждения |
 | EBIRJA | Не назначен | pending | — | — | Нет подтверждения |
-| XT | Не назначен | pending | — | — | Нет подтверждения |
+| Hayotbirja | Не назначен | pending | — | — | Нет подтверждения |
 | Cooperation | Не назначен | pending | — | — | Нет подтверждения |
 
 ## Применение решения
@@ -32,6 +32,6 @@
 
 ## Связанные ВТР
 
-- [ВТР-015: Ведущий оператор поставщика](../requirements/regulator/VTR-015.md)
-- [ВТР-023: Состав записи Long list](../requirements/regulator/VTR-023.md)
-- [ВТР-026: Смена ведущего оператора](../requirements/regulator/VTR-026.md)
+- [VTR-015: Ведущий оператор поставщика](../requirements/regulator/VTR-015.md)
+- [VTR-023: Состав записи Long list](../requirements/regulator/VTR-023.md)
+- [VTR-026: Смена ведущего оператора](../requirements/regulator/VTR-026.md)

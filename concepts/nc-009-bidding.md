@@ -54,13 +54,13 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [ВТР-043](../doc/requirements/regulator/VTR-043.md) — Понижение цены
-- [ВТР-044](../doc/requirements/regulator/VTR-044.md) — Не менее двух участников
-- [ВТР-045](../doc/requirements/regulator/VTR-045.md) — Действия после несостоявшихся торгов
-- [ВТР-046](../doc/requirements/regulator/VTR-046.md) — Передача ставки без изменения
-- [ВТР-047](../doc/requirements/regulator/VTR-047.md) — Порядок ставок и победитель
-- [ВТР-048](../doc/requirements/regulator/VTR-048.md) — Равные минимальные цены
-- [ВТР-049](../doc/requirements/regulator/VTR-049.md) — Рассылка результата
+- [VTR-043](../doc/requirements/regulator/VTR-043.md) — Понижение цены
+- [VTR-044](../doc/requirements/regulator/VTR-044.md) — Не менее двух участников
+- [VTR-045](../doc/requirements/regulator/VTR-045.md) — Действия после несостоявшихся торгов
+- [VTR-046](../doc/requirements/regulator/VTR-046.md) — Передача ставки без изменения
+- [VTR-047](../doc/requirements/regulator/VTR-047.md) — Порядок ставок и победитель
+- [VTR-048](../doc/requirements/regulator/VTR-048.md) — Равные минимальные цены
+- [VTR-049](../doc/requirements/regulator/VTR-049.md) — Рассылка результата
 
 ## Противоречия и пробелы источника
 

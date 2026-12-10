@@ -1,3 +1,14 @@
+---
+title: "Перечни заказчиков и работ/услуг из проекта ПКМ"
+owner: "@unassigned"
+status: draft
+tags:
+  - audience: legal
+  - audience: analyst
+  - audience: architect
+  - doc-type: reference
+---
+
 # Перечни из проекта ПКМ
 
 Источник: [SRC-004](../../../incoming/regulation/2026-11-10/qaror-loyihasi.pdf).

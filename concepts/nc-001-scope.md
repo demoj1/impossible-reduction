@@ -56,15 +56,15 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [ВТР-001](../doc/requirements/regulator/VTR-001.md) — Введение специального аукциона
-- [ВТР-002](../doc/requirements/regulator/VTR-002.md) — Комплект утверждаемых положений
-- [ВТР-003](../doc/requirements/regulator/VTR-003.md) — Разрешённые заказчики
-- [ВТР-004](../doc/requirements/regulator/VTR-004.md) — Разрешённые работы и услуги
-- [ВТР-005](../doc/requirements/regulator/VTR-005.md) — Резидентство участников
-- [ВТР-006](../doc/requirements/regulator/VTR-006.md) — Отсутствие ограничения стоимости
-- [ВТР-007](../doc/requirements/regulator/VTR-007.md) — Общие аукционные правила и специальные положения
-- [ВТР-010](../doc/requirements/regulator/VTR-010.md) — Мониторинг договоров
-- [ВТР-011](../doc/requirements/regulator/VTR-011.md) — Контроль исполнения постановления
+- [VTR-001](../doc/requirements/regulator/VTR-001.md) — Введение специального аукциона
+- [VTR-002](../doc/requirements/regulator/VTR-002.md) — Комплект утверждаемых положений
+- [VTR-003](../doc/requirements/regulator/VTR-003.md) — Разрешённые заказчики
+- [VTR-004](../doc/requirements/regulator/VTR-004.md) — Разрешённые работы и услуги
+- [VTR-005](../doc/requirements/regulator/VTR-005.md) — Резидентство участников
+- [VTR-006](../doc/requirements/regulator/VTR-006.md) — Отсутствие ограничения стоимости
+- [VTR-007](../doc/requirements/regulator/VTR-007.md) — Общие аукционные правила и специальные положения
+- [VTR-010](../doc/requirements/regulator/VTR-010.md) — Мониторинг договоров
+- [VTR-011](../doc/requirements/regulator/VTR-011.md) — Контроль исполнения постановления
 
 ## Противоречия и пробелы источника
 

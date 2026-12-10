@@ -1,6 +1,6 @@
 # Закупочные платформы
 
-Участники: [UZEX](uzex/README.md), [EBIRJA](ebirja/README.md), [XT](xt/README.md), [Cooperation](cooperation/README.md).
+Участники: [UZEX](uzex/README.md), [EBIRJA](ebirja/README.md), [Hayotbirja](hayotbirja/README.md), [Cooperation](cooperation/README.md).
 
 ## Исходная архитектура
 

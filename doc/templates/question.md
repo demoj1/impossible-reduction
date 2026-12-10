@@ -2,7 +2,7 @@
 
 Статус: open\
 Создан: YYYY-MM-DD\
-Кому адресован: UZEX, EBIRJA, XT, Cooperation
+Кому адресован: UZEX, EBIRJA, Hayotbirja, Cooperation
 
 ## Вопрос
 
@@ -29,7 +29,7 @@
 |---|---|---|---|---|---|
 | UZEX | Не назначен | pending | — | — | Нет подтверждения |
 | EBIRJA | Не назначен | pending | — | — | Нет подтверждения |
-| XT | Не назначен | pending | — | — | Нет подтверждения |
+| Hayotbirja | Не назначен | pending | — | — | Нет подтверждения |
 | Cooperation | Не назначен | pending | — | — | Нет подтверждения |
 
 ## Применение решения

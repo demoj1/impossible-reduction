@@ -2,7 +2,7 @@
 
 Статус: open\
 Создан: 2026-12-09\
-Кому адресован: UZEX, EBIRJA, XT, Cooperation
+Кому адресован: UZEX, EBIRJA, Hayotbirja, Cooperation
 
 ## Основание
 
@@ -33,7 +33,7 @@
 |---|---|---|---|---|---|
 | UZEX | Не назначен | pending | — | — | Нет подтверждения |
 | EBIRJA | Не назначен | pending | — | — | Нет подтверждения |
-| XT | Не назначен | pending | — | — | Нет подтверждения |
+| Hayotbirja | Не назначен | pending | — | — | Нет подтверждения |
 | Cooperation | Не назначен | pending | — | — | Нет подтверждения |
 
 ## Применение решения
@@ -46,9 +46,9 @@
 
 ## Связанные ВТР
 
-- [ВТР-064: Точность процентов и границы интервалов](../requirements/regulator/VTR-064.md)
-- [ВТР-067: K3: расторжения по вине участника](../requirements/regulator/VTR-067.md)
-- [ВТР-074: Агрегаты до 02:00](../requirements/regulator/VTR-074.md)
-- [ВТР-075: Расчёт и хеш до 04:00](../requirements/regulator/VTR-075.md)
-- [ВТР-077: Расхождение результатов](../requirements/regulator/VTR-077.md)
-- [ВТР-078: Опоздание агрегатов](../requirements/regulator/VTR-078.md)
+- [VTR-064: Точность процентов и границы интервалов](../requirements/regulator/VTR-064.md)
+- [VTR-067: K3: расторжения по вине участника](../requirements/regulator/VTR-067.md)
+- [VTR-074: Агрегаты до 02:00](../requirements/regulator/VTR-074.md)
+- [VTR-075: Расчёт и хеш до 04:00](../requirements/regulator/VTR-075.md)
+- [VTR-077: Расхождение результатов](../requirements/regulator/VTR-077.md)
+- [VTR-078: Опоздание агрегатов](../requirements/regulator/VTR-078.md)

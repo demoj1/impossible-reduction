@@ -2,7 +2,7 @@
 
 Статус: open\
 Создан: 2026-12-09\
-Кому адресован: UZEX, EBIRJA, XT, Cooperation
+Кому адресован: UZEX, EBIRJA, Hayotbirja, Cooperation
 
 ## Основание
 
@@ -31,7 +31,7 @@ SRC-001 §4 и SRC-002 §7 требуют дополнительного обе�
 |---|---|---|---|---|---|
 | UZEX | Не назначен | pending | — | — | Нет подтверждения |
 | EBIRJA | Не назначен | pending | — | — | Нет подтверждения |
-| XT | Не назначен | pending | — | — | Нет подтверждения |
+| Hayotbirja | Не назначен | pending | — | — | Нет подтверждения |
 | Cooperation | Не назначен | pending | — | — | Нет подтверждения |
 
 ## Применение решения
@@ -44,9 +44,9 @@ SRC-001 §4 и SRC-002 §7 требуют дополнительного обе�
 
 ## Связанные ВТР
 
-- [ВТР-035: Единый посреднический сбор](../requirements/regulator/VTR-035.md)
-- [ВТР-036: Предоплата заказчика](../requirements/regulator/VTR-036.md)
-- [ВТР-037: Взнос участника](../requirements/regulator/VTR-037.md)
-- [ВТР-040: Дополнительный задаток](../requirements/regulator/VTR-040.md)
-- [ВТР-041: Освобождение и удержание обеспечения](../requirements/regulator/VTR-041.md)
-- [ВТР-042: Обмен состояниями обеспечения](../requirements/regulator/VTR-042.md)
+- [VTR-035: Единый посреднический сбор](../requirements/regulator/VTR-035.md)
+- [VTR-036: Предоплата заказчика](../requirements/regulator/VTR-036.md)
+- [VTR-037: Взнос участника](../requirements/regulator/VTR-037.md)
+- [VTR-040: Дополнительный задаток](../requirements/regulator/VTR-040.md)
+- [VTR-041: Освобождение и удержание обеспечения](../requirements/regulator/VTR-041.md)
+- [VTR-042: Обмен состояниями обеспечения](../requirements/regulator/VTR-042.md)

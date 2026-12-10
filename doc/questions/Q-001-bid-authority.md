@@ -2,7 +2,7 @@
 
 Статус: open\
 Создан: 2026-12-09\
-Кому адресован: UZEX, EBIRJA, XT, Cooperation
+Кому адресован: UZEX, EBIRJA, Hayotbirja, Cooperation
 
 ## Основание
 
@@ -31,7 +31,7 @@
 |---|---|---|---|---|---|
 | UZEX | Не назначен | pending | — | — | Нет подтверждения |
 | EBIRJA | Не назначен | pending | — | — | Нет подтверждения |
-| XT | Не назначен | pending | — | — | Нет подтверждения |
+| Hayotbirja | Не назначен | pending | — | — | Нет подтверждения |
 | Cooperation | Не назначен | pending | — | — | Нет подтверждения |
 
 ## Применение решения
@@ -44,8 +44,8 @@
 
 ## Связанные ВТР
 
-- [ВТР-014: Основной оператор аукциона](../requirements/regulator/VTR-014.md)
-- [ВТР-043: Понижение цены](../requirements/regulator/VTR-043.md)
-- [ВТР-046: Передача ставки без изменения](../requirements/regulator/VTR-046.md)
-- [ВТР-047: Порядок ставок и победитель](../requirements/regulator/VTR-047.md)
-- [ВТР-048: Равные минимальные цены](../requirements/regulator/VTR-048.md)
+- [VTR-014: Основной оператор аукциона](../requirements/regulator/VTR-014.md)
+- [VTR-043: Понижение цены](../requirements/regulator/VTR-043.md)
+- [VTR-046: Передача ставки без изменения](../requirements/regulator/VTR-046.md)
+- [VTR-047: Порядок ставок и победитель](../requirements/regulator/VTR-047.md)
+- [VTR-048: Равные минимальные цены](../requirements/regulator/VTR-048.md)

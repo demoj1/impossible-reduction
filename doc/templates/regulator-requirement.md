@@ -1,13 +1,21 @@
 ---
-id: ВТР-NNN
-status: extracted
+title: "VTR-NNN: Название"
+owner: "@unassigned"
+status: draft
+tags:
+  - audience: legal
+  - audience: analyst
+  - audience: architect
+  - doc-type: requirement
+id: VTR-NNN
+extraction: extracted
 source: SRC-NNN
 source_status: draft
 source_refs: []
 pdf_pages: []
 ---
 
-# ВТР-NNN: Название
+# VTR-NNN: Название
 
 ## Требование источника
 
@@ -15,7 +23,7 @@ pdf_pages: []
 
 ## Основание
 
-Документ, редакция, приложение, пункт, страница; ссылка на сохранённый оригинал.
+Документ, редакция, приложение, пункт, страница; ссылка на сохранённый оригинал. Каждая строка несёт сигнал вывода: `· прямо`, `· по <ID>`, `· см. <ID>` или `· так как <текст>`.
 
 ## Неопределённость / ограничение
 

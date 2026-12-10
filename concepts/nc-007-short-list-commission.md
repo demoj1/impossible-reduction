@@ -70,24 +70,24 @@ Short list — исполнители, прошедшие квалификаци
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [ВТР-028](../doc/requirements/regulator/VTR-028.md) — Место ведения и пересмотр Short list
-- [ВТР-080](../doc/requirements/regulator/VTR-080.md) — Состав и роли комиссии
-- [ВТР-081](../doc/requirements/regulator/VTR-081.md) — Членство по должности
-- [ВТР-082](../doc/requirements/regulator/VTR-082.md) — Кабинет на портале и идентификация
-- [ВТР-083](../doc/requirements/regulator/VTR-083.md) — Подписание и неизменяемость голосов
-- [ВТР-084](../doc/requirements/regulator/VTR-084.md) — Открытие сессии и состав рассматриваемых участников
-- [ВТР-085](../doc/requirements/regulator/VTR-085.md) — Автоматическое формирование материалов
-- [ВТР-086](../doc/requirements/regulator/VTR-086.md) — Дополнительные сведения операторов
-- [ВТР-087](../doc/requirements/regulator/VTR-087.md) — Срок голосования
-- [ВТР-088](../doc/requirements/regulator/VTR-088.md) — Голоса за и против
-- [ВТР-089](../doc/requirements/regulator/VTR-089.md) — Голосование по кодам и конфликт интересов
-- [ВТР-090](../doc/requirements/regulator/VTR-090.md) — Кворум
-- [ВТР-091](../doc/requirements/regulator/VTR-091.md) — Большинство и решающий голос
-- [ВТР-092](../doc/requirements/regulator/VTR-092.md) — Отсутствие решения или кворума
-- [ВТР-093](../doc/requirements/regulator/VTR-093.md) — Оформление итогов голосования
-- [ВТР-094](../doc/requirements/regulator/VTR-094.md) — Публичность решения и индивидуальных голосов
-- [ВТР-095](../doc/requirements/regulator/VTR-095.md) — Обязанности секретаря
-- [ВТР-096](../doc/requirements/regulator/VTR-096.md) — Право обжалования
+- [VTR-028](../doc/requirements/regulator/VTR-028.md) — Место ведения и пересмотр Short list
+- [VTR-080](../doc/requirements/regulator/VTR-080.md) — Состав и роли комиссии
+- [VTR-081](../doc/requirements/regulator/VTR-081.md) — Членство по должности
+- [VTR-082](../doc/requirements/regulator/VTR-082.md) — Кабинет на портале и идентификация
+- [VTR-083](../doc/requirements/regulator/VTR-083.md) — Подписание и неизменяемость голосов
+- [VTR-084](../doc/requirements/regulator/VTR-084.md) — Открытие сессии и состав рассматриваемых участников
+- [VTR-085](../doc/requirements/regulator/VTR-085.md) — Автоматическое формирование материалов
+- [VTR-086](../doc/requirements/regulator/VTR-086.md) — Дополнительные сведения операторов
+- [VTR-087](../doc/requirements/regulator/VTR-087.md) — Срок голосования
+- [VTR-088](../doc/requirements/regulator/VTR-088.md) — Голоса за и против
+- [VTR-089](../doc/requirements/regulator/VTR-089.md) — Голосование по кодам и конфликт интересов
+- [VTR-090](../doc/requirements/regulator/VTR-090.md) — Кворум
+- [VTR-091](../doc/requirements/regulator/VTR-091.md) — Большинство и решающий голос
+- [VTR-092](../doc/requirements/regulator/VTR-092.md) — Отсутствие решения или кворума
+- [VTR-093](../doc/requirements/regulator/VTR-093.md) — Оформление итогов голосования
+- [VTR-094](../doc/requirements/regulator/VTR-094.md) — Публичность решения и индивидуальных голосов
+- [VTR-095](../doc/requirements/regulator/VTR-095.md) — Обязанности секретаря
+- [VTR-096](../doc/requirements/regulator/VTR-096.md) — Право обжалования
 
 ## Противоречия и пробелы источника
 

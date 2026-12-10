@@ -2,7 +2,7 @@
 
 Статус: open\
 Создан: 2026-12-10\
-Кому адресован: UZEX, EBIRJA, XT, Cooperation
+Кому адресован: UZEX, EBIRJA, Hayotbirja, Cooperation
 
 ## Вопрос
 
@@ -29,7 +29,7 @@
 |---|---|---|---|---|---|
 | UZEX | Не назначен | pending | — | — | Нет подтверждения |
 | EBIRJA | Не назначен | pending | — | — | Нет подтверждения |
-| XT | Не назначен | pending | — | — | Нет подтверждения |
+| Hayotbirja | Не назначен | pending | — | — | Нет подтверждения |
 | Cooperation | Не назначен | pending | — | — | Нет подтверждения |
 
 ## Применение решения
@@ -42,7 +42,7 @@
 
 ## Связанные ВТР
 
-- [ВТР-028: Место ведения и пересмотр Short list](../requirements/regulator/VTR-028.md)
-- [ВТР-082: Кабинет на портале и идентификация](../requirements/regulator/VTR-082.md)
-- [ВТР-083: Подписание и неизменяемость голосов](../requirements/regulator/VTR-083.md)
-- [ВТР-092: Отсутствие решения или кворума](../requirements/regulator/VTR-092.md)
+- [VTR-028: Место ведения и пересмотр Short list](../requirements/regulator/VTR-028.md)
+- [VTR-082: Кабинет на портале и идентификация](../requirements/regulator/VTR-082.md)
+- [VTR-083: Подписание и неизменяемость голосов](../requirements/regulator/VTR-083.md)
+- [VTR-092: Отсутствие решения или кворума](../requirements/regulator/VTR-092.md)

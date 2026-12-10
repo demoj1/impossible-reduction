@@ -57,16 +57,16 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [ВТР-008](../doc/requirements/regulator/VTR-008.md) — Срок и охват технологической интеграции
-- [ВТР-009](../doc/requirements/regulator/VTR-009.md) — Технический регламент
-- [ВТР-016](../doc/requirements/regulator/VTR-016.md) — Прямой обмен и записи для портала
-- [ВТР-017](../doc/requirements/regulator/VTR-017.md) — Равенство наборов данных
-- [ВТР-018](../doc/requirements/regulator/VTR-018.md) — Подпись и ответственность источника
-- [ВТР-019](../doc/requirements/regulator/VTR-019.md) — Исправление новой записью
-- [ВТР-020](../doc/requirements/regulator/VTR-020.md) — Портал как наблюдатель и орган сверки
-- [ВТР-050](../doc/requirements/regulator/VTR-050.md) — Равные условия обмена
-- [ВТР-097](../doc/requirements/regulator/VTR-097.md) — Информационная безопасность
-- [ВТР-100](../doc/requirements/regulator/VTR-100.md) — Аудит и доступ контролирующих органов
+- [VTR-008](../doc/requirements/regulator/VTR-008.md) — Срок и охват технологической интеграции
+- [VTR-009](../doc/requirements/regulator/VTR-009.md) — Технический регламент
+- [VTR-016](../doc/requirements/regulator/VTR-016.md) — Прямой обмен и записи для портала
+- [VTR-017](../doc/requirements/regulator/VTR-017.md) — Равенство наборов данных
+- [VTR-018](../doc/requirements/regulator/VTR-018.md) — Подпись и ответственность источника
+- [VTR-019](../doc/requirements/regulator/VTR-019.md) — Исправление новой записью
+- [VTR-020](../doc/requirements/regulator/VTR-020.md) — Портал как наблюдатель и орган сверки
+- [VTR-050](../doc/requirements/regulator/VTR-050.md) — Равные условия обмена
+- [VTR-097](../doc/requirements/regulator/VTR-097.md) — Информационная безопасность
+- [VTR-100](../doc/requirements/regulator/VTR-100.md) — Аудит и доступ контролирующих органов
 
 ## Противоречия и пробелы источника
 

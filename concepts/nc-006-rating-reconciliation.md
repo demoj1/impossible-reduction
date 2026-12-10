@@ -53,13 +53,13 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [ВТР-073](../doc/requirements/regulator/VTR-073.md) — Независимый единый алгоритм
-- [ВТР-074](../doc/requirements/regulator/VTR-074.md) — Агрегаты до 02:00
-- [ВТР-075](../doc/requirements/regulator/VTR-075.md) — Расчёт и хеш до 04:00
-- [ВТР-076](../doc/requirements/regulator/VTR-076.md) — Сравнение до 05:00 и публикация с 06:00
-- [ВТР-077](../doc/requirements/regulator/VTR-077.md) — Расхождение результатов
-- [ВТР-078](../doc/requirements/regulator/VTR-078.md) — Опоздание агрегатов
-- [ВТР-079](../doc/requirements/regulator/VTR-079.md) — Просмотр и оспаривание фактов рейтинга
+- [VTR-073](../doc/requirements/regulator/VTR-073.md) — Независимый единый алгоритм
+- [VTR-074](../doc/requirements/regulator/VTR-074.md) — Агрегаты до 02:00
+- [VTR-075](../doc/requirements/regulator/VTR-075.md) — Расчёт и хеш до 04:00
+- [VTR-076](../doc/requirements/regulator/VTR-076.md) — Сравнение до 05:00 и публикация с 06:00
+- [VTR-077](../doc/requirements/regulator/VTR-077.md) — Расхождение результатов
+- [VTR-078](../doc/requirements/regulator/VTR-078.md) — Опоздание агрегатов
+- [VTR-079](../doc/requirements/regulator/VTR-079.md) — Просмотр и оспаривание фактов рейтинга
 
 ## Противоречия и пробелы источника
 

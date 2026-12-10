@@ -53,13 +53,13 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [ВТР-013](../doc/requirements/regulator/VTR-013.md) — Требования к оператору
-- [ВТР-014](../doc/requirements/regulator/VTR-014.md) — Основной оператор аукциона
-- [ВТР-015](../doc/requirements/regulator/VTR-015.md) — Ведущий оператор поставщика
-- [ВТР-034](../doc/requirements/regulator/VTR-034.md) — Участие через выбранного оператора
-- [ВТР-098](../doc/requirements/regulator/VTR-098.md) — Ответственность основного оператора и заказчика
-- [ВТР-099](../doc/requirements/regulator/VTR-099.md) — Общая ответственность за нарушения
-- [ВТР-101](../doc/requirements/regulator/VTR-101.md) — Умышленно неверные данные
+- [VTR-013](../doc/requirements/regulator/VTR-013.md) — Требования к оператору
+- [VTR-014](../doc/requirements/regulator/VTR-014.md) — Основной оператор аукциона
+- [VTR-015](../doc/requirements/regulator/VTR-015.md) — Ведущий оператор поставщика
+- [VTR-034](../doc/requirements/regulator/VTR-034.md) — Участие через выбранного оператора
+- [VTR-098](../doc/requirements/regulator/VTR-098.md) — Ответственность основного оператора и заказчика
+- [VTR-099](../doc/requirements/regulator/VTR-099.md) — Общая ответственность за нарушения
+- [VTR-101](../doc/requirements/regulator/VTR-101.md) — Умышленно неверные данные
 
 ## Противоречия и пробелы источника
 

@@ -57,17 +57,17 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [ВТР-051](../doc/requirements/regulator/VTR-051.md) — Электронный договор по цене победителя
-- [ВТР-052](../doc/requirements/regulator/VTR-052.md) — Оплата по фактической приёмке
-- [ВТР-053](../doc/requirements/regulator/VTR-053.md) — Источник и срок передачи исполнения
-- [ВТР-054](../doc/requirements/regulator/VTR-054.md) — Данные события заключения договора
-- [ВТР-055](../doc/requirements/regulator/VTR-055.md) — Данные отказа победителя от договора
-- [ВТР-056](../doc/requirements/regulator/VTR-056.md) — Данные исполнения этапа
-- [ВТР-057](../doc/requirements/regulator/VTR-057.md) — Данные продления срока
-- [ВТР-058](../doc/requirements/regulator/VTR-058.md) — Данные полного исполнения
-- [ВТР-059](../doc/requirements/regulator/VTR-059.md) — Данные расторжения и объяснение
-- [ВТР-060](../doc/requirements/regulator/VTR-060.md) — Спорное расторжение
-- [ВТР-061](../doc/requirements/regulator/VTR-061.md) — Передача исторического исполнения
+- [VTR-051](../doc/requirements/regulator/VTR-051.md) — Электронный договор по цене победителя
+- [VTR-052](../doc/requirements/regulator/VTR-052.md) — Оплата по фактической приёмке
+- [VTR-053](../doc/requirements/regulator/VTR-053.md) — Источник и срок передачи исполнения
+- [VTR-054](../doc/requirements/regulator/VTR-054.md) — Данные события заключения договора
+- [VTR-055](../doc/requirements/regulator/VTR-055.md) — Данные отказа победителя от договора
+- [VTR-056](../doc/requirements/regulator/VTR-056.md) — Данные исполнения этапа
+- [VTR-057](../doc/requirements/regulator/VTR-057.md) — Данные продления срока
+- [VTR-058](../doc/requirements/regulator/VTR-058.md) — Данные полного исполнения
+- [VTR-059](../doc/requirements/regulator/VTR-059.md) — Данные расторжения и объяснение
+- [VTR-060](../doc/requirements/regulator/VTR-060.md) — Спорное расторжение
+- [VTR-061](../doc/requirements/regulator/VTR-061.md) — Передача исторического исполнения
 
 ## Противоречия и пробелы источника
 
