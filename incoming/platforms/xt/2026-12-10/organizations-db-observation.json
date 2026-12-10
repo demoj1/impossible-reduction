@@ -1,0 +1,114 @@
+{
+  "observed_on": "2026-12-10",
+  "environment": "test.xt-xarid.uz",
+  "mode": "read-only, schema and aggregates only; no individual organization data exported",
+  "source": "MsCompany.Repo / public.companies",
+  "columns": [
+    {
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "is_generated": "NEVER",
+      "generation_expression": null,
+      "column_name": "id"
+    },
+    {
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "is_generated": "NEVER",
+      "generation_expression": null,
+      "column_name": "fulltitle"
+    },
+    {
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "is_generated": "NEVER",
+      "generation_expression": null,
+      "column_name": "title"
+    },
+    {
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "is_generated": "NEVER",
+      "generation_expression": null,
+      "column_name": "inn"
+    },
+    {
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "is_generated": "NEVER",
+      "generation_expression": null,
+      "column_name": "deleted_at"
+    },
+    {
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "is_generated": "NEVER",
+      "generation_expression": null,
+      "column_name": "registration_status"
+    },
+    {
+      "udt_name": "bool",
+      "is_nullable": "YES",
+      "is_generated": "NEVER",
+      "generation_expression": null,
+      "column_name": "is_resident"
+    },
+    {
+      "udt_name": "jsonb",
+      "is_nullable": "NO",
+      "is_generated": "NEVER",
+      "generation_expression": null,
+      "column_name": "branches"
+    },
+    {
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "is_generated": "ALWAYS",
+      "generation_expression": "(branches ->> 'xt-code'::text)",
+      "column_name": "org_code"
+    }
+  ],
+  "indexes": [
+    {
+      "indexname": "idx_companies_inn",
+      "indexdef": "CREATE INDEX idx_companies_inn ON public.companies USING btree (inn) WHERE (inn IS NOT NULL)"
+    },
+    {
+      "indexname": "idx_companies_inn_gnk_code_uniq",
+      "indexdef": "CREATE UNIQUE INDEX idx_companies_inn_gnk_code_uniq ON public.companies USING btree (inn, ((branches ->> 'gnk-code'::text))) WHERE ((deleted_at IS NULL) AND ((branches ->> 'gnk-code'::text) IS NOT NULL))"
+    },
+    {
+      "indexname": "idx_companies_inn_isugf_code_uniq",
+      "indexdef": "CREATE UNIQUE INDEX idx_companies_inn_isugf_code_uniq ON public.companies USING btree (inn, ((branches ->> 'isugf-code'::text))) WHERE ((deleted_at IS NULL) AND ((branches ->> 'isugf-code'::text) IS NOT NULL))"
+    },
+    {
+      "indexname": "idx_companies_inn_xt_code_uniq",
+      "indexdef": "CREATE UNIQUE INDEX idx_companies_inn_xt_code_uniq ON public.companies USING btree (inn, ((branches ->> 'xt-code'::text))) WHERE (deleted_at IS NULL)"
+    },
+    {
+      "indexname": "idx_companies_xt_code",
+      "indexdef": "CREATE INDEX idx_companies_xt_code ON public.companies USING btree (((branches ->> 'xt-code'::text)))"
+    }
+  ],
+  "branch_shapes": [
+    {
+      "branch_key": "xt-code",
+      "value_type": "string",
+      "records": 67463
+    }
+  ],
+  "duplicate_inn_groups": [
+    {
+      "max_records_per_inn": 1512,
+      "duplicate_inn_groups": 23308
+    }
+  ],
+  "observed_registration_statuses": [
+    "active",
+    "inactive",
+    "liquidated",
+    "reject",
+    "wait",
+    null
+  ]
+}

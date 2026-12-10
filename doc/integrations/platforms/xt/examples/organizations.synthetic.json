@@ -1,0 +1,40 @@
+{
+  "example_kind": "synthetic",
+  "description": "Вымышленные записи с одинаковым ИНН. Пустая карта branches не доказывает головной статус. Данные не получены из реальных компаний; это предлагаемый узкий срез полей XT, а не утверждённый API.",
+  "organizations": [
+    {
+      "id": 1001,
+      "inn": "000000000",
+      "fulltitle": "Условная организация без указанного кода филиала",
+      "title": "Условная организация",
+      "branches": {},
+      "is_resident": true,
+      "registration_status": "active",
+      "deleted_at": null
+    },
+    {
+      "id": 1002,
+      "inn": "000000000",
+      "fulltitle": "Условный филиал А",
+      "title": "Филиал А",
+      "branches": {
+        "xt-code": "DEMO-A"
+      },
+      "is_resident": true,
+      "registration_status": "active",
+      "deleted_at": null
+    },
+    {
+      "id": 1003,
+      "inn": "000000000",
+      "fulltitle": "Условный филиал Б",
+      "title": "Филиал Б",
+      "branches": {
+        "xt-code": "DEMO-B"
+      },
+      "is_resident": true,
+      "registration_status": "active",
+      "deleted_at": null
+    }
+  ]
+}
