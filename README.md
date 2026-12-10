@@ -7,7 +7,8 @@
 - [Входящие материалы](incoming/README.md): оригиналы, происхождение, недостающие источники.
 - [Словарь](GLOSSARY.md).
 - [Модель сущностей](doc/model/entities.md) и [состояния и операции](doc/model/lifecycles.md).
-- [Интеграции](doc/integrations/README.md).
+- [Интеграции](doc/integrations/README.md) и [форматы четырёх площадок](doc/integrations/platforms/README.md).
+- [Участники согласования](doc/participants.md).
 - [Вопросы](doc/questions/README.md).
 - [Архитектурные решения](doc/adr/README.md).
 - [Сценарии проверки модели](doc/scenarios/README.md).
