@@ -53,13 +53,13 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
-- [VTR-035](../doc/requirements/regulator/VTR-035.md) — Единый посреднический сбор
+- [VTR-035](../doc/requirements/regulator/VTR-035.md) — Единый комиссионный сбор
 - [VTR-036](../doc/requirements/regulator/VTR-036.md) — Предоплата заказчика
 - [VTR-037](../doc/requirements/regulator/VTR-037.md) — Взнос участника
 - [VTR-038](../doc/requirements/regulator/VTR-038.md) — Отчисления на специальный портал
 - [VTR-039](../doc/requirements/regulator/VTR-039.md) — Распределение остатка сбора
 - [VTR-040](../doc/requirements/regulator/VTR-040.md) — Дополнительный задаток
-- [VTR-041](../doc/requirements/regulator/VTR-041.md) — Освобождение и удержание обеспечения
+- [VTR-041](../doc/requirements/regulator/VTR-041.md) — Разблокировка и сохранение блокировки обеспечения
 - [VTR-042](../doc/requirements/regulator/VTR-042.md) — Обмен состояниями обеспечения
 
 ## Противоречия и пробелы источника
