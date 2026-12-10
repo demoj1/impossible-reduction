@@ -1,0 +1,324 @@
+{
+  "example_kind": "observed_database_projection",
+  "observed_on": "2026-12-10",
+  "environment": "test.xt-xarid.uz",
+  "scope": "Two active positions (work and service), at most two properties each and three values per property. Not a complete catalog or an existing outbound API message.",
+  "positions": [
+    {
+      "updated_at": "2026-08-03T06:37:35.835494Z",
+      "type": "2",
+      "properties": [
+        {
+          "values": [
+            {
+              "property_id": "31d0aab2-9528-4b56-a678-ade54e10864d",
+              "number": 0,
+              "name": [
+                {
+                  "VALUE": "усл. ед",
+                  "LOCALE": "ru_RU"
+                },
+                {
+                  "VALUE": "shartli birlik",
+                  "LOCALE": "uz_UZ@latin"
+                },
+                {
+                  "VALUE": "шартли бирлик",
+                  "LOCALE": "uz_UZ@cyrillic"
+                }
+              ],
+              "id": "fcee5ea6-9f8b-4b69-9d60-80cbfd3e3864",
+              "deleted_at": null,
+              "code": "42.11.20.000_00009"
+            },
+            {
+              "property_id": "31d0aab2-9528-4b56-a678-ade54e10864d",
+              "number": 1,
+              "name": [
+                {
+                  "VALUE": "маш/час",
+                  "LOCALE": "ru_RU"
+                },
+                {
+                  "VALUE": "mashina/soat",
+                  "LOCALE": "uz_UZ@latin"
+                },
+                {
+                  "VALUE": "машина/соат",
+                  "LOCALE": "uz_UZ@cyrillic"
+                }
+              ],
+              "id": "526b4aa8-26f3-4697-b2ff-2d06e2e01c49",
+              "deleted_at": null,
+              "code": "42.11.20.000_00009"
+            },
+            {
+              "property_id": "31d0aab2-9528-4b56-a678-ade54e10864d",
+              "number": 2,
+              "name": [
+                {
+                  "VALUE": "кв.метр",
+                  "LOCALE": "ru_RU"
+                },
+                {
+                  "VALUE": "kv.metr",
+                  "LOCALE": "uz_UZ@latin"
+                },
+                {
+                  "VALUE": "кв.метр",
+                  "LOCALE": "uz_UZ@cyrillic"
+                }
+              ],
+              "id": "d2ae9bdb-4a77-4473-b993-a95d1eb9d26f",
+              "deleted_at": null,
+              "code": "42.11.20.000_00009"
+            }
+          ],
+          "required": true,
+          "position_id": "da34645a-67c0-4ddd-80e4-17d67f428a13",
+          "number": 0,
+          "name": [
+            {
+              "VALUE": "Единица измерения",
+              "LOCALE": "ru_RU"
+            },
+            {
+              "VALUE": "O'lchov birligi",
+              "LOCALE": "uz_UZ@latin"
+            },
+            {
+              "VALUE": "Ўлчов бирлиги",
+              "LOCALE": "uz_UZ@cyrillic"
+            }
+          ],
+          "id": "31d0aab2-9528-4b56-a678-ade54e10864d",
+          "deleted_at": null,
+          "code": "42.11.20.000_00009"
+        },
+        {
+          "values": [
+            {
+              "property_id": "a56ec341-a0d9-4628-9e88-5bb6dfd2ca6c",
+              "number": 0,
+              "name": [
+                {
+                  "VALUE": "Наличный",
+                  "LOCALE": "ru_RU"
+                },
+                {
+                  "VALUE": "Naqd",
+                  "LOCALE": "uz_UZ@latin"
+                },
+                {
+                  "VALUE": "Нақд",
+                  "LOCALE": "uz_UZ@cyrillic"
+                }
+              ],
+              "id": "f7a8ab28-9092-4f41-adc3-cde804a605f7",
+              "deleted_at": null,
+              "code": "42.11.20.000_00009"
+            },
+            {
+              "property_id": "a56ec341-a0d9-4628-9e88-5bb6dfd2ca6c",
+              "number": 1,
+              "name": [
+                {
+                  "VALUE": "Безналичный",
+                  "LOCALE": "ru_RU"
+                },
+                {
+                  "VALUE": "Naqdsiz",
+                  "LOCALE": "uz_UZ@latin"
+                },
+                {
+                  "VALUE": "Нақдсиз",
+                  "LOCALE": "uz_UZ@cyrillic"
+                }
+              ],
+              "id": "b1479ffd-79c4-4051-9432-059e1ccea735",
+              "deleted_at": null,
+              "code": "42.11.20.000_00009"
+            }
+          ],
+          "required": false,
+          "position_id": "da34645a-67c0-4ddd-80e4-17d67f428a13",
+          "number": 2,
+          "name": [
+            {
+              "VALUE": "Вид расчета",
+              "LOCALE": "ru_RU"
+            },
+            {
+              "VALUE": "Hisob-kitob qilish turi",
+              "LOCALE": "uz_UZ@latin"
+            },
+            {
+              "VALUE": "Ҳисоб-китоб қилиш тури",
+              "LOCALE": "uz_UZ@cyrillic"
+            }
+          ],
+          "id": "a56ec341-a0d9-4628-9e88-5bb6dfd2ca6c",
+          "deleted_at": null,
+          "code": "42.11.20.000_00009"
+        }
+      ],
+      "name": [
+        {
+          "VALUE": "Асфальтирование",
+          "LOCALE": "ru_RU"
+        },
+        {
+          "VALUE": "Asfaltlash",
+          "LOCALE": "uz_UZ@latin"
+        },
+        {
+          "VALUE": "Асфальтлаш",
+          "LOCALE": "uz_UZ@cyrillic"
+        }
+      ],
+      "inserted_at": "2026-08-03T06:37:35.835494Z",
+      "id": "da34645a-67c0-4ddd-80e4-17d67f428a13",
+      "deleted_at": null,
+      "code": "42.11.20.000_00009",
+      "category_id": null,
+      "category": null
+    },
+    {
+      "updated_at": "2026-08-03T06:35:43.427813Z",
+      "type": "3",
+      "properties": [
+        {
+          "values": [
+            {
+              "property_id": "ef5dccd8-0e01-4012-acab-5ccbcf0504cd",
+              "number": 0,
+              "name": [
+                {
+                  "VALUE": "усл. ед",
+                  "LOCALE": "ru_RU"
+                },
+                {
+                  "VALUE": "shartli birlik",
+                  "LOCALE": "uz_UZ@latin"
+                },
+                {
+                  "VALUE": "шартли бирлик",
+                  "LOCALE": "uz_UZ@cyrillic"
+                }
+              ],
+              "id": "ad70749c-a6c4-4971-932f-950c869cd3c4",
+              "deleted_at": null,
+              "code": "10.91.90.000_00001"
+            }
+          ],
+          "required": true,
+          "position_id": "66b34bc7-cd3b-4357-ace5-09cec7b980e2",
+          "number": 0,
+          "name": [
+            {
+              "VALUE": "Единица измерения",
+              "LOCALE": "ru_RU"
+            },
+            {
+              "VALUE": "O'lchov birligi",
+              "LOCALE": "uz_UZ@latin"
+            },
+            {
+              "VALUE": "Ўлчов бирлиги",
+              "LOCALE": "uz_UZ@cyrillic"
+            }
+          ],
+          "id": "ef5dccd8-0e01-4012-acab-5ccbcf0504cd",
+          "deleted_at": null,
+          "code": "10.91.90.000_00001"
+        },
+        {
+          "values": [
+            {
+              "property_id": "83e78180-4f1c-4460-859e-91e9540cb14c",
+              "number": 0,
+              "name": [
+                {
+                  "VALUE": "Наличный",
+                  "LOCALE": "ru_RU"
+                },
+                {
+                  "VALUE": "Naqd",
+                  "LOCALE": "uz_UZ@latin"
+                },
+                {
+                  "VALUE": "Нақд",
+                  "LOCALE": "uz_UZ@cyrillic"
+                }
+              ],
+              "id": "516e6fc0-770d-4f15-b553-8c264f848a88",
+              "deleted_at": null,
+              "code": "10.91.90.000_00001"
+            },
+            {
+              "property_id": "83e78180-4f1c-4460-859e-91e9540cb14c",
+              "number": 1,
+              "name": [
+                {
+                  "VALUE": "Безналичный",
+                  "LOCALE": "ru_RU"
+                },
+                {
+                  "VALUE": "Naqdsiz",
+                  "LOCALE": "uz_UZ@latin"
+                },
+                {
+                  "VALUE": "Нақдсиз",
+                  "LOCALE": "uz_UZ@cyrillic"
+                }
+              ],
+              "id": "dcbae86f-a0a7-4160-8a5c-c0dbd8861b71",
+              "deleted_at": null,
+              "code": "10.91.90.000_00001"
+            }
+          ],
+          "required": false,
+          "position_id": "66b34bc7-cd3b-4357-ace5-09cec7b980e2",
+          "number": 2,
+          "name": [
+            {
+              "VALUE": "Вид расчета",
+              "LOCALE": "ru_RU"
+            },
+            {
+              "VALUE": "Hisob-kitob qilish turi",
+              "LOCALE": "uz_UZ@latin"
+            },
+            {
+              "VALUE": "Ҳисоб-китоб қилиш тури",
+              "LOCALE": "uz_UZ@cyrillic"
+            }
+          ],
+          "id": "83e78180-4f1c-4460-859e-91e9540cb14c",
+          "deleted_at": null,
+          "code": "10.91.90.000_00001"
+        }
+      ],
+      "name": [
+        {
+          "VALUE": "Услуга по производству готовых кормов для сельскохозяйственных животных отдельные, выполняемые субподрядчиком",
+          "LOCALE": "ru_RU"
+        },
+        {
+          "VALUE": "Subpudratchi tomonidan bajariladigan qishloq xo‘jaligi hayvonlari uchun tayyor ozuqani ishlab chiqarish bo‘yicha xizmat",
+          "LOCALE": "uz_UZ@latin"
+        },
+        {
+          "VALUE": "Субпудратчи томонидан бажариладиган қишлоқ хўжалиги ҳайвонлари учун тайёр озуқани ишлаб чиқариш бўйича хизмат",
+          "LOCALE": "uz_UZ@cyrillic"
+        }
+      ],
+      "inserted_at": "2026-08-03T06:35:43.427813Z",
+      "id": "66b34bc7-cd3b-4357-ace5-09cec7b980e2",
+      "deleted_at": null,
+      "code": "10.91.90.000_00001",
+      "category_id": null,
+      "category": null
+    }
+  ]
+}
