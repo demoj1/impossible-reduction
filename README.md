@@ -13,6 +13,7 @@
 - [Первичные источники](references/README.md): нормативка (`laws/`) и материалы площадок (`platforms/`) с переводом.
 - [Концепты нормативки](concepts/README.md): разбор проекта ПКМ по идеям, со ссылками на источник, ВТР и вопросы.
 - [ВТР — внешние требования регулятора](doc/requirements/regulator/README.md), с [покрытием ПКМ](doc/requirements/regulator/coverage.md).
+- [Предложения RFC для общего согласования](doc/proposals/README.md).
 - [Архитектурные решения](doc/adr/README.md).
 - [Сценарии проверки модели](doc/scenarios/README.md).
 - [Разбор документов EBIRJA](doc/research/ebirja.md).
