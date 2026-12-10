@@ -3,7 +3,7 @@ title: "NC-004: Предварительный список (Long list) и ве�
 concept-id: NC-004
 owner: "@unassigned"
 status: draft
-version: 0.1.0
+version: 0.2.0
 last-reviewed: 2026-12-10
 verified-by:
   legal:
@@ -23,6 +23,7 @@ sources:
     note: "Основной источник; русский текст — перевод AI, приоритет у узбекского"
 related:
   - doc/requirements/regulator/VTR-012.md
+  - doc/requirements/regulator/VTR-015.md
   - doc/requirements/regulator/VTR-021.md
   - doc/requirements/regulator/VTR-022.md
   - doc/requirements/regulator/VTR-023.md
@@ -55,6 +56,7 @@ Long list — список потенциальных исполнителей, 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
 - [VTR-012](../doc/requirements/regulator/VTR-012.md) — Определения Long list и Short list
+- [VTR-015](../doc/requirements/regulator/VTR-015.md) — Ведущий оператор поставщика
 - [VTR-021](../doc/requirements/regulator/VTR-021.md) — Первичная проверка поставщика
 - [VTR-022](../doc/requirements/regulator/VTR-022.md) — Результат квалификации
 - [VTR-023](../doc/requirements/regulator/VTR-023.md) — Состав записи Long list
@@ -81,3 +83,4 @@ Long list — список потенциальных исполнителей, 
 | Версия | Дата | Изменение |
 |---|---|---|
 | 0.1.0 | 2026-12-10 | Создан разложением выжимки проекта ПКМ (`references/README.md`) и сверкой с текстом проекта |
+| 0.2.0 | 2026-12-10 | Добавлены ссылки на ВТР пунктов, названных в `sources`: VTR-015 |

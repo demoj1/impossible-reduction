@@ -3,7 +3,7 @@ title: "NC-002: Роли операторов: основной, ведущий,
 concept-id: NC-002
 owner: "@unassigned"
 status: draft
-version: 0.1.0
+version: 0.2.0
 last-reviewed: 2026-12-10
 verified-by:
   legal:
@@ -25,7 +25,10 @@ related:
   - doc/requirements/regulator/VTR-013.md
   - doc/requirements/regulator/VTR-014.md
   - doc/requirements/regulator/VTR-015.md
+  - doc/requirements/regulator/VTR-026.md
+  - doc/requirements/regulator/VTR-030.md
   - doc/requirements/regulator/VTR-034.md
+  - doc/requirements/regulator/VTR-039.md
   - doc/requirements/regulator/VTR-098.md
   - doc/requirements/regulator/VTR-099.md
   - doc/requirements/regulator/VTR-101.md
@@ -56,7 +59,10 @@ related:
 - [VTR-013](../doc/requirements/regulator/VTR-013.md) — Требования к оператору
 - [VTR-014](../doc/requirements/regulator/VTR-014.md) — Основной оператор аукциона
 - [VTR-015](../doc/requirements/regulator/VTR-015.md) — Ведущий оператор поставщика
+- [VTR-026](../doc/requirements/regulator/VTR-026.md) — Смена ведущего оператора
+- [VTR-030](../doc/requirements/regulator/VTR-030.md) — Окончательная модерация
 - [VTR-034](../doc/requirements/regulator/VTR-034.md) — Участие через выбранного оператора
+- [VTR-039](../doc/requirements/regulator/VTR-039.md) — Распределение остатка сбора
 - [VTR-098](../doc/requirements/regulator/VTR-098.md) — Ответственность основного оператора и заказчика
 - [VTR-099](../doc/requirements/regulator/VTR-099.md) — Общая ответственность за нарушения
 - [VTR-101](../doc/requirements/regulator/VTR-101.md) — Умышленно неверные данные
@@ -79,3 +85,4 @@ related:
 | Версия | Дата | Изменение |
 |---|---|---|
 | 0.1.0 | 2026-12-10 | Создан разложением выжимки проекта ПКМ (`references/README.md`) и сверкой с текстом проекта |
+| 0.2.0 | 2026-12-10 | Добавлены ссылки на ВТР пунктов, названных в `sources`: VTR-026, VTR-030, VTR-039 |

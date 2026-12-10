@@ -3,7 +3,7 @@ title: "NC-011: Договор и события исполнения"
 concept-id: NC-011
 owner: "@unassigned"
 status: draft
-version: 0.1.0
+version: 0.2.0
 last-reviewed: 2026-12-10
 verified-by:
   legal:
@@ -22,6 +22,7 @@ sources:
     sha256: "ad96cecf1941e907f310ad4d570652435207fdf0f2b9500f3afaabfd45b262bb"
     note: "Основной источник; русский текст — перевод AI, приоритет у узбекского"
 related:
+  - doc/requirements/regulator/VTR-010.md
   - doc/requirements/regulator/VTR-051.md
   - doc/requirements/regulator/VTR-052.md
   - doc/requirements/regulator/VTR-053.md
@@ -33,6 +34,7 @@ related:
   - doc/requirements/regulator/VTR-059.md
   - doc/requirements/regulator/VTR-060.md
   - doc/requirements/regulator/VTR-061.md
+  - doc/requirements/regulator/VTR-071.md
   - doc/questions/Q-003-data-scope.md
   - doc/questions/Q-004-rating.md
 ---
@@ -57,6 +59,7 @@ related:
 
 Дословные предписания с пунктами и страницами PDF — в карточках ВТР; здесь они не пересказываются.
 
+- [VTR-010](../doc/requirements/regulator/VTR-010.md) — Мониторинг договоров
 - [VTR-051](../doc/requirements/regulator/VTR-051.md) — Электронный договор по цене победителя
 - [VTR-052](../doc/requirements/regulator/VTR-052.md) — Оплата по фактической приёмке
 - [VTR-053](../doc/requirements/regulator/VTR-053.md) — Источник и срок передачи исполнения
@@ -68,6 +71,7 @@ related:
 - [VTR-059](../doc/requirements/regulator/VTR-059.md) — Данные расторжения и объяснение
 - [VTR-060](../doc/requirements/regulator/VTR-060.md) — Спорное расторжение
 - [VTR-061](../doc/requirements/regulator/VTR-061.md) — Передача исторического исполнения
+- [VTR-071](../doc/requirements/regulator/VTR-071.md) — Исключения из негативных показателей
 
 ## Противоречия и пробелы источника
 
@@ -87,3 +91,4 @@ related:
 | Версия | Дата | Изменение |
 |---|---|---|
 | 0.1.0 | 2026-12-10 | Создан разложением выжимки проекта ПКМ (`references/README.md`) и сверкой с текстом проекта |
+| 0.2.0 | 2026-12-10 | Добавлены ссылки на ВТР пунктов, названных в `sources`: VTR-010, VTR-071 |
