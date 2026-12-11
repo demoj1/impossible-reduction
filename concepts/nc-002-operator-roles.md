@@ -25,7 +25,7 @@ related:
   - doc/requirements/preproject/README.md
   - doc/questions/Q-001-bid-authority.md
   - doc/questions/Q-009-leading-operator.md
-  - doc/adr/ADR-002-auction-master.md
+  - doc/proposals/RFC-004-auction-master.md
   - doc/adr/ADR-005-knowledge-homes.md
   - doc/questions/Q-016-contract-across-operators.md
 ---
@@ -117,7 +117,7 @@ related:
 
 Расхождения нормы с нашей моделью и спорные места решаются в вопросах и решениях, а не в тексте разбора:
 
-- «Мини-ЦП» и «мастер аукциона» — наши архитектурные термины, в источнике их нет. По функции им ближе всего основной оператор (N2); специальный информационный портал — отдельная роль ([NC-003#N8](nc-003-data-exchange-portal.md#N8)). Соотношение записано в [ADR-002](../doc/adr/ADR-002-auction-master.md).
+- «Мини-ЦП» и «мастер аукциона» — наши архитектурные термины, в источнике их нет. По функции им ближе всего основной оператор (N2); специальный информационный портал — отдельная роль ([NC-003#N8](nc-003-data-exchange-portal.md#N8)). Соотношение предлагается в [RFC-004](../doc/proposals/RFC-004-auction-master.md), draft.
 - [Q-009](../doc/questions/Q-009-leading-operator.md) — ведущий оператор входит в общую запись Long list ([NC-004#N9](nc-004-long-list.md#N9)); прежняя модель считала эту связь внутренней.
 - [Q-001](../doc/questions/Q-001-bid-authority.md) — кто окончательно принимает и упорядочивает ценовые предложения.
 - [Q-016](../doc/questions/Q-016-contract-across-operators.md) — договор и сведения об исполнении при участии через разных операторов.

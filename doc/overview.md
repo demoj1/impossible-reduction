@@ -8,9 +8,9 @@
 
 Исторические границы: [ADR-001](adr/ADR-001-central-portal.md). Источники: [реестр](../incoming/README.md).
 
-Мастерство площадки создания для отдельного аукциона оформлено в [ADR-002](adr/ADR-002-auction-master.md); он остаётся proposed — решение проекта не принято.
+Первый приоритет — базовые [RFC-004 о мастере аукциона](proposals/RFC-004-auction-master.md) и [RFC-005 о гарантиях обмена](proposals/RFC-005-command-event-read.md), оба draft. В них перенесены предложения ADR-002 и ADR-003 · по [SRC-015](../incoming/session/2026-12-11-foundational-rfcs.md). От них зависят RFC-001/002/003; перенос не означает принятие предложений.
 
-Модель обмена — [ADR-003](adr/ADR-003-command-event-read.md): команды и события с уникальным ключом, повторы отправителем, дедупликация получателем; обычное чтение актуальных данных без всеобщего журнала состояний. [Контракт](integrations/platforms/exchange.md) пока черновой, ADR-003 остаётся proposed, [Q-012](questions/Q-012-operation-delivery.md) открыт.
+Модель обмена конкретизируется в [контракте](integrations/platforms/exchange.md), draft, на основе RFC-005. [Q-012](questions/Q-012-operation-delivery.md) остаётся открытым для параметров реализации.
 
 Сейчас собираем [форматы площадок](integrations/platforms/README.md). Порядок принятия решений и операторы — в [участниках](participants.md).
 
