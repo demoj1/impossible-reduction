@@ -36,11 +36,11 @@
    - `PortalSignature` — подпись `special_portal` на исходящих событиях комиссии, Short list и сверки рейтинга;
    - `OfficialSignature` — подпись должностного лица на публикуемом акте (например председателя комиссии по [NC-007#N29](../../concepts/nc-007-short-list-commission.md#N29));
    - `ParticipantSignature` — подпись уполномоченного лица участника или заказчика (ставка, смена ведущего оператора, возражение, пояснение по расторжению).
-5. **Единые конверты сообщений и ответов:**
-   - `CommandEnvelope` (`kind: "command"`, `type`, `schema_version: "1.0"`, `sender: OperatorCode`, `entity_type`, `entity_id`, `created_at`, `causation_id?`, `operator_signature`, `payload`; ключ идемпотентности передаётся только в HTTP-заголовке `Idempotency-Key` и в теле не дублируется);
-   - `EventEnvelope` и `PortalEventEnvelope` (`kind: "event"`, те же заголовки + монотонный `state_version >= 1` для защиты от устаревших вебхуков и опциональный `replaces_operation_id` для исправления прежней записи новой записью по [PPT-exchange-correction-link](../requirements/preproject/PPT-exchange-correction-link.md));
-   - `OperationRecord<TResult>` для ответов команд и чтения `GET /v1/operations/{idempotencyKey}` (`accepted | processing | succeeded | rejected`);
-   - `WebhookAck` (`accepted | duplicate_ignored`) для подтверждения приёмки вебхуков.
+5. **Единые конверты сообщений и ответов ([RFC-011](RFC-011-idempotency-header-and-state-version.md)):**
+   - `CommandEnvelope` (`kind: "command"`, `type`, `schema_version: "1.0"`, `sender: OperatorCode`, `entity_type`, `entity_id`, `created_at`, `causation_id?`, `operator_signature`, `payload`; синхронный `POST` с ключом идемпотентности только в HTTP-заголовке `Idempotency-Key`);
+   - `EventEnvelope` и `PortalEventEnvelope` (`kind: "event"`, монотонный `state_version >= 1` как единственный ключ дедупликации и порядка вебхуков без `Idempotency-Key`, опциональный `replaces_operation_id` по [PPT-exchange-correction-link](../requirements/preproject/PPT-exchange-correction-link.md));
+   - `CommandResponse<TResult>` для синхронного ответа команд (`200 OK`, сохраняется в `command_results` на 30 дней);
+   - `WebhookAck` (`applied | stale_ignored | resync_triggered`) для синхронного `200 OK` подтверждения вебхуков.
 6. **Ссылки на организации и файлы:** организации всегда передаются структурой `OrganizationRef` (`inn`, `source_operator`, `source_company_id`, `branches`, `title`, `is_resident?` — не сводя компанию к одному ИНН до решения [Q-010](../questions/Q-010-company-matching.md)), а файлы — структурой `DocumentRef` с обязательным `sha256` и опциональным `download_url`.
 
 ## Открытые параметры (не блокируют подписание принципа)

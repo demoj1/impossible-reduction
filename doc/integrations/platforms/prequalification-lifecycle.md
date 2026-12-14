@@ -27,7 +27,7 @@ sequenceDiagram
 
   Note over L,H: 2. Сообщение другого оператора об ошибке в записи и ответ <= 3 р.д.
   H->>L: POST /v1/long-list/{id}/commands/issues (ReportLongListIssueCommand)
-  L-->>H: 200 OK OperationRecord (issue_id, response_due_at)
+  L-->>H: 200 OK CommandResponse (issue_id, response_due_at)
   L->>P: POST /v1/webhooks/prequalification-events (long_list.issue_reported)
   L->>H: POST /v1/webhooks/prequalification-events (long_list.record_updated, replaces_operation_id)
   L->>H: POST /v1/webhooks/prequalification-events (long_list.issue_resolved, corrected)
@@ -38,7 +38,7 @@ sequenceDiagram
     P->>H: POST /v1/webhooks/prequalification-events (commission.session_opened)
   end
   L->>P: POST /v1/commission/sessions/{sid}/commands/operator-notes (<= 3 р.д.)
-  P-->>L: 200 OK OperationRecord
+  P-->>L: 200 OK CommandResponse
   Note over P: Члены комиссии голосуют с ЭЦП в кабинете портала <= 5 р.д.<br/>(или срабатывает правило автоисхода 60+ / переноса 40-59)
   par 4. Публикация решения комиссии и допуска Short list
     P->>L: POST /v1/webhooks/prequalification-events (commission.decision_published)
@@ -50,7 +50,7 @@ sequenceDiagram
   Note over S,H: 5. Смена ведущего оператора (ebirja -> hayotbirja) с полной историей
   S->>H: Заявление о переходе + ЭЦП участника
   H->>L: POST /v1/long-list/{id}/commands/transfer (RequestLeadingOperatorTransferCommand)
-  L-->>H: 200 OK OperationRecord (history_url, new_state_version)
+  L-->>H: 200 OK CommandResponse (history_url, new_state_version)
   H->>L: GET /v1/long-list/{id}/history
   L->>P: POST /v1/webhooks/prequalification-events (long_list.leading_operator_transferred)
 ```
@@ -67,7 +67,7 @@ sequenceDiagram
 
 ### Пример вебхука включения в Long list (`POST /v1/webhooks/prequalification-events`)
 
-Заголовок HTTP: `Idempotency-Key: evt-eb-ll-2027-00042-v1`
+*(Вебхуки передаются без `Idempotency-Key` — дедупликация и порядок по `(entity_id, state_version)`, [RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md).)*
 
 ```json
 {
@@ -208,8 +208,6 @@ sequenceDiagram
 
 ### Пример вебхука открытия сессии комиссии (`POST /v1/webhooks/prequalification-events`)
 
-Заголовок HTTP: `Idempotency-Key: evt-portal-cs-2027-02-open`
-
 ```json
 {
   "kind": "event",
@@ -315,8 +313,6 @@ sequenceDiagram
 
 ### Пример вебхуков решения комиссии и активации Short list
 
-Заголовок HTTP: `Idempotency-Key: evt-portal-cs-dec-2027-02-001`
-
 ```json
 {
   "kind": "event",
@@ -372,8 +368,6 @@ sequenceDiagram
 ```
 
 И следом карточка допуска `ShortListAdmission` (обрати внимание на `admission_id: "portal:sl-2027-00891"` — именно это значение потом уходит в `shortlist_admission_ref` команды `SubmitBidCommand` в [полном пути аукциона](auction-lifecycle.md)!):
-
-Заголовок HTTP: `Idempotency-Key: evt-portal-sl-2027-00891-v1`
 
 ```json
 {
@@ -438,4 +432,4 @@ sequenceDiagram
 Если оператор пропустил вебхук или сверяет витрину после сбоя ([ADR-008](../../adr/ADR-008-command-event-read.md)):
 - снимок записи Long list и её полная история читаются у текущего ведущего оператора: `GET /v1/long-list/{longListId}` и `GET /v1/long-list/{longListId}/history`;
 - актуальный допуск Short list и решения комиссии читаются на специальном портале: `GET /v1/short-list?inn=305112233&ktru_code=72.20.10.000-00001`, `GET /v1/short-list/{admissionId}` и `GET /v1/commission/sessions/{sessionId}`;
-- статус любой ранее отправленной команды проверяется по `GET /v1/operations/{idempotencyKey}`.
+- при непонятном исходе команды (таймаут / обрыв / `5xx`) просто повторяй исходный `POST` с тем же заголовком `Idempotency-Key` — вернётся сохранённый `CommandResponse` ([RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md)).

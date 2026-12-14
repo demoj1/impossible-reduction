@@ -71,7 +71,7 @@
 
 ## 3. Каталог межоператорских событий (вебхуки `HTTPS POST`)
 
-Каждое событие упаковывается в `EventEnvelope<TPayload>` с уникальным HTTP-заголовком `Idempotency-Key` (без дублирования в теле), монотонным номером версии аукциона `state_version`, ссылкой `causation_id` на породившую команду и ЭЦП создавшего оператора (`OperatorSignature`, [PPT-exchange-creator-signature](../requirements/preproject/PPT-exchange-creator-signature.md)). Копия записи об обмене передаётся на специальный информационный портал ([NC-003#N2](../../concepts/nc-003-data-exchange-portal.md#N2)).
+Каждое событие упаковывается в `EventEnvelope<TPayload>` с монотонным номером версии аукциона `state_version` (для дедупликации и порядка без `Idempotency-Key`, [RFC-011](RFC-011-idempotency-header-and-state-version.md)), ссылкой `causation_id` на породившую команду и ЭЦП создавшего оператора (`OperatorSignature`, [PPT-exchange-creator-signature](../requirements/preproject/PPT-exchange-creator-signature.md)). Копия записи об обмене передаётся на специальный информационный портал ([NC-003#N2](../../concepts/nc-003-data-exchange-portal.md#N2)).
 
 | Событие (TypeSpec-модель) | `type` в конверте | Статус после события | Ключевой состав `payload` |
 |---|---|---|---|
@@ -99,7 +99,7 @@
 - `GET /v1/auctions` — каталог объявленных аукционов мастера с фильтрацией по статусу, коду КТРУ и пагинацией;
 - `GET /v1/auctions/{auctionId}` — актуальный снимок `SpecialAuction` с текущим `state_version` (для прямого чтения по [RFC-001](RFC-001-auction-state.md) и восстановления после пропуска вебхуков);
 - `GET /v1/auctions/{auctionId}/bids` — обезличенная лента принятых ставок во время `bidding` и раскрытая — после `completed`;
-- `GET /v1/operations/{idempotencyKey}` — статус (`accepted | processing | succeeded | rejected`) и результат ранее отправленной команды или вебхука.
+- Повтор синхронного `POST` команды с тем же `Idempotency-Key` возвращает сохранённый `CommandResponse` из `command_results` ([RFC-011](RFC-011-idempotency-header-and-state-version.md)).
 
 ## 5. Связь с открытыми вопросами (что схема параметризует, но не закрывает сама)
 

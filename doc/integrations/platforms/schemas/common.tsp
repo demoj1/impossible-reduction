@@ -41,7 +41,7 @@ scalar ContractId extends string;
 @pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 scalar RatingDayId extends string;
 
-@doc("Постоянный глобально уникальный ключ идемпотентности команды или вебхука события (ADR-008, Q-012).")
+@doc("Постоянный глобально уникальный ключ идемпотентности команды, передаваемый в HTTP-заголовке Idempotency-Key (ADR-008, RFC-011).")
 @minLength(8)
 scalar IdempotencyKey extends string;
 
@@ -158,14 +158,6 @@ model AuctionCancellationInfo {
   authority_document?: DocumentRef;
 }
 
-@doc("Состояние обработки идемпотентной команды или вебхука события у получателя (ADR-008, exchange.md).")
-enum OperationStatus {
-  accepted: "accepted",
-  processing: "processing",
-  succeeded: "succeeded",
-  rejected: "rejected",
-}
-
 @doc("Структурированная ошибка отклонения команды или запроса.")
 model CommandError {
   code: string;
@@ -173,7 +165,7 @@ model CommandError {
   details?: Record<unknown>;
 }
 
-@doc("Единый конверт межоператорской команды поверх HTTPS POST; ключ идемпотентности передаётся только в HTTP-заголовке Idempotency-Key и в теле не дублируется (ADR-006, ADR-008).")
+@doc("Единый конверт межоператорской команды поверх синхронного HTTPS POST; ключ идемпотентности передаётся только в HTTP-заголовке Idempotency-Key (ADR-006, ADR-008, RFC-011).")
 model CommandEnvelope<
   TType extends string,
   TPayload,
@@ -192,7 +184,7 @@ model CommandEnvelope<
   payload: TPayload;
 }
 
-@doc("Единый конверт исходящего вебхук-события оператора поверх HTTPS POST; ключ идемпотентности передаётся только в HTTP-заголовке Idempotency-Key и в теле не дублируется (ADR-006, ADR-008).")
+@doc("Единый конверт исходящего вебхук-события оператора поверх HTTPS POST; дубли, порядок и пропуски определяются парой (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-011).")
 model EventEnvelope<
   TType extends string,
   TPayload,
@@ -206,7 +198,7 @@ model EventEnvelope<
   entity_type: TEntityType;
   entity_id: TEntityId;
 
-  @doc("Монотонная версия состояния сущности у владельца оригинала для защиты от устаревших вебхуков (Q-012).")
+  @doc("Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).")
   @minValue(1)
   state_version: int64;
 
@@ -220,7 +212,7 @@ model EventEnvelope<
   payload: TPayload;
 }
 
-@doc("Конверт исходящего вебхук-события специального информационного портала поверх HTTPS POST; ключ идемпотентности передаётся только в HTTP-заголовке Idempotency-Key и в теле не дублируется (ADR-006, ADR-008, Q-006).")
+@doc("Конверт исходящего вебхук-события специального информационного портала поверх HTTPS POST; дубли, порядок и пропуски определяются парой (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-011, Q-006).")
 model PortalEventEnvelope<
   TType extends string,
   TPayload,
@@ -234,7 +226,7 @@ model PortalEventEnvelope<
   entity_type: TEntityType;
   entity_id: TEntityId;
 
-  @doc("Монотонная версия состояния сессии комиссии или записи Short list на специальном портале (Q-012).")
+  @doc("Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).")
   @minValue(1)
   state_version: int64;
 
@@ -248,23 +240,23 @@ model PortalEventEnvelope<
   payload: TPayload;
 }
 
-@doc("Сохранённое состояние обработки операции по её Idempotency-Key (GET /v1/operations/{idempotencyKey}).")
-model OperationRecord<TResult = unknown> {
+@doc("Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).")
+model CommandResponse<TResult = unknown> {
   idempotency_key: IdempotencyKey;
-  kind: "command" | "event";
-  type: string;
-  entity_id: string;
-  status: OperationStatus;
-  received_at: utcDateTime;
-  completed_at?: utcDateTime;
-  result?: TResult;
-  error?: CommandError;
+  processed_at: utcDateTime;
+  result: TResult;
 }
 
-@doc("Подтверждение надёжной приёмки вебхук-события получателем (HTTP 200/202, ADR-006).")
+@doc("Подтверждение приёмки вебхук-события получателем по state_version (HTTP 200 OK, ADR-006, RFC-011).")
 model WebhookAck {
-  idempotency_key: IdempotencyKey;
   receiver: ExchangeActorCode;
-  status: "accepted" | "duplicate_ignored";
+  entity_id: string;
+
+  @minValue(1)
+  state_version: int64;
+
+  @doc("applied — версия == local+1 применена; stale_ignored — версия <= local (дубль или опоздавший вебхук); resync_triggered — версия > local+1, запущено догоняющее GET-чтение.")
+  status: "applied" | "stale_ignored" | "resync_triggered";
+
   received_at: utcDateTime;
 }

@@ -24,14 +24,14 @@
    - `Money { amount, currency }` — для сумм без налоговой разбивки (задатки, доп. задатки, сборы РКП, пороги покрытия и шаг);
    - `PriceMoney { currency, without_nds, with_nds, nds_amount, nds_rate }` — для цен, ставок и сумм договоров/этапов (`with_nds == without_nds + (nds_amount ?? 0)`).
 2. Сетевые участники типизированы перечислениями `OperatorCode` (4 оператора) и `ExchangeActorCode` (4 оператора + `special_portal`) с раздельными моделями ЭЦП (`OperatorSignature`, `PortalSignature`, `OfficialSignature`, `ParticipantSignature`).
-3. Все команды и события используют единые конверты `CommandEnvelope`, `EventEnvelope` и `PortalEventEnvelope` (ключ идемпотентности передаётся только в HTTP-заголовке `Idempotency-Key`, без дублирования в теле), с монотонным `state_version` на событиях и ссылкой `replaces_operation_id` при исправлении записи новой записью.
+3. Все команды используют `CommandEnvelope` с синхронным `POST` и HTTP-заголовком `Idempotency-Key` (ответ `CommandResponse`, хранение 30 дней), а события — `EventEnvelope` / `PortalEventEnvelope` с монотонным `state_version` без `Idempotency-Key` (подробности и сценарии — [RFC-011](../proposals/RFC-011-idempotency-header-and-state-version.md)) и ссылкой `replaces_operation_id` при исправлении записи новой записью.
 
 Лист позиций операторов ведётся только в [RFC-010](../proposals/RFC-010-money-envelopes-and-actors.md).
 
 ## Последствия
 
 - Исключены ошибки плавающей точки при расчёте задатков 3 %, сборов 0,5 %, порога антидемпинга 20 % и сумм договоров между разными языками программирования площадок.
-- Все предметные контуры ([RFC-007](../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../proposals/RFC-008-prequalification-long-short-list.md), [RFC-009](../proposals/RFC-009-contract-execution-and-nightly-rating.md)) переиспользуют один и тот же базовый модуль `common.tsp`, единый эндпоинт проверки операций `GET /v1/operations/{idempotencyKey}` и единый формат `WebhookAck`.
+- Все предметные контуры ([RFC-007](../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../proposals/RFC-008-prequalification-long-short-list.md), [RFC-009](../proposals/RFC-009-contract-execution-and-nightly-rating.md)) переиспользуют один и тот же базовый модуль `common.tsp`, синхронный `CommandResponse` и единый формат `WebhookAck` (`applied | stale_ignored | resync_triggered`).
 - Прикладные параметры доставки и канонизации остаются в [Q-007](../questions/Q-007-auction-id.md), [Q-010](../questions/Q-010-company-matching.md), [Q-011](../questions/Q-011-hashing.md) и [Q-012](../questions/Q-012-operation-delivery.md).
 
 ## Связи

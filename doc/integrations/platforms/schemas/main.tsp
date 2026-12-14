@@ -17,14 +17,14 @@ import "./execution-and-rating-events.tsp";
 using TypeSpec.Http;
 
 @service(#{
-  title: "Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.3)",
+  title: "Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.4)",
 })
-@doc("Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006, ADR-007, ADR-008, RFC-007, RFC-008, RFC-009, Q-006).")
+@doc("Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006, ADR-007, ADR-008, RFC-007..RFC-011, Q-006).")
 namespace SpecialAuctionExchange;
 
 @route("/v1/auctions")
 interface MasterAuctionReadApi {
-  @doc("Каталог объявленных специальных аукционов мастера (обычное чтение HTTPS GET без создания операции, ADR-008).")
+  @doc("Каталог объявленных специальных аукционов мастера (обычное чтение HTTPS GET, ADR-008).")
   @get
   listAuctions(
     @query status?: AuctionStatus,
@@ -38,7 +38,7 @@ interface MasterAuctionReadApi {
   @get
   listAuctionStatuses(): AuctionStatusDescriptor[];
 
-  @doc("Актуальный снимок специального аукциона у его мастера для чтения и восстановления после пропуска вебхуков (ADR-008, RFC-001).")
+  @doc("Актуальный снимок специального аукциона у его мастера для чтения и восстановления после пропуска вебхуков (ADR-008, RFC-001, RFC-011).")
   @route("/{auctionId}")
   @get
   getAuction(@path auctionId: AuctionId):
@@ -61,7 +61,7 @@ interface MasterAuctionReadApi {
 
 @route("/v1/auctions/{auctionId}/commands")
 interface MasterAuctionCommandApi {
-  @doc("Подтвердить мастеру блокировку задатка и сбора участника (допустимо в статусах announced и bidding).")
+  @doc("Синхронно подтвердить мастеру блокировку задатка и сбора участника (статусы announced, bidding; повтор POST с тем же Idempotency-Key возвращает сохранённый ответ).")
   @route("/collateral")
   @post
   reportCollateralStatus(
@@ -71,11 +71,7 @@ interface MasterAuctionCommandApi {
   ):
     | {
         @statusCode statusCode: 200;
-        @body record: OperationRecord<ReportCollateralStatusResult>;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body record: OperationRecord<ReportCollateralStatusResult>;
+        @body response: CommandResponse<ReportCollateralStatusResult>;
       }
     | {
         @statusCode statusCode: 409;
@@ -86,7 +82,7 @@ interface MasterAuctionCommandApi {
         @body error: CommandError;
       };
 
-  @doc("Передать ценовое предложение участника мастеру аукциона (допустимо только в статусе bidding).")
+  @doc("Синхронно передать ценовое предложение участника мастеру аукциона (только в статусе bidding; повтор POST с тем же Idempotency-Key возвращает сохранённый ответ).")
   @route("/bids")
   @post
   submitBid(
@@ -96,11 +92,7 @@ interface MasterAuctionCommandApi {
   ):
     | {
         @statusCode statusCode: 200;
-        @body record: OperationRecord<SubmitBidResult>;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body record: OperationRecord<SubmitBidResult>;
+        @body response: CommandResponse<SubmitBidResult>;
       }
     | {
         @statusCode statusCode: 409;
@@ -111,7 +103,7 @@ interface MasterAuctionCommandApi {
         @body error: CommandError;
       };
 
-  @doc("Освободить предварительную блокировку задатка участника без лидерства (кандидат Q-002; статусы announced, bidding).")
+  @doc("Синхронно освободить предварительную блокировку задатка участника без лидерства (кандидат Q-002; статусы announced, bidding).")
   @route("/collateral-release")
   @post
   releaseCollateralLock(
@@ -121,7 +113,7 @@ interface MasterAuctionCommandApi {
   ):
     | {
         @statusCode statusCode: 200;
-        @body record: OperationRecord<ReleaseCollateralLockResult>;
+        @body response: CommandResponse<ReleaseCollateralLockResult>;
       }
     | {
         @statusCode statusCode: 409;
@@ -135,7 +127,7 @@ interface MasterAuctionCommandApi {
 
 @route("/v1/long-list")
 interface LeadingOperatorLongListReadApi {
-  @doc("Каталог записей Long list ведущего оператора (обычное чтение HTTPS GET без создания операции, ADR-008, RFC-008).")
+  @doc("Каталог записей Long list ведущего оператора (обычное чтение HTTPS GET, ADR-008, RFC-008).")
   @get
   listLongListRecords(
     @query participant_status?: LongListStatus,
@@ -183,11 +175,7 @@ interface LeadingOperatorLongListCommandApi {
   ):
     | {
         @statusCode statusCode: 200;
-        @body record: OperationRecord<ReportLongListIssueResult>;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body record: OperationRecord<ReportLongListIssueResult>;
+        @body response: CommandResponse<ReportLongListIssueResult>;
       }
     | {
         @statusCode statusCode: 409;
@@ -208,11 +196,7 @@ interface LeadingOperatorLongListCommandApi {
   ):
     | {
         @statusCode statusCode: 200;
-        @body record: OperationRecord<RequestLeadingOperatorTransferResult>;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body record: OperationRecord<RequestLeadingOperatorTransferResult>;
+        @body response: CommandResponse<RequestLeadingOperatorTransferResult>;
       }
     | {
         @statusCode statusCode: 409;
@@ -258,11 +242,7 @@ interface SpecialPortalCommissionCommandApi {
   ):
     | {
         @statusCode statusCode: 200;
-        @body record: OperationRecord<SubmitCommissionOperatorNoteResult>;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body record: OperationRecord<SubmitCommissionOperatorNoteResult>;
+        @body response: CommandResponse<SubmitCommissionOperatorNoteResult>;
       }
     | {
         @statusCode statusCode: 409;
@@ -314,11 +294,7 @@ interface SpecialPortalShortListCommandApi {
   ):
     | {
         @statusCode statusCode: 200;
-        @body record: OperationRecord<SubmitShortListAppealResult>;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body record: OperationRecord<SubmitShortListAppealResult>;
+        @body response: CommandResponse<SubmitShortListAppealResult>;
       }
     | {
         @statusCode statusCode: 409;
@@ -371,11 +347,7 @@ interface OperatorContractExecutionCommandApi {
   ):
     | {
         @statusCode statusCode: 200;
-        @body record: OperationRecord<SubmitTerminationExplanationResult>;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body record: OperationRecord<SubmitTerminationExplanationResult>;
+        @body response: CommandResponse<SubmitTerminationExplanationResult>;
       }
     | {
         @statusCode statusCode: 409;
@@ -396,11 +368,7 @@ interface OperatorContractExecutionCommandApi {
   ):
     | {
         @statusCode statusCode: 200;
-        @body record: OperationRecord<ReportExecutionRecordErrorResult>;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body record: OperationRecord<ReportExecutionRecordErrorResult>;
+        @body response: CommandResponse<ReportExecutionRecordErrorResult>;
       }
     | {
         @statusCode statusCode: 409;
@@ -427,7 +395,7 @@ interface NightlyRatingReadApi {
         @body error: CommandError;
       };
 
-  @doc("Единый манифест 4 входных пакетов суточного расчёта после отсечки 02:00 (PPT-reconciliation-common-input).")
+  @doc("Единый манифест входных пакетов суточного расчёта после отсечки 02:00 (PPT-reconciliation-common-input).")
   @route("/days/{ratingDay}/manifest")
   @get
   getDailyRatingManifest(@path ratingDay: RatingDayId):
@@ -470,7 +438,7 @@ interface NightlyRatingReadApi {
 
 @route("/v1/rating/days/{ratingDay}/commands")
 interface SpecialPortalRatingCommandApi {
-  @doc("Передать специальному порталу до 04:00 контрольную сумму SHA-256 и ссылку на рассчитанную таблицу рейтинга (NC-006#N4, Q-004, Q-011).")
+  @doc("Синхронно передать специальному порталу до 04:00 контрольную сумму SHA-256 и ссылку на рассчитанную таблицу рейтинга (NC-006#N4, Q-004, Q-011).")
   @route("/checksums")
   @post
   submitRatingChecksum(
@@ -480,11 +448,7 @@ interface SpecialPortalRatingCommandApi {
   ):
     | {
         @statusCode statusCode: 200;
-        @body record: OperationRecord<SubmitRatingChecksumResult>;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body record: OperationRecord<SubmitRatingChecksumResult>;
+        @body response: CommandResponse<SubmitRatingChecksumResult>;
       }
     | {
         @statusCode statusCode: 409;
@@ -498,96 +462,35 @@ interface SpecialPortalRatingCommandApi {
 
 @route("/v1/webhooks")
 interface OperatorEventWebhookApi {
-  @doc("Входящий HTTPS-вебхук оператора-получателя (и специального портала) для приёма событий аукциона с дедупликацией по Idempotency-Key (ADR-006, ADR-008).")
+  @doc("Входящий HTTPS-вебхук событий аукциона; дедупликация, порядок и обнаружение пропусков выполняются по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-011).")
   @route("/auction-events")
   @post
-  receiveAuctionEvent(
-    @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
-    @body event: AnyAuctionEvent,
-  ):
-    | {
-        @statusCode statusCode: 200;
-        @body ack: WebhookAck;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body ack: WebhookAck;
-      }
-    | {
-        @statusCode statusCode: 409;
-        @body error: CommandError;
-      };
+  receiveAuctionEvent(@body event: AnyAuctionEvent): {
+    @statusCode statusCode: 200;
+    @body ack: WebhookAck;
+  };
 
-  @doc("Входящий HTTPS-вебхук операторов и специального портала для приёма событий Long list, комиссии и Short list с дедупликацией по Idempotency-Key (ADR-006, ADR-008, RFC-008).")
+  @doc("Входящий HTTPS-вебхук событий предотбора (Long list, комиссия, Short list); дедупликация и порядок — по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-008, RFC-011).")
   @route("/prequalification-events")
   @post
-  receivePrequalificationEvent(
-    @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
-    @body event: AnyPrequalificationEvent,
-  ):
-    | {
-        @statusCode statusCode: 200;
-        @body ack: WebhookAck;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body ack: WebhookAck;
-      }
-    | {
-        @statusCode statusCode: 409;
-        @body error: CommandError;
-      };
+  receivePrequalificationEvent(@body event: AnyPrequalificationEvent): {
+    @statusCode statusCode: 200;
+    @body ack: WebhookAck;
+  };
 
-  @doc("Входящий HTTPS-вебхук операторов и специального портала для приёма сведений об исполнении договоров с дедупликацией по Idempotency-Key (ADR-006, ADR-008, RFC-009).")
+  @doc("Входящий HTTPS-вебхук событий исполнения договоров; дедупликация и порядок — по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-009, RFC-011).")
   @route("/execution-events")
   @post
-  receiveExecutionEvent(
-    @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
-    @body event: AnyContractExecutionEvent,
-  ):
-    | {
-        @statusCode statusCode: 200;
-        @body ack: WebhookAck;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body ack: WebhookAck;
-      }
-    | {
-        @statusCode statusCode: 409;
-        @body error: CommandError;
-      };
+  receiveExecutionEvent(@body event: AnyContractExecutionEvent): {
+    @statusCode statusCode: 200;
+    @body ack: WebhookAck;
+  };
 
-  @doc("Входящий HTTPS-вебхук операторов и специального портала для приёма пакетов сводных показателей 02:00, манифеста входов и итога сверки рейтинга 06:00 (ADR-006, ADR-008, RFC-009).")
+  @doc("Входящий HTTPS-вебхук ночного цикла рейтинга (02:00, манифест, сверка 06:00); дедупликация и порядок — по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-009, RFC-011).")
   @route("/rating-events")
   @post
-  receiveRatingEvent(
-    @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
-    @body event: AnyRatingEvent,
-  ):
-    | {
-        @statusCode statusCode: 200;
-        @body ack: WebhookAck;
-      }
-    | {
-        @statusCode statusCode: 202;
-        @body ack: WebhookAck;
-      }
-    | {
-        @statusCode statusCode: 409;
-        @body error: CommandError;
-      };
-}
-
-@route("/v1/operations")
-interface OperationStatusReadApi {
-  @doc("Проверка состояния и сохранённого результата ранее отправленной команды или вебхука по Idempotency-Key (ADR-008, Q-012).")
-  @route("/{idempotencyKey}")
-  @get
-  getOperation(@path idempotencyKey: IdempotencyKey):
-    | OperationRecord
-    | {
-        @statusCode statusCode: 404;
-        @body error: CommandError;
-      };
+  receiveRatingEvent(@body event: AnyRatingEvent): {
+    @statusCode statusCode: 200;
+    @body ack: WebhookAck;
+  };
 }

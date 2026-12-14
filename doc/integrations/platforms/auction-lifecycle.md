@@ -28,12 +28,12 @@ sequenceDiagram
   Note over M,O: Предторговая экспозиция >= 2 р.д. (status = announced)
   S->>P: Участие -> проверка Short list + блок 3% и 0.5% в РКП P
   P->>M: POST /v1/auctions/{id}/commands/collateral (Idempotency-Key)
-  M-->>P: 200 OK OperationRecord (covered_min_bid_price)
+  M-->>P: 200 OK CommandResponse (covered_min_bid_price)
   M->>P: POST /v1/webhooks/auction-events (auction.bidding_started, status=bidding)
   S->>P: Ввод цены PriceMoney + ЭЦП
   P->>M: POST /v1/auctions/{id}/commands/bids (Idempotency-Key, SubmitBidCommand)
   M->>M: Очередь аукциона: проверки -> sequence_no, state_version++ (+переторжка)
-  M-->>P: 200 OK OperationRecord<SubmitBidResult> (accepted=true)
+  M-->>P: 200 OK CommandResponse<SubmitBidResult> (accepted=true)
   par Вебхук новой цены (участник обезличен)
     M->>P: POST /v1/webhooks/auction-events (auction.bid_accepted)
     M->>O: POST /v1/webhooks/auction-events (auction.bid_accepted)
@@ -66,7 +66,7 @@ sequenceDiagram
 
 ### Пример исходящего вебхука создания (`POST /v1/webhooks/auction-events`)
 
-Заголовок HTTP: `Idempotency-Key: evt-hb-ann-2026-000145-v1`
+*(Вебхуки ходят без `Idempotency-Key` — дедупликация и порядок по `(entity_id, state_version)`, см. [RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md).)*
 
 ```json
 {
@@ -193,12 +193,12 @@ sequenceDiagram
 
 ### А. Основной поток — входящий вебхук (`POST /v1/webhooks/auction-events`)
 
-1. Проверить HTTP-заголовок `Idempotency-Key` в своей таблице входящих операций:
-   - ключ уже обработан с тем же содержимым → вернуть `200 OK` (`WebhookAck { status: "duplicate_ignored" }`), повторно ничего не менять;
-   - тот же ключ пришёл с другим телом → вернуть `409 Conflict` (`CommandError`).
-2. Проверить `operator_signature` (`pkcs7_b64` отправителя) и убедиться, что `sender == payload.auction.master_operator` (другая площадка не может объявить себя мастером чужого `auction_id` — [ADR-007](../../adr/ADR-007-auction-master.md)).
-3. Сохранить у себя индекс/проекцию `SpecialAuction` (`auction_id`, `master_operator = "hayotbirja"`, `state_version = 1`, `status = "announced"`), опубликовать объявление в своей витрине ([NC-008#N8](../../../concepts/nc-008-announcement.md#N8), [PPT-announcement-full-content](../../requirements/preproject/PPT-announcement-full-content.md)) и вернуть `200 OK` (`WebhookAck { status: "accepted" }`).
-4. Получив `200 OK`, Мастер помечает доставку для `ebirja` завершённой. Если `ebirja` была недоступна или вернула `5xx`/`429`, воркер `outbox` Мастера продолжает ретраить `POST` с **тем же `Idempotency-Key`**, не блокируя доставку в `uzex` и `cooperation`.
+1. Проверить `operator_signature` (`pkcs7_b64` отправителя) и убедиться, что `sender == payload.auction.master_operator` (другая площадка не может объявить себя мастером чужого `auction_id` — [ADR-007](../../adr/ADR-007-auction-master.md)).
+2. Проверить `state_version` по `entity_id` (в данном примере `1`):
+   - если `event.state_version <= local.state_version` → ничего не менять, вернуть `200 OK` (`WebhookAck { status: "stale_ignored" }`);
+   - если `event.state_version > local.state_version + 1` → пропуск события, догнать через `GET /v1/auctions/{auctionId}` и вернуть `200 OK` (`WebhookAck { status: "resync_triggered" }`).
+3. Сохранить у себя индекс/проекцию `SpecialAuction` (`auction_id`, `master_operator = "hayotbirja"`, `state_version = 1`, `status = "announced"`), опубликовать объявление в своей витрине ([NC-008#N8](../../../concepts/nc-008-announcement.md#N8), [PPT-announcement-full-content](../../requirements/preproject/PPT-announcement-full-content.md)) и вернуть `200 OK` (`WebhookAck { status: "applied" }`).
+4. Получив `200 OK`, Мастер помечает доставку для `ebirja` завершённой. Если `ebirja` была недоступна или вернула `5xx`/`429`, воркер `outbox` Мастера продолжает ретраить тот же вебхук, не блокируя доставку в `uzex` и `cooperation`.
 
 ### Б. Обычное чтение и восстановление после сбоя (`HTTPS GET`)
 
@@ -229,7 +229,7 @@ sequenceDiagram
 1. Когда аукцион перешёл в `bidding`, участник на `ebirja` вводит свою цену `bid_amount: PriceMoney` (например, неплательщик НДС ставит `11_500_000_000` тийинов с `nds_amount: null, nds_rate: null`, а плательщик 12 % — свои `without_nds`, `nds_amount`, `with_nds`) и подписывает ЭЦП (`ParticipantSignature`).
 2. `ebirja` сохраняет команду с новым постоянным `Idempotency-Key` в свой `outbox`, подписывает `OperatorSignature` и синхронно вызывает Мастера: `POST /v1/auctions/hayotbirja:2026-000145/commands/bids`.
 3. **Участники самого Мастера (`hayotbirja`)** подают ставки в **ту же самую внутреннюю очередь процесса аукциона** по тем же правилам проверки и регистрации времени ([PPT-exchange-no-home-advantage](../../requirements/preproject/PPT-exchange-no-home-advantage.md)).
-4. **Потеря ответа / таймаут:** если HTTP-соединение оборвалось, `ebirja` **не создаёт новый ключ**, а повторяет `POST .../commands/bids` с **тем же `Idempotency-Key`** (или читает `GET /v1/operations/{idempotencyKey}`). Повтор вернёт сохранённый `OperationRecord<SubmitBidResult>` без создания дубля ставки ([ADR-008](../../adr/ADR-008-command-event-read.md)).
+4. **Потеря ответа / таймаут:** если HTTP-соединение оборвалось, `ebirja` **не создаёт новый ключ**, а просто повторяет `POST .../commands/bids` с **тем же `Idempotency-Key`**. Повтор вернёт сохранённый `CommandResponse<SubmitBidResult>` из `command_results` без создания дубля ставки ([RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md)).
 
 ### Пример команды подачи ставки (`POST /v1/auctions/{auctionId}/commands/bids`)
 
@@ -297,7 +297,7 @@ sequenceDiagram
 
 На стороне Мастера каждый активный аукцион обрабатывает команды **строго последовательно** (один сериализованный процесс/актор на `auction_id`, чтобы не было двух ставок на одном месте — [PPT-bidding-single-order](../../requirements/preproject/PPT-bidding-single-order.md)):
 
-1. **Дедупликация по `Idempotency-Key`:** если ключ уже записан — вернуть сохранённый `OperationRecord<SubmitBidResult>` (`200 OK`); если тело отличается — `409 Conflict`.
+1. **Дедупликация по `Idempotency-Key`:** если ключ уже записан в `command_results` с тем же `body_sha256` — вернуть сохранённый `CommandResponse<SubmitBidResult>` (`200 OK`); если тело отличается — `409 Conflict`.
 2. **Проверка подписей:** валидировать `operator_signature` (`sender`) и `participant_signature` участника (`invalid_operator_signature` / `invalid_participant_signature`).
 3. **Проверка окна и статуса:** `status == "bidding"` и `now_master < effective_ends_at` (иначе `auction_not_in_bidding` или `bidding_window_expired`).
 4. **Проверка допуска Short list:** участник имеет активный допуск по коду закупки (`bidder_not_in_shortlist`, [PPT-short-list-admission-check](../../requirements/preproject/PPT-short-list-admission-check.md)).
@@ -306,18 +306,19 @@ sequenceDiagram
    - если передан `expected_current_lowest_price` и цена уже ушла ниже — `stale_expected_price`.
 6. **Проверка задатка:** активный `collateral_lock_ref` участника покрывает предложенную цену (`insufficient_collateral` либо `insufficient_additional_collateral` при снижении `>= 20 %`, [NC-010#N7](../../../concepts/nc-010-fees-collateral.md#N7), [NC-010#N12](../../../concepts/nc-010-fees-collateral.md#N12)).
 7. **Развилка результата:**
-   - **Бизнес-отказ:** сохранить в `OperationRecord` результат `{ accepted: false, rejection_code, rejection_message }`, вернуть вызвавшему оператору; **остальным площадкам отказ НЕ рассылается**.
+   - **Бизнес-отказ:** в той же транзакции сохранить в `command_results` ответ `{ accepted: false, rejection_code, rejection_message }` и вернуть вызвавшему оператору; **остальным площадкам отказ НЕ рассылается**.
    - **Ставка принята:** в одной транзакции:
      - присвоить `sequence_no = accepted_bids_count + 1` и `accepted_at_master = now_master` ([NC-009#N7](../../../concepts/nc-009-bidding.md#N7));
      - обновить `current_lowest_price`, `leading_bid` и пересчитать `unique_bidders_count` по уникальным участникам ([PPT-bidding-participant-identity](../../requirements/preproject/PPT-bidding-participant-identity.md));
      - сгенерировать для связки `(auction_id, participant)` стабильный обезличенный `participation_token` (например HMAC), **скрыв `disclosed_participant`** до завершения торгов ([NC-009#N14](../../../concepts/nc-009-bidding.md#N14));
      - при срабатывании переторжки сдвинуть `effective_ends_at` и записать в `outbox` `AuctionBiddingExtendedEvent`;
-     - увеличить `state_version` на `+1`, записать в `outbox` **`AuctionBidAcceptedEvent`** (с `causation_id`, равным заголовку `Idempotency-Key` команды) для всех операторов и Спецпортала и вернуть отправителю `200 OK` `OperationRecord<SubmitBidResult>`.
+     - увеличить `state_version` на `+1`, записать в `outbox` **`AuctionBidAcceptedEvent`** (с `causation_id`, равным заголовку `Idempotency-Key` команды) для всех операторов и Спецпортала, сохранить ответ в `command_results` и вернуть отправителю `200 OK` `CommandResponse<SubmitBidResult>`.
 
 ### 4.2. Сторона остальных платформ: приём вебхука `auction.bid_accepted`
 
-1. Площадка принимает `POST /v1/webhooks/auction-events` с `AuctionBidAcceptedEvent` (`Idempotency-Key`).
-2. Проверяет `Idempotency-Key`, подпись Мастера и `state_version`:
+1. Площадка принимает `POST /v1/webhooks/auction-events` с `AuctionBidAcceptedEvent` (без `Idempotency-Key`).
+2. Проверяет подпись Мастера и `state_version`:
+   - если `state_version <= local.state_version` — возвращает `200 OK` (`stale_ignored`), состояние не меняет;
    - если `state_version == local.state_version + 1` — обновляет у себя `current_lowest_price`, `effective_ends_at`, `unique_bidders_count`, добавляет ставку в локальную ленту и мгновенно обновляет экран торгов своим пользователям ([PPT-bidding-current-price-shared](../../requirements/preproject/PPT-bidding-current-price-shared.md));
    - если `state_version > local.state_version + 1` — запрашивает у Мастера `GET /v1/auctions/{auctionId}` и `GET /v1/auctions/{auctionId}/bids`.
 3. Входящий `AuctionBidAcceptedEvent` **не содержит ИНН и названия чужого участника** — только `participant_operator`, `participation_token`, `sequence_no`, `bid_amount` и `accepted_at_master`. Своему участнику его оператор подсвечивает «Ваше предложение» по совпадению со своей отправленной командой.
@@ -366,7 +367,7 @@ sequenceDiagram
 
 #### Пример вебхука завершения (`AuctionCompletedEvent`)
 
-Заголовок HTTP: `Idempotency-Key: evt-hb-comp-2026-000145-v9`
+*(Без `Idempotency-Key` — дедупликация по `state_version = 9`.)*
 
 ```json
 {

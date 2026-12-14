@@ -54,7 +54,7 @@ sequenceDiagram
 
 ### Пример вебхука полного исполнения договора (`POST /v1/webhooks/execution-events`)
 
-Заголовок HTTP: `Idempotency-Key: evt-hb-cnt-2027-00145-done`
+*(Вебхуки передаются без `Idempotency-Key` — дедупликация и порядок по `(entity_id, state_version)`, [RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md).)*
 
 ```json
 {
@@ -128,8 +128,6 @@ sequenceDiagram
 
 Чтобы не наступить на коллизию имён `JSH`/`BSH` (доказана в [разборе дефектов, п. 3](../../research/rating-reconciliation-critique.md)), в пакете `rating.daily_metrics_published` передаются явные семантические счётчики отдельно по участнику в целом (`overall_counters`) и отдельно по каждому коду КТРУ (`code_counters`):
 
-Заголовок HTTP: `Idempotency-Key: evt-hb-metrics-2027-02-09`
-
 ```json
 {
   "kind": "event",
@@ -195,8 +193,6 @@ sequenceDiagram
 ## 3. Ночь, шаг 2 (сразу после `02:00`): замок входного среза дня от Спецпортала
 
 Чтобы из-за сетевых миллисекунд около `02:00:00` две площадки не взяли свежий пакет `cooperation`, а две — вчерашний ([PPT-reconciliation-common-input](../../requirements/preproject/PPT-reconciliation-common-input.md)), `special_portal` публикует единый манифест `rating.input_manifest_locked`:
-
-Заголовок HTTP: `Idempotency-Key: evt-portal-manifest-2027-02-09`
 
 ```json
 {
@@ -301,8 +297,6 @@ sequenceDiagram
 ## 5. Ночь, шаг 4 (`05:00` → публикация с `06:00`): вердикт сверки от Спецпортала
 
 До `05:00` `special_portal` сверяет присланные `table_sha256`, скачивает и проверяет по хешу таблицу победившего большинства/единогласия и рассылает всем операторам `rating.reconciliation_completed` для публикации с `06:00` ([NC-006#N5](../../../concepts/nc-006-rating-reconciliation.md#N5)–[NC-006#N9](../../../concepts/nc-006-rating-reconciliation.md#N9), [PPT-reconciliation-outcome-known](../../requirements/preproject/PPT-reconciliation-outcome-known.md)):
-
-Заголовок HTTP: `Idempotency-Key: evt-portal-recon-2027-02-09`
 
 ```json
 {

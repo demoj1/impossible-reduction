@@ -37,7 +37,7 @@
 | **3. Договоры и ночной рейтинг `02/04/06`** | [contracts-and-rating.md](doc/model/contracts-and-rating.md) | [rating-and-execution-lifecycle.md](doc/integrations/platforms/rating-and-execution-lifecycle.md) | [schemas/README.md](doc/integrations/platforms/schemas/README.md) | [RFC-009](doc/proposals/RFC-009-contract-execution-and-nightly-rating.md) |
 
 Отдельно стоит посмотреть:
-- **[TypeSpec / OpenAPI 3.0 схемы](doc/integrations/platforms/schemas/README.md)** — `36` HTTP-маршрутов и `212` схем, готовый машиночитаемый контракт (базовый провод — [RFC-010](doc/proposals/RFC-010-money-envelopes-and-actors.md)).
+- **[TypeSpec / OpenAPI 3.0 схемы](doc/integrations/platforms/schemas/README.md)** — `35` HTTP-маршрутов и `211` схем, готовый машиночитаемый контракт (базовый провод — [RFC-010](doc/proposals/RFC-010-money-envelopes-and-actors.md), [RFC-011](doc/proposals/RFC-011-idempotency-header-and-state-version.md)).
 - **[Внешние интеграции и реальные пробелы](doc/integrations/README.md)** — какие гос. ИС и контуры подтверждены живыми (ГНК статус юрлица, сводный шлюз долгов АГЗ, ЕРНИ АГЗ, ЕНКТ, ЭЦП, РКП), а чего сейчас нет.
 - **[Сценарии проверки](doc/scenarios/README.md)** — разбор крайних случаев (исключение во время торгов, смена ведущего оператора, спорное расторжение, рассинхрон ночного рейтинга).
 

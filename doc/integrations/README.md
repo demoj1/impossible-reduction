@@ -4,7 +4,7 @@
 Обозначения данных: `known` — понятны предметный состав и место в модели (само по себе не означает запущенный внешний прод-API); `unknown` — внешний государственный провайдер или точный состав его ответа ещё не подтверждены нормативкой.
 
 В текущей архитектуре интеграции делятся на **два чётких слоя**:
-1. **Межсистемный контур обмена (`4 оператора ↔ special_portal`)** — наш главный предмет проектирования, формализованный на TypeSpec (`v0.3`, `36` HTTPS-маршрутов, `212` схем).
+1. **Межсистемный контур обмена (`4 оператора ↔ special_portal`)** — наш главный предмет проектирования, формализованный на TypeSpec (`v0.4`, `35` HTTPS-маршрутов, `211` схем).
 2. **Государственные ИС, справочники и финансовый контур на стороне каждого оператора** — внешние проверки и локальные подсистемы, результаты которых ведущий/основной оператор упаковывает в модели общего обмена (`LongListRecord`, `SpecialAuction`, `ContractRecord`).
 
 ---
@@ -13,7 +13,7 @@
 
 | Контур | Роли узлов | Транспорт и схемы | Статус |
 |---|---|---|---|
-| [Закупочные платформы и спецпортал](platforms/README.md) (`UZEX`, `EBIRJA`, `Hayotbirja`, `Cooperation`, `special_portal`) | Мастер аукциона на площадке создания ([ADR-007](../adr/ADR-007-auction-master.md)); ведущий оператор в Long list ([RFC-008](../proposals/RFC-008-prequalification-long-short-list.md)); кабинет комиссии, Short list и сверка рейтинга на `special_portal` ([Q-006](../questions/Q-006-admission-owner.md)) | Прямой HTTPS (`POST` команды/вебхуки с `Idempotency-Key`, `GET` чтение; [ADR-006](../adr/ADR-006-https-webhooks.md), [ADR-008](../adr/ADR-008-command-event-read.md)), деньги в тийинах ([ADR-009](../adr/ADR-009-money-envelopes-and-actors.md)), [TypeSpec `v0.3`](platforms/schemas/README.md) | Закреплено проектом (`agreed`, `v1`), вынесено в [4 пачки RFC на подпись](../proposals/signoff-packs.md); позиции остальных операторов — `pending` |
+| [Закупочные платформы и спецпортал](platforms/README.md) (`UZEX`, `EBIRJA`, `Hayotbirja`, `Cooperation`, `special_portal`) | Мастер аукциона на площадке создания ([ADR-007](../adr/ADR-007-auction-master.md)); ведущий оператор в Long list ([RFC-008](../proposals/RFC-008-prequalification-long-short-list.md)); кабинет комиссии, Short list и сверка рейтинга на `special_portal` ([Q-006](../questions/Q-006-admission-owner.md)) | Прямой HTTPS (синхронные `POST`-команды с `Idempotency-Key`, вебхуки по `state_version`, `GET` чтение; [ADR-006](../adr/ADR-006-https-webhooks.md), [ADR-008](../adr/ADR-008-command-event-read.md), [RFC-011](../proposals/RFC-011-idempotency-header-and-state-version.md)), деньги в тийинах ([ADR-009](../adr/ADR-009-money-envelopes-and-actors.md)), [TypeSpec `v0.4`](platforms/schemas/README.md) | Закреплено проектом (`agreed`, `v1`), вынесено в [4 пачки RFC на подпись](../proposals/signoff-packs.md); позиции остальных операторов — `pending` |
 
 ---
 

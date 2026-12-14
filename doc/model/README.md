@@ -1,6 +1,6 @@
 # Предметная модель системы
 
-Статус: согласовано проектом (`v1` по [4 пачкам RFC](../proposals/signoff-packs.md), [TypeSpec `v0.3`](../integrations/platforms/schemas/README.md); позиции остальных операторов — `pending`).\
+Статус: согласовано проектом (`v1` по [4 пачкам RFC](../proposals/signoff-packs.md), [TypeSpec `v0.4`](../integrations/platforms/schemas/README.md); позиции остальных операторов — `pending`).\
 Основания: [ADR-006](../adr/ADR-006-https-webhooks.md)–[ADR-009](../adr/ADR-009-money-envelopes-and-actors.md), [Q-006](../questions/Q-006-admission-owner.md) (`agreed`), [RFC-004](../proposals/RFC-004-auction-master.md)–[RFC-010](../proposals/RFC-010-money-envelopes-and-actors.md). Историческая отправная точка первой итерации — [ADR-001](../adr/ADR-001-central-portal.md).
 
 В распределённой модели **нет одного центрального владельца всех данных**: у каждой внешней сущности ровно один узел-писатель (**single writer**), который изменяет её состояние, увеличивает монотонный `state_version` и рассылает подписанные вебхук-события остальным узлам. Локальная проекция у других операторов даёт быстрое чтение и проверки, но не даёт права менять чужой оригинал.
@@ -28,7 +28,7 @@
 | Код классификатора | `KtruCode` | Строковый код позиции ЕНКТ / КТРУ | Внешний государственный классификатор ([classifier](../integrations/classifier/README.md)) | Связывает квалификацию Long list, допуск Short list, позиции аукциона, договоры и рейтинг. Соответствие 83 видам работ/услуг — [Q-008](../questions/Q-008-allowed-ktru-codes.md) |
 | Денежные суммы | `Money`, `PriceMoney` (`Tiyin`) | Целые тийины (`int64 >= 0`, `1 UZS = 100 тийинов`) | Встроены в команды, события и снимки | `Money` — суммы без налога (задатки, сборы, пороги, шаг); `PriceMoney` — цены, ставки и суммы договоров с НДС ([ADR-009](../adr/ADR-009-money-envelopes-and-actors.md)) |
 | Документ с контрольной суммой | `DocumentRef` | `document_id` + `sha256` (hex) + `download_url?` | Узел, опубликовавший документ | Неизменяемость вложений ТЗ, проекта договора, актов, справок и обоснований расторжения |
-| Идемпотентная операция | `OperationRecord` | `idempotency_key: IdempotencyKey` | Каждый узел-обработчик ведёт свой журнал приёмки | Защита от дублей команд и вебхуков ([ADR-008](../adr/ADR-008-command-event-read.md)); параметры TTL и ретраев — [Q-012](../questions/Q-012-operation-delivery.md) |
+| Идемпотентный ответ команды | `CommandResponse` | HTTP-заголовок `Idempotency-Key` | Каждый узел-обработчик хранит `command_results` 30 дней | Защита от дублей синхронных команд ([ADR-008](../adr/ADR-008-command-event-read.md), [RFC-011](../proposals/RFC-011-idempotency-header-and-state-version.md)); вебхуки дедуплицируются по `(entity_id, state_version)` без таблицы ключей |
 
 ---
 
