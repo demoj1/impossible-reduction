@@ -24,7 +24,7 @@
    - `Money { amount, currency }` — для сумм без налоговой разбивки (задатки, доп. задатки, сборы РКП, пороги покрытия и шаг);
    - `PriceMoney { currency, without_nds, with_nds, nds_amount, nds_rate }` — для цен, ставок и сумм договоров/этапов (`with_nds == without_nds + (nds_amount ?? 0)`).
 2. Сетевые участники типизированы перечислениями `OperatorCode` (4 оператора) и `ExchangeActorCode` (4 оператора + `special_portal`) с раздельными моделями ЭЦП (`OperatorSignature`, `PortalSignature`, `OfficialSignature`, `ParticipantSignature`).
-3. Все команды и события используют единые конверты `CommandEnvelope`, `EventEnvelope` и `PortalEventEnvelope` с `idempotency_key`, монотонным `state_version` на событиях и ссылкой `replaces_operation_id` при исправлении записи новой записью.
+3. Все команды и события используют единые конверты `CommandEnvelope`, `EventEnvelope` и `PortalEventEnvelope` (ключ идемпотентности передаётся только в HTTP-заголовке `Idempotency-Key`, без дублирования в теле), с монотонным `state_version` на событиях и ссылкой `replaces_operation_id` при исправлении записи новой записью.
 
 Лист позиций операторов ведётся только в [RFC-010](../proposals/RFC-010-money-envelopes-and-actors.md).
 

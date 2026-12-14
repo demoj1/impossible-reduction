@@ -71,7 +71,7 @@
 
 ## 3. Каталог межоператорских событий (вебхуки `HTTPS POST`)
 
-Каждое событие упаковывается в `EventEnvelope<TPayload>` с уникальным `idempotency_key` (и заголовком `Idempotency-Key`), монотонным номером версии аукциона `state_version`, ссылкой `causation_id` на породившую команду и ЭЦП создавшего оператора (`OperatorSignature`, [PPT-exchange-creator-signature](../requirements/preproject/PPT-exchange-creator-signature.md)). Копия записи об обмене передаётся на специальный информационный портал ([NC-003#N2](../../concepts/nc-003-data-exchange-portal.md#N2)).
+Каждое событие упаковывается в `EventEnvelope<TPayload>` с уникальным HTTP-заголовком `Idempotency-Key` (без дублирования в теле), монотонным номером версии аукциона `state_version`, ссылкой `causation_id` на породившую команду и ЭЦП создавшего оператора (`OperatorSignature`, [PPT-exchange-creator-signature](../requirements/preproject/PPT-exchange-creator-signature.md)). Копия записи об обмене передаётся на специальный информационный портал ([NC-003#N2](../../concepts/nc-003-data-exchange-portal.md#N2)).
 
 | Событие (TypeSpec-модель) | `type` в конверте | Статус после события | Ключевой состав `payload` |
 |---|---|---|---|

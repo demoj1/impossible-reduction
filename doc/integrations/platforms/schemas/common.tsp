@@ -173,14 +173,13 @@ model CommandError {
   details?: Record<unknown>;
 }
 
-@doc("Единый конверт межоператорской команды поверх HTTPS POST (ADR-006, ADR-008).")
+@doc("Единый конверт межоператорской команды поверх HTTPS POST; ключ идемпотентности передаётся только в HTTP-заголовке Idempotency-Key и в теле не дублируется (ADR-006, ADR-008).")
 model CommandEnvelope<
   TType extends string,
   TPayload,
   TEntityType = "special_auction",
   TEntityId = AuctionId
 > {
-  idempotency_key: IdempotencyKey;
   kind: "command";
   type: TType;
   schema_version: "1.0";
@@ -193,14 +192,13 @@ model CommandEnvelope<
   payload: TPayload;
 }
 
-@doc("Единый конверт исходящего вебхук-события оператора поверх HTTPS POST (ADR-006, ADR-008).")
+@doc("Единый конверт исходящего вебхук-события оператора поверх HTTPS POST; ключ идемпотентности передаётся только в HTTP-заголовке Idempotency-Key и в теле не дублируется (ADR-006, ADR-008).")
 model EventEnvelope<
   TType extends string,
   TPayload,
   TEntityType = "special_auction",
   TEntityId = AuctionId
 > {
-  idempotency_key: IdempotencyKey;
   kind: "event";
   type: TType;
   schema_version: "1.0";
@@ -222,14 +220,13 @@ model EventEnvelope<
   payload: TPayload;
 }
 
-@doc("Конверт исходящего вебхук-события специального информационного портала поверх HTTPS POST (ADR-006, ADR-008, Q-006).")
+@doc("Конверт исходящего вебхук-события специального информационного портала поверх HTTPS POST; ключ идемпотентности передаётся только в HTTP-заголовке Idempotency-Key и в теле не дублируется (ADR-006, ADR-008, Q-006).")
 model PortalEventEnvelope<
   TType extends string,
   TPayload,
   TEntityType = "short_list_admission",
   TEntityId = ShortListAdmissionId
 > {
-  idempotency_key: IdempotencyKey;
   kind: "event";
   type: TType;
   schema_version: "1.0";

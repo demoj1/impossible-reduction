@@ -70,7 +70,6 @@ sequenceDiagram
 
 ```json
 {
-  "idempotency_key": "evt-hb-ann-2026-000145-v1",
   "kind": "event",
   "type": "auction.announced",
   "schema_version": "1.0",
@@ -194,7 +193,7 @@ sequenceDiagram
 
 ### А. Основной поток — входящий вебхук (`POST /v1/webhooks/auction-events`)
 
-1. Проверить заголовок `Idempotency-Key` и поле `idempotency_key` в своей таблице входящих операций:
+1. Проверить HTTP-заголовок `Idempotency-Key` в своей таблице входящих операций:
    - ключ уже обработан с тем же содержимым → вернуть `200 OK` (`WebhookAck { status: "duplicate_ignored" }`), повторно ничего не менять;
    - тот же ключ пришёл с другим телом → вернуть `409 Conflict` (`CommandError`).
 2. Проверить `operator_signature` (`pkcs7_b64` отправителя) и убедиться, что `sender == payload.auction.master_operator` (другая площадка не может объявить себя мастером чужого `auction_id` — [ADR-007](../../adr/ADR-007-auction-master.md)).
@@ -238,7 +237,6 @@ sequenceDiagram
 
 ```json
 {
-  "idempotency_key": "cmd-ebirja-bid-77a19c04",
   "kind": "command",
   "type": "auction.submit_bid",
   "schema_version": "1.0",
@@ -314,7 +312,7 @@ sequenceDiagram
      - обновить `current_lowest_price`, `leading_bid` и пересчитать `unique_bidders_count` по уникальным участникам ([PPT-bidding-participant-identity](../../requirements/preproject/PPT-bidding-participant-identity.md));
      - сгенерировать для связки `(auction_id, participant)` стабильный обезличенный `participation_token` (например HMAC), **скрыв `disclosed_participant`** до завершения торгов ([NC-009#N14](../../../concepts/nc-009-bidding.md#N14));
      - при срабатывании переторжки сдвинуть `effective_ends_at` и записать в `outbox` `AuctionBiddingExtendedEvent`;
-     - увеличить `state_version` на `+1`, записать в `outbox` **`AuctionBidAcceptedEvent`** (с `causation_id = command.idempotency_key`) для всех операторов и Спецпортала и вернуть отправителю `200 OK` `OperationRecord<SubmitBidResult>`.
+     - увеличить `state_version` на `+1`, записать в `outbox` **`AuctionBidAcceptedEvent`** (с `causation_id`, равным заголовку `Idempotency-Key` команды) для всех операторов и Спецпортала и вернуть отправителю `200 OK` `OperationRecord<SubmitBidResult>`.
 
 ### 4.2. Сторона остальных платформ: приём вебхука `auction.bid_accepted`
 
@@ -368,9 +366,10 @@ sequenceDiagram
 
 #### Пример вебхука завершения (`AuctionCompletedEvent`)
 
+Заголовок HTTP: `Idempotency-Key: evt-hb-comp-2026-000145-v9`
+
 ```json
 {
-  "idempotency_key": "evt-hb-comp-2026-000145-v9",
   "kind": "event",
   "type": "auction.completed",
   "schema_version": "1.0",

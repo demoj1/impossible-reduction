@@ -71,7 +71,6 @@ sequenceDiagram
 
 ```json
 {
-  "idempotency_key": "evt-eb-ll-2027-00042-v1",
   "kind": "event",
   "type": "long_list.record_published",
   "schema_version": "1.0",
@@ -165,7 +164,6 @@ sequenceDiagram
 
 ```json
 {
-  "idempotency_key": "cmd-hb-ll-issue-0091",
   "kind": "command",
   "type": "long_list.report_issue",
   "schema_version": "1.0",
@@ -214,7 +212,6 @@ sequenceDiagram
 
 ```json
 {
-  "idempotency_key": "evt-portal-cs-2027-02-open",
   "kind": "event",
   "type": "commission.session_opened",
   "schema_version": "1.0",
@@ -267,9 +264,10 @@ sequenceDiagram
 
 Пока сессия в статусе `open_for_notes` (`now <= operator_notes_ends_at`), ведущий или любой другой оператор может передать на `special_portal` дополнительную справку/заключение по участнику (`POST /v1/commission/sessions/portal:cs-2027-02/commands/operator-notes`):
 
+Заголовок HTTP: `Idempotency-Key: cmd-eb-cs-note-2027-02-001`
+
 ```json
 {
-  "idempotency_key": "cmd-eb-cs-note-2027-02-001",
   "kind": "command",
   "type": "commission.submit_operator_note",
   "schema_version": "1.0",
@@ -317,9 +315,10 @@ sequenceDiagram
 
 ### Пример вебхуков решения комиссии и активации Short list
 
+Заголовок HTTP: `Idempotency-Key: evt-portal-cs-dec-2027-02-001`
+
 ```json
 {
-  "idempotency_key": "evt-portal-cs-dec-2027-02-001",
   "kind": "event",
   "type": "commission.decision_published",
   "schema_version": "1.0",
@@ -374,9 +373,10 @@ sequenceDiagram
 
 И следом карточка допуска `ShortListAdmission` (обрати внимание на `admission_id: "portal:sl-2027-00891"` — именно это значение потом уходит в `shortlist_admission_ref` команды `SubmitBidCommand` в [полном пути аукциона](auction-lifecycle.md)!):
 
+Заголовок HTTP: `Idempotency-Key: evt-portal-sl-2027-00891-v1`
+
 ```json
 {
-  "idempotency_key": "evt-portal-sl-2027-00891-v1",
   "kind": "event",
   "type": "short_list.admission_updated",
   "schema_version": "1.0",

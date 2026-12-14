@@ -58,7 +58,6 @@ sequenceDiagram
 
 ```json
 {
-  "idempotency_key": "evt-hb-cnt-2027-00145-done",
   "kind": "event",
   "type": "contract.completed",
   "schema_version": "1.0",
@@ -129,9 +128,10 @@ sequenceDiagram
 
 Чтобы не наступить на коллизию имён `JSH`/`BSH` (доказана в [разборе дефектов, п. 3](../../research/rating-reconciliation-critique.md)), в пакете `rating.daily_metrics_published` передаются явные семантические счётчики отдельно по участнику в целом (`overall_counters`) и отдельно по каждому коду КТРУ (`code_counters`):
 
+Заголовок HTTP: `Idempotency-Key: evt-hb-metrics-2027-02-09`
+
 ```json
 {
-  "idempotency_key": "evt-hb-metrics-2027-02-09",
   "kind": "event",
   "type": "rating.daily_metrics_published",
   "schema_version": "1.0",
@@ -196,9 +196,10 @@ sequenceDiagram
 
 Чтобы из-за сетевых миллисекунд около `02:00:00` две площадки не взяли свежий пакет `cooperation`, а две — вчерашний ([PPT-reconciliation-common-input](../../requirements/preproject/PPT-reconciliation-common-input.md)), `special_portal` публикует единый манифест `rating.input_manifest_locked`:
 
+Заголовок HTTP: `Idempotency-Key: evt-portal-manifest-2027-02-09`
+
 ```json
 {
-  "idempotency_key": "evt-portal-manifest-2027-02-09",
   "kind": "event",
   "type": "rating.input_manifest_locked",
   "schema_version": "1.0",
@@ -266,9 +267,10 @@ sequenceDiagram
 
 Каждый оператор считает по 4 пакетам манифеста каноническую таблицу строк `(participant, ktru_code)` и отправляет на `special_portal` команду `POST /v1/rating/days/2027-02-09/commands/checksums`:
 
+Заголовок HTTP: `Idempotency-Key: cmd-hb-checksum-2027-02-09`
+
 ```json
 {
-  "idempotency_key": "cmd-hb-checksum-2027-02-09",
   "kind": "command",
   "type": "rating.submit_checksum",
   "schema_version": "1.0",
@@ -300,9 +302,10 @@ sequenceDiagram
 
 До `05:00` `special_portal` сверяет присланные `table_sha256`, скачивает и проверяет по хешу таблицу победившего большинства/единогласия и рассылает всем операторам `rating.reconciliation_completed` для публикации с `06:00` ([NC-006#N5](../../../concepts/nc-006-rating-reconciliation.md#N5)–[NC-006#N9](../../../concepts/nc-006-rating-reconciliation.md#N9), [PPT-reconciliation-outcome-known](../../requirements/preproject/PPT-reconciliation-outcome-known.md)):
 
+Заголовок HTTP: `Idempotency-Key: evt-portal-recon-2027-02-09`
+
 ```json
 {
-  "idempotency_key": "evt-portal-recon-2027-02-09",
   "kind": "event",
   "type": "rating.reconciliation_completed",
   "schema_version": "1.0",

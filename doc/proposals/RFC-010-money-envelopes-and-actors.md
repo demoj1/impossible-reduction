@@ -37,7 +37,7 @@
    - `OfficialSignature` — подпись должностного лица на публикуемом акте (например председателя комиссии по [NC-007#N29](../../concepts/nc-007-short-list-commission.md#N29));
    - `ParticipantSignature` — подпись уполномоченного лица участника или заказчика (ставка, смена ведущего оператора, возражение, пояснение по расторжению).
 5. **Единые конверты сообщений и ответов:**
-   - `CommandEnvelope` (`kind: "command"`, `idempotency_key`, `type`, `schema_version: "1.0"`, `sender: OperatorCode`, `entity_type`, `entity_id`, `created_at`, `causation_id?`, `operator_signature`, `payload`);
+   - `CommandEnvelope` (`kind: "command"`, `type`, `schema_version: "1.0"`, `sender: OperatorCode`, `entity_type`, `entity_id`, `created_at`, `causation_id?`, `operator_signature`, `payload`; ключ идемпотентности передаётся только в HTTP-заголовке `Idempotency-Key` и в теле не дублируется);
    - `EventEnvelope` и `PortalEventEnvelope` (`kind: "event"`, те же заголовки + монотонный `state_version >= 1` для защиты от устаревших вебхуков и опциональный `replaces_operation_id` для исправления прежней записи новой записью по [PPT-exchange-correction-link](../requirements/preproject/PPT-exchange-correction-link.md));
    - `OperationRecord<TResult>` для ответов команд и чтения `GET /v1/operations/{idempotencyKey}` (`accepted | processing | succeeded | rejected`);
    - `WebhookAck` (`accepted | duplicate_ignored`) для подтверждения приёмки вебхуков.
