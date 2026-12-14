@@ -1,10 +1,11 @@
 # RFC-008: Контур предварительного отбора — статусные модели, команды и события Long list, комиссии и Short list (с TypeSpec-схемами)
 
-Статус: draft\
+Статус: agreed\
 Версия: v1\
 Дата: 2026-12-14\
-Решение проекта: проектный черновик модели и схем по поручению [SRC-018](../../incoming/session/2026-12-14-prequalification-lists-design.md); формально в `agreed` пока не переведён\
-Опирается на принятые решения: [RFC-005](RFC-005-command-event-read.md) ([ADR-008](../adr/ADR-008-command-event-read.md)), [RFC-006](RFC-006-https-webhooks.md) ([ADR-006](../adr/ADR-006-https-webhooks.md)), [Q-006](../questions/Q-006-admission-owner.md) (`agreed`)\
+Пачка на подпись: [Пачка 3 — Предотбор и торги спецаукциона](signoff-packs.md#пачка-3-предотбор-longshort-list-комиссия-и-торги-специального-аукциона)\
+Решение проекта: базовый контракт v1 принят проектом — Дмитрий Дубина, 2026-12-14 ([SRC-018](../../incoming/session/2026-12-14-prequalification-lists-design.md), [SRC-020](../../incoming/session/2026-12-14-rfc-signoff-packs-and-audit.md)) и вынесен на подпись операторам; открытые вопросы `Q-*` сохраняют статус `open`\
+Опирается на принятые решения: [RFC-005](RFC-005-command-event-read.md) ([ADR-008](../adr/ADR-008-command-event-read.md)), [RFC-006](RFC-006-https-webhooks.md) ([ADR-006](../adr/ADR-006-https-webhooks.md)), [RFC-010](RFC-010-money-envelopes-and-actors.md) ([ADR-009](../adr/ADR-009-money-envelopes-and-actors.md)), [Q-006](../questions/Q-006-admission-owner.md) (`agreed`)\
 Связан с контуром торгов: [RFC-007](RFC-007-special-auction-state-commands-events.md) (`shortlist_admission_ref` при подаче ставки), уточняет объекты квалификации и допуска из [RFC-003](RFC-003-external-api-by-state.md)\
 Формальные схемы: [TypeSpec-спецификация обмена](../integrations/platforms/schemas/README.md)\
 Сквозное руководство: [Полный путь предотбора: Long list, комиссия и Short list](../integrations/platforms/prequalification-lifecycle.md)
@@ -142,4 +143,5 @@
 
 ## История версий
 
-- 2026-12-14: v1 подготовлена в статусе `draft` по поручению пользователя ([SRC-018](../../incoming/session/2026-12-14-prequalification-lists-design.md)) вместе с сквозным руководством и пакетом TypeSpec-схем.
+- 2026-12-14: v1 подготовлена по поручению пользователя ([SRC-018](../../incoming/session/2026-12-14-prequalification-lists-design.md)) вместе со сквозным руководством и пакетом TypeSpec-схем.
+- 2026-12-14: v1 закреплена решением проекта (`agreed`, [SRC-020](../../incoming/session/2026-12-14-rfc-signoff-packs-and-audit.md)) и включена в [Пачку 3 на подпись операторам](signoff-packs.md). Позиции операторов — `pending`; связанные открытые вопросы `Q-*` оставлены `open`.

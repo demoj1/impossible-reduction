@@ -1,10 +1,11 @@
 # RFC-009: События исполнения договоров и ежесуточный обмен/сверка рейтинга (`02:00 / 04:00 / 06:00`, с TypeSpec-схемами)
 
-Статус: draft\
+Статус: agreed\
 Версия: v1\
 Дата: 2026-12-14\
-Решение проекта: проектный черновик модели и схем по поручению [SRC-019](../../incoming/session/2026-12-14-rating-critique-and-exchange.md); формально в `agreed` не переведён, все открытые вопросы `Q-*` сохранены в статусе `open`\
-Опирается на принятые решения: [RFC-005](RFC-005-command-event-read.md) ([ADR-008](../adr/ADR-008-command-event-read.md)), [RFC-006](RFC-006-https-webhooks.md) ([ADR-006](../adr/ADR-006-https-webhooks.md)), [Q-006](../questions/Q-006-admission-owner.md) (`agreed`)\
+Пачка на подпись: [Пачка 4 — Исполнение договоров и ночной рейтинг](signoff-packs.md#пачка-4-исполнение-договоров-ночной-рейтинг-0200--0400--0600-и-общие-замечания-регулятору)\
+Решение проекта: базовый контракт v1 принят проектом — Дмитрий Дубина, 2026-12-14 ([SRC-019](../../incoming/session/2026-12-14-rating-critique-and-exchange.md), [SRC-020](../../incoming/session/2026-12-14-rfc-signoff-packs-and-audit.md)) и вынесен на подпись операторам; все открытые вопросы `Q-*` сохранены в статусе `open`\
+Опирается на принятые решения: [RFC-005](RFC-005-command-event-read.md) ([ADR-008](../adr/ADR-008-command-event-read.md)), [RFC-006](RFC-006-https-webhooks.md) ([ADR-006](../adr/ADR-006-https-webhooks.md)), [RFC-010](RFC-010-money-envelopes-and-actors.md) ([ADR-009](../adr/ADR-009-money-envelopes-and-actors.md)), [Q-006](../questions/Q-006-admission-owner.md) (`agreed`)\
 Связан с контурами: [RFC-007](RFC-007-special-auction-state-commands-events.md) (разблокировка задатка победителя после завершения/расторжения договора) и [RFC-008](RFC-008-prequalification-long-short-list.md) (подача `rating_score` и `rating_band` в повестку комиссии Short list)\
 Разбор дефектов нормы: [Инженерный и математический разбор дефектов ночной хеш-сверки и методики рейтинга](../research/rating-reconciliation-critique.md)\
 Формальные схемы: [TypeSpec-спецификация обмена](../integrations/platforms/schemas/README.md)\
@@ -145,4 +146,5 @@
 
 ## История версий
 
-- 2026-12-14: v1 подготовлена в статусе `draft` по поручению пользователя ([SRC-019](../../incoming/session/2026-12-14-rating-critique-and-exchange.md)) вместе с критическим разбором ночной сверки, сквозным руководством и TypeSpec-схемами. Все связанные вопросы `Q-*` оставлены `open`.
+- 2026-12-14: v1 подготовлена по поручению пользователя ([SRC-019](../../incoming/session/2026-12-14-rating-critique-and-exchange.md)) вместе с критическим разбором ночной сверки, сквозным руководством и TypeSpec-схемами.
+- 2026-12-14: v1 закреплена решением проекта (`agreed`, [SRC-020](../../incoming/session/2026-12-14-rfc-signoff-packs-and-audit.md)) и включена в [Пачку 4 на подпись операторам](signoff-packs.md). Все связанные вопросы `Q-*` оставлены `open`; позиции операторов — `pending`.

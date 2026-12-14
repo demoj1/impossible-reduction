@@ -3,7 +3,7 @@
 Статус: draft\
 Версия: v1\
 Дата: 2026-12-11\
-Решение проекта: перечень методов и переходы не утверждены; поручено сохранить черновик\
+Решение проекта: ранний обзорный черновик сохранён в `draft` по [SRC-014](../../incoming/session/2026-12-11-business-objects-external-api.md); все три его контура детализированы и закреплены проектом в [RFC-007](RFC-007-special-auction-state-commands-events.md), [RFC-008](RFC-008-prequalification-long-short-list.md) и [RFC-009](RFC-009-contract-execution-and-nightly-rating.md) ([пачки на подпись](signoff-packs.md))\
 Зависит от: [RFC-004](RFC-004-auction-master.md), [RFC-005](RFC-005-command-event-read.md)
 
 ## Основания

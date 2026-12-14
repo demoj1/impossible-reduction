@@ -1,6 +1,6 @@
 # Команды, события и чтение между площадками
 
-Статус: draft. Базовые архитектурные решения приняты проектом: мастерство площадки создания — [RFC-004](../../proposals/RFC-004-auction-master.md) ([ADR-007](../../adr/ADR-007-auction-master.md)), гарантии команд/событий и обычное чтение — [RFC-005](../../proposals/RFC-005-command-event-read.md) ([ADR-008](../../adr/ADR-008-command-event-read.md)), транспорт прямых запросов HTTPS (`POST` для команд и вебхуков событий с `Idempotency-Key`, `GET` для чтения) — [RFC-006](../../proposals/RFC-006-https-webhooks.md) ([ADR-006](../../adr/ADR-006-https-webhooks.md)). Точные поля и маршруты ниже — проектный черновик контракта для согласования с операторами.
+Статус: проектный базовый контракт (`v0.3`, позиции остальных операторов — `pending`, вынесен в [4 пачки RFC на подпись](../../proposals/signoff-packs.md)). Базовые архитектурные решения приняты проектом: мастерство площадки создания — [RFC-004](../../proposals/RFC-004-auction-master.md) ([ADR-007](../../adr/ADR-007-auction-master.md)), гарантии команд/событий и обычное чтение — [RFC-005](../../proposals/RFC-005-command-event-read.md) ([ADR-008](../../adr/ADR-008-command-event-read.md)), транспорт прямых запросов HTTPS (`POST` для команд и вебхуков событий с `Idempotency-Key`, `GET` для чтения) — [RFC-006](../../proposals/RFC-006-https-webhooks.md) ([ADR-006](../../adr/ADR-006-https-webhooks.md)), деньги в тийинах, конверты и 5 акторов сети — [RFC-010](../../proposals/RFC-010-money-envelopes-and-actors.md) ([ADR-009](../../adr/ADR-009-money-envelopes-and-actors.md)). Формальные схемы всех сообщений и маршрутов скомпилированы на TypeSpec в [schemas/README.md](schemas/README.md) по [RFC-007](../../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../../proposals/RFC-008-prequalification-long-short-list.md) и [RFC-009](../../proposals/RFC-009-contract-execution-and-nightly-rating.md).
 
 ## Три способа взаимодействия
 
@@ -52,7 +52,7 @@
 
 ## Обычные запросы чтения
 
-Чтение выполняется обычными запросами `HTTPS GET` ([ADR-006](../../adr/ADR-006-https-webhooks.md)); конкретные маршруты URL пока не выбраны. Требуемые возможности:
+Чтение выполняется обычными запросами `HTTPS GET` ([ADR-006](../../adr/ADR-006-https-webhooks.md)); полный перечень `36` маршрутов формализован в [schemas/main.tsp](schemas/main.tsp). Базовые возможности:
 
 - Получить операцию по ключу у конкретного обработчика: идентификационные сведения, состояние и доступный результат в пределах согласованного срока хранения.
 - Получить актуальный аукцион у мастера.

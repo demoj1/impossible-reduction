@@ -1,8 +1,8 @@
 # Сущности
 
-Статус: draft. Основа: [ADR-001](../adr/ADR-001-central-portal.md), [источники](../../incoming/README.md).
+Статус: исторический срез первой итерации (`draft`). Основа первой итерации: [ADR-001](../adr/ADR-001-central-portal.md), [источники](../../incoming/README.md).
 
-Перечень ниже относится к предыдущей итерации и включает данные и внутренние объекты. Укрупнение внешней модели предложено в [RFC-003](../proposals/RFC-003-external-api-by-state.md), draft · см. RFC; этот перечень не определяет набор внешних API-объектов.
+**Актуальный контракт обмена (`v1`, закреплён проектом):** проведение аукциона передано мастер-оператору площадки создания ([ADR-007](../adr/ADR-007-auction-master.md)), владение Short list, кабинетом комиссии и сверкой рейтинга — внешнему специальному информационному порталу ([Q-006](../questions/Q-006-admission-owner.md), `agreed`), а формальные модели всех внешних сущностей описаны на TypeSpec в [schemas/README.md](../integrations/platforms/schemas/README.md) ([RFC-007](../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../proposals/RFC-008-prequalification-long-short-list.md), [RFC-009](../proposals/RFC-009-contract-execution-and-nightly-rating.md), [RFC-010](../proposals/RFC-010-money-envelopes-and-actors.md); [пачки на подпись](../proposals/signoff-packs.md)). Таблица ниже сохранена как смысловой перечень предметных объектов (включая внутренние).
 
 INT — нужно внутри ЦП; EXT — у оператора; INT + EXT — у обеих сторон. Наличие данных не означает владение оригиналом или право изменения.
 

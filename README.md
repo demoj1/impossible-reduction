@@ -1,24 +1,26 @@
 # Distribution Trade System
 
-Проектирование распределённых специальных аукционов: центральный портал (ЦП) и равноправные операторы закупочных площадок.
+Проектирование распределённых «специальных аукционов»: четыре равноправных оператора закупочных площадок (`UZEX`, `EBIRJA`, `Hayotbirja`, `Cooperation`), мастерство площадки создания на конкретном аукционе ([ADR-007](doc/adr/ADR-007-auction-master.md)) и внешний специальный информационный портал (`special_portal`) для кабинета комиссии, Short list и сверки рейтингов ([Q-006](doc/questions/Q-006-admission-owner.md)).
 
-Начни с [текущего состояния](doc/overview.md). Правила ведения проекта — [AGENTS.md](AGENTS.md).
+Начни с [текущего состояния](doc/overview.md) и **[4 пачек RFC на подпись операторам](doc/proposals/signoff-packs.md)**. Правила ведения проекта — [AGENTS.md](AGENTS.md).
 
-- [Входящие материалы](incoming/README.md): оригиналы, происхождение, недостающие источники.
-- [Словарь](GLOSSARY.md).
-- [Модель сущностей](doc/model/entities.md) и [состояния и операции](doc/model/lifecycles.md).
-- [Интеграции](doc/integrations/README.md) и [форматы четырёх площадок](doc/integrations/platforms/README.md).
+## Главные артефакты протокола
+
+- **[Пачки RFC на подпись операторам](doc/proposals/signoff-packs.md)** и [реестр всех RFC](doc/proposals/README.md) — всё закреплённое проектом (`agreed`, `v1`), разложенное на 4 порции для согласования площадками.
+- **[Компилируемые TypeSpec / OpenAPI 3.0 схемы](doc/integrations/platforms/schemas/README.md)** (`36` HTTP-маршрутов, `212` схем) — формальный контракт обмена поверх HTTPS + вебхуков с `Idempotency-Key` и деньгами в тийинах.
+- **Сквозные руководства с диаграммами и JSON-примерами:**
+  - [Полный путь предотбора: Long list, комиссия и Short list](doc/integrations/platforms/prequalification-lifecycle.md) ([RFC-008](doc/proposals/RFC-008-prequalification-long-short-list.md));
+  - [Полный путь «специального аукциона»: от создания до закрытия](doc/integrations/platforms/auction-lifecycle.md) ([RFC-007](doc/proposals/RFC-007-special-auction-state-commands-events.md));
+  - [Полный путь исполнения договоров и ночной сверки рейтинга `02:00 / 04:00 / 06:00`](doc/integrations/platforms/rating-and-execution-lifecycle.md) ([RFC-009](doc/proposals/RFC-009-contract-execution-and-nightly-rating.md)).
+- **[Разбор 7 дефектов ночной хеш-сверки и методики `K1–K4`](doc/research/rating-reconciliation-critique.md)** — доказательные замечания с числовыми примерами для регулятора.
+
+## База знаний и разделы
+
+- [Архитектурные решения ADR](doc/adr/README.md) и [открытые вопросы Q](doc/questions/README.md).
 - [Участники и порядок принятия решений](doc/participants.md).
-- [Вопросы](doc/questions/README.md).
-- [Первичные источники](references/README.md): нормативка (`laws/`) и материалы площадок (`platforms/`) с переводом.
-- [Концепты нормативки](concepts/README.md): что сказано в норме — разбор проекта ПКМ по пунктам, противоречия и пробелы.
-- [ППТ — предпроектные требования](doc/requirements/preproject/README.md): что обязан выполнить проект — выводы из нормы и принятых решений.
-- [ВТР](doc/requirements/regulator/README.md) — прежняя форма записи нормы, все карточки закрыты и заменены пунктами разбора; [покрытие ПКМ](doc/requirements/regulator/coverage.md).
-- [Предложения RFC](doc/proposals/README.md).
-- [Архитектурные решения](doc/adr/README.md).
-- [Сценарии проверки модели](doc/scenarios/README.md).
-- [Разбор документов EBIRJA](doc/research/ebirja.md).
-- [Схемы](doc/diagrams/README.md).
-- [Шаблоны](doc/templates/README.md).
+- [Входящие материалы](incoming/README.md) и [первичные источники с переводом](references/README.md).
+- [Концепты нормативки](concepts/README.md) (`185` пунктов разбора) и [ППТ — предпроектные требования](doc/requirements/preproject/README.md) (`29` выводов); [ВТР](doc/requirements/regulator/README.md) (`deprecated`) и [покрытие ПКМ](doc/requirements/regulator/coverage.md).
+- [Интеграции](doc/integrations/README.md), [форматы четырёх площадок](doc/integrations/platforms/README.md) и [сравнение действующего аукциона Hayotbirja со спецаукционом](doc/research/hayotbirja-vs-special-auction.md).
+- [Словарь](GLOSSARY.md), [модель сущностей](doc/model/entities.md), [состояния и операции](doc/model/lifecycles.md), [сценарии проверки](doc/scenarios/README.md), [разбор документов EBIRJA](doc/research/ebirja.md), [схемы](doc/diagrams/README.md) и [шаблоны](doc/templates/README.md).
 
-Это проектная документация. Реализация, API и требования нормативного документа пока не утверждены.
+Это проектная документация. Решения проекта зафиксированы (`agreed`/`accepted`), позиции других операторов находятся в статусе `pending` до подписания пачек RFC, а проект постановления Кабмина ещё не утверждён.

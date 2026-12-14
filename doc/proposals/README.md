@@ -24,24 +24,30 @@
 - Для одного решения лист хранится в одном месте: RFC либо существующий Q. ADR ссылается на него, а не дублирует позиции. Уточняющие Q сохраняют собственный узкий предмет.
 - Решение проекта не является позицией операторов; общим считается только согласованное итоговое ТЗ и протокол.
 
-## Приоритет и зависимости
+## Пачки на подпись операторам и приоритеты
 
-Первый приоритет — базовые [RFC-004](RFC-004-auction-master.md) о мастерстве и [RFC-005](RFC-005-command-event-read.md) о гарантиях обмена, а также [RFC-006](RFC-006-https-webhooks.md) о транспорте HTTPS + вебхуки: все три приняты решением проекта (`agreed`, [ADR-006](../adr/ADR-006-https-webhooks.md), [ADR-007](../adr/ADR-007-auction-master.md), [ADR-008](../adr/ADR-008-command-event-read.md)) · по [SRC-016](../../incoming/session/2026-12-14-https-webhooks-transport.md), [SRC-017](../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md).
+Все закреплённые проектом архитектурные и схемные решения (`agreed`) разложены на **4 последовательные пачки на подпись остальным операторам** (`UZEX`, `EBIRJA`, `Hayotbirja`, `Cooperation`) в **[signoff-packs.md](signoff-packs.md)** · по [SRC-020](../../incoming/session/2026-12-14-rfc-signoff-packs-and-audit.md):
 
-RFC-001 и RFC-003 опираются на принятые базовые решения. Их черновики развиваются поверх RFC-004/005/006; сам статус черновиков зависимых RFC от этого автоматически не меняется. Конкретные связи приведены в базовых RFC · см. их разделы зависимостей.
+1. **Пачка 1 — Архитектурный каркас и транспорт:** [RFC-004](RFC-004-auction-master.md) ([ADR-007](../adr/ADR-007-auction-master.md)), [RFC-005](RFC-005-command-event-read.md) ([ADR-008](../adr/ADR-008-command-event-read.md)), [RFC-006](RFC-006-https-webhooks.md) ([ADR-006](../adr/ADR-006-https-webhooks.md)).
+2. **Пачка 2 — Базовый провод обмена:** [RFC-010](RFC-010-money-envelopes-and-actors.md) ([ADR-009](../adr/ADR-009-money-envelopes-and-actors.md)) и [Q-006](../questions/Q-006-admission-owner.md) (`agreed`) — деньги в тийинах (`Money`, `PriceMoney`), единые конверты и 5 акторов сети (`common.tsp`).
+3. **Пачка 3 — Предотбор и торги спецаукциона:** [RFC-008](RFC-008-prequalification-long-short-list.md) и [RFC-007](RFC-007-special-auction-state-commands-events.md).
+4. **Пачка 4 — Исполнение договоров, ночной рейтинг `02/04/06` и замечания регулятору:** [RFC-009](RFC-009-contract-execution-and-nightly-rating.md) + [разбор дефектов хеш-сверки](../research/rating-reconciliation-critique.md).
+
+Опциональный [RFC-001](RFC-001-auction-state.md) остаётся в `review`; ранний эскиз [RFC-003](RFC-003-external-api-by-state.md) сохранён в `draft` (его контуры детализированы в RFC-007/008/009).
 
 ## Реестр
 
-| RFC | Предмет | Версия | Статус | Приоритет / зависимости |
+| RFC | Предмет | Версия | Статус | Пачка / зависимости |
 |---|---|---|---|---|
-| [RFC-004](RFC-004-auction-master.md) | Площадка создания как мастер конкретного аукциона | v1 | **agreed** — принято проектом 2026-12-14 (SRC-017) | **Высокий, базовый**; [ADR-007](../adr/ADR-007-auction-master.md); детали — Q-001 |
-| [RFC-005](RFC-005-command-event-read.md) | Надёжные команды/события и обычное чтение | v1 | **agreed** — принято проектом 2026-12-14 (SRC-017) | **Высокий, базовый**; [ADR-008](../adr/ADR-008-command-event-read.md); параметры — Q-012 |
-| [RFC-006](RFC-006-https-webhooks.md) | Прямой HTTPS-обмен (`POST` команды/вебхуки с `Idempotency-Key`, `GET` чтение) | v1 | **agreed** — принято проектом 2026-12-14 (SRC-016) | Заменяет RFC-002; [ADR-006](../adr/ADR-006-https-webhooks.md); параметры — Q-012 |
+| [RFC-004](RFC-004-auction-master.md) | Площадка создания как мастер конкретного аукциона | v1 | **agreed** — принято проектом 2026-12-14 (SRC-017) | **Пачка 1**; [ADR-007](../adr/ADR-007-auction-master.md); детали — Q-001, Q-007 |
+| [RFC-005](RFC-005-command-event-read.md) | Надёжные команды/события и обычное чтение | v1 | **agreed** — принято проектом 2026-12-14 (SRC-017) | **Пачка 1**; [ADR-008](../adr/ADR-008-command-event-read.md); параметры — Q-012 |
+| [RFC-006](RFC-006-https-webhooks.md) | Прямой HTTPS-обмен (`POST` команды/вебхуки с `Idempotency-Key`, `GET` чтение) | v1 | **agreed** — принято проектом 2026-12-14 (SRC-016) | **Пачка 1**; заменяет RFC-002; [ADR-006](../adr/ADR-006-https-webhooks.md); Q-012 |
+| [RFC-010](RFC-010-money-envelopes-and-actors.md) | Деньги в тийинах (`Money`, `PriceMoney`), конверты сообщений и акторы сети | v1 | **agreed** — принято проектом 2026-12-14 (SRC-017, SRC-020) | **Пачка 2**; [ADR-009](../adr/ADR-009-money-envelopes-and-actors.md); [common.tsp](../integrations/platforms/schemas/common.tsp) |
+| [RFC-008](RFC-008-prequalification-long-short-list.md) | Контур предотбора: Long list, комиссия и Short list (с TypeSpec) | v1 | **agreed** — принято проектом 2026-12-14 (SRC-018, SRC-020) | **Пачка 3**; опирается на RFC-005/006/010 и Q-006; [TypeSpec](../integrations/platforms/schemas/README.md) |
+| [RFC-007](RFC-007-special-auction-state-commands-events.md) | Статусная модель, команды, события и TypeSpec «специального аукциона» | v1 | **agreed** — принято проектом 2026-12-14 (SRC-017, SRC-020) | **Пачка 3**; опирается на RFC-004/005/006/010 и RFC-008; [TypeSpec](../integrations/platforms/schemas/README.md) |
+| [RFC-009](RFC-009-contract-execution-and-nightly-rating.md) | События исполнения договоров и ночной обмен/сверка рейтинга (`02:00 / 04:00 / 06:00`) | v1 | **agreed** — принято проектом 2026-12-14 (SRC-019, SRC-020) | **Пачка 4**; [разбор дефектов](../research/rating-reconciliation-critique.md), [TypeSpec](../integrations/platforms/schemas/README.md); открыты Q-004, Q-011, Q-016, Q-019 |
 | [RFC-001](RFC-001-auction-state.md) | API мастера по умолчанию или обязательные локальные копии | v1 | review — решение проекта не принято | Зависит от RFC-004 и RFC-005; ADR-004 |
-| [RFC-003](RFC-003-external-api-by-state.md) | Три бизнес-объекта и внешний API мастера по состояниям | v1 | draft — перечень методов не утверждён | Зависит от RFC-004 и RFC-005; транспорт — RFC-006; Q-006, Q-016 |
-| [RFC-007](RFC-007-special-auction-state-commands-events.md) | Статусная модель, команды, события и TypeSpec «специального аукциона» | v1 | draft — проектный черновик схем (SRC-017) | Опирается на RFC-004/005/006; детализирует аукцион из RFC-003; [TypeSpec](../integrations/platforms/schemas/README.md) |
-| [RFC-008](RFC-008-prequalification-long-short-list.md) | Контур предотбора: Long list, комиссия и Short list (с TypeSpec) | v1 | draft — проектный черновик схем (SRC-018) | Опирается на RFC-005/006 и принятый Q-006; связывается с RFC-007; [TypeSpec](../integrations/platforms/schemas/README.md) |
-| [RFC-009](RFC-009-contract-execution-and-nightly-rating.md) | События исполнения договоров и ночной обмен/сверка рейтинга (`02:00 / 04:00 / 06:00`) | v1 | draft — проектный черновик схем (SRC-019) | Опирается на RFC-005/006 и Q-006; открытые развилки Q-004, Q-011, Q-016, Q-019; [разбор дефектов](../research/rating-reconciliation-critique.md), [TypeSpec](../integrations/platforms/schemas/README.md) |
+| [RFC-003](RFC-003-external-api-by-state.md) | Ранний обзор трёх бизнес-объектов и внешнего API по состояниям | v1 | draft — исторический черновик (SRC-014) | Конкретизирован в RFC-007, RFC-008 и RFC-009 |
 | [RFC-002](RFC-002-websocket.md) | Прямой WebSocket-обмен без общей центральной шины | v1 | superseded — заменено на RFC-006 (SRC-016) | Отклонено проектом в пользу HTTPS + вебхуков |
 
 Шаблон: [RFC](../templates/proposal.md). Все позиции операторов сейчас pending: операторы не подключались, внешние запросы им не отправлялись.
