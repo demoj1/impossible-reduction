@@ -15,27 +15,24 @@
 ```mermaid
 sequenceDiagram
   autonumber
-  actor C as Заказчик
   participant M as Мастер (hayotbirja)
   participant P as Площадка участника (ebirja)
   participant O as Остальные операторы + Спецпортал
   actor S as Поставщик (на ebirja)
 
-  C->>M: CreateAuctionDraft -> Комплаенс -> SubmitToModeration (ЭЦП + блок 3% и 0.5% в РКП M)
-  M->>M: Модерация (<= 1 р.д.) -> AnnounceAuction (status=announced, state_version=1)
-  par Вебхуки публикации (HTTPS POST + Idempotency-Key)
-    M->>P: POST /v1/webhooks/auction-events (auction.announced)
-    M->>O: POST /v1/webhooks/auction-events (auction.announced)
+  Note over M: Внутренняя подготовка у Мастера (чёрный ящик):<br/>заказчик, комплаенс, блок 3%+0.5% и модерация <= 1 р.д.
+  par 1. Публикация аукциона в общий контур (HTTPS POST + Idempotency-Key)
+    M->>P: POST /v1/webhooks/auction-events (auction.announced, state_version=1)
+    M->>O: POST /v1/webhooks/auction-events (auction.announced, state_version=1)
   end
   Note over M,O: Предторговая экспозиция >= 2 р.д. (status = announced)
-  S->>P: Заявка на участие -> проверка Short list + блок 3% и 0.5% в РКП P
+  S->>P: Участие -> проверка Short list + блок 3% и 0.5% в РКП P
   P->>M: POST /v1/auctions/{id}/commands/collateral (Idempotency-Key)
   M-->>P: 200 OK OperationRecord (covered_min_bid_price)
-  M->>M: Наступил bidding_starts_at -> StartBidding (status=bidding, state_version=3)
-  M->>P: POST /v1/webhooks/auction-events (auction.bidding_started)
+  M->>P: POST /v1/webhooks/auction-events (auction.bidding_started, status=bidding)
   S->>P: Ввод цены PriceMoney + ЭЦП
   P->>M: POST /v1/auctions/{id}/commands/bids (Idempotency-Key, SubmitBidCommand)
-  M->>M: Очередь аукциона: проверки -> sequence_no, state_version=4 (+переторжка)
+  M->>M: Очередь аукциона: проверки -> sequence_no, state_version++ (+переторжка)
   M-->>P: 200 OK OperationRecord<SubmitBidResult> (accepted=true)
   par Вебхук новой цены (участник обезличен)
     M->>P: POST /v1/webhooks/auction-events (auction.bid_accepted)
@@ -43,11 +40,9 @@ sequenceDiagram
   end
   M->>M: Наступил effective_ends_at -> closing -> проверка >= 2 участников
   alt >= 2 уникальных участников со ставками
-    M->>M: Победитель = мин. цена (при равенстве — первый у M) -> status=completed
     M->>P: POST /v1/webhooks/auction-events (auction.completed, раскрыты участники)
     Note over P: Победителю — держать задаток до конца договора; остальным — разблокировать
   else 0 или 1 участник
-    M->>M: status=failed
     M->>P: POST /v1/webhooks/auction-events (auction.failed)
     Note over P: Разблокировать задатки всем участникам
   end
@@ -55,27 +50,19 @@ sequenceDiagram
 
 ---
 
-## 1. Как создать аукцион (путь на Мастере до публикации)
+## 1. Как аукцион появляется в общем контуре (публикация Мастером)
 
-Создание до выхода в общий обмен происходит **внутри площадки, выбранной заказчиком** (`MasterAuctionDraft` в [auction.tsp](schemas/auction.tsp), команды `MasterLifecycleCommandType` в [commands.tsp](schemas/commands.tsp)). Остальные площадки черновики не видят (если иное не выберут в [Q-014](../../questions/Q-014-announcement-states.md)).
+Как заказчик заполняет черновик, проходит свой комплаенс ([NC-008#N1](../../../concepts/nc-008-announcement.md#N1)) и модерацию оператора ([NC-008#N2](../../../concepts/nc-008-announcement.md#N2)–[NC-008#N4](../../../concepts/nc-008-announcement.md#N4)) — **внутренняя реализация площадки заказчика**, в общий межоператорский протокол она не входит (если иное не выберут в [Q-014](../../questions/Q-014-announcement-states.md)).
 
-### Шаги на стороне Мастера
+Для всех операторов точка создания аукциона — это выход готового, прошедшего модерацию объявления в сеть:
 
-1. **Черновик (`-> draft`, `CreateAuctionDraftMasterCommand`):**
-   - Заказчик проверяется по перечню 21 предприятия ([NC-001#N6](../../../concepts/nc-001-scope.md#N6), маппинг ИНН/филиалов — [Q-010](../../questions/Q-010-company-matching.md), [Q-015](../../questions/Q-015-participation-checks.md)).
-   - Заполняются позиции работ/услуг (`work` / `service`, коды `ktru_code` — [Q-008](../../questions/Q-008-allowed-ktru-codes.md)), стартовые цены `PriceMoney` в тийинах, срок и место выполнения, файлы ТЗ и файл проекта договора (`DocumentRef` с `sha256`), первый и последний день торгов ([NC-008#N5](../../../concepts/nc-008-announcement.md#N5)).
-   - Система считает `AuctionFinancialTerms`: стартовую сумму `start_price: PriceMoney`, норматив сбора `0.5 %` ([NC-010#N1](../../../concepts/nc-010-fees-collateral.md#N1)), задатка `3.0 %` ([NC-010#N5](../../../concepts/nc-010-fees-collateral.md#N5)) и порог антидемпинга `anti_dumping_trigger_price` (`80 %` от стартовой цены, [NC-010#N7](../../../concepts/nc-010-fees-collateral.md#N7)).
-2. **Предварительный комплаенс заказчика (`draft -> compliance_review`, `SubmitToComplianceMasterCommand` → `DecideComplianceMasterCommand`):**
-   - Комплаенс-служба заказчика проверяет объявление ([NC-008#N1](../../../concepts/nc-008-announcement.md#N1)): при отказе возвращает в `draft` с замечаниями, при одобрении ставит `compliance_approved = true`.
-3. **Отправка на окончательную модерацию оператору (`-> operator_moderation`, `SubmitToOperatorModerationMasterCommand`):**
-   - В РКП Мастера блокируются **задаток 3 % и сбор 0,5 % заказчика** (`customer_collateral_lock_ref`, [NC-010#N5](../../../concepts/nc-010-fees-collateral.md#N5)).
-   - Заказчик подписывает объявление ЭЦП (`ParticipantSignature`), заявка поступает модератору Мастера ([NC-008#N2](../../../concepts/nc-008-announcement.md#N2)).
-4. **Модерация Мастера в течение 1 рабочего дня ([NC-008#N3](../../../concepts/nc-008-announcement.md#N3)):**
-   - **Отказ (`RejectModerationMasterCommand` → `moderation_rejected`):** возврат заказчику с причинами ([NC-008#N4](../../../concepts/nc-008-announcement.md#N4)), средства заказчика в РКП разблокируются; после правки заказчик отправляет повторно.
-   - **Одобрение и публикация (`AnnounceAuctionMasterCommand` → `announced`):**
-     1. Проверяется, что до `bidding_starts_at` остаётся **не менее 2 рабочих дней** экспозиции ([NC-008#N6](../../../concepts/nc-008-announcement.md#N6); коллизия с 5 р.д. Закона — [Q-005](../../questions/Q-005-sources.md), точные часы — [Q-019](../../questions/Q-019-time-and-deadlines.md)).
-     2. Присваивается глобальный `auction_id` (проектный вид `"hayotbirja:2026-000145"`, шаблон — [Q-007](../../questions/Q-007-auction-id.md)), создаётся `SpecialAuction` со `status = "announced"` и `state_version = 1`, подписывается ЭЦП оператора-мастера (`OperatorSignature`, [PPT-exchange-creator-signature](../../requirements/preproject/PPT-exchange-creator-signature.md)).
-     3. В одной транзакции со стейтом Мастер кладёт в `outbox` событие **`AuctionAnnouncedEvent`** для всех остальных операторов и Спецпортала ([NC-008#N7](../../../concepts/nc-008-announcement.md#N7)).
+1. **Что Мастер обязан гарантировать перед публикацией:**
+   - заказчик входит в перечень 21 предприятия ([NC-001#N6](../../../concepts/nc-001-scope.md#N6)), предмет — работы/услуги из перечня 83 видов ([NC-001#N8](../../../concepts/nc-001-scope.md#N8)), в РКП Мастера заблокированы сбор 0,5 % и задаток 3 % заказчика ([NC-010#N5](../../../concepts/nc-010-fees-collateral.md#N5));
+   - до старта торгов `bidding_starts_at` остаётся **не менее 2 рабочих дней** экспозиции ([NC-008#N6](../../../concepts/nc-008-announcement.md#N6); коллизия с 5 р.д. Закона — [Q-005](../../questions/Q-005-sources.md), точные часы — [Q-019](../../questions/Q-019-time-and-deadlines.md));
+   - заполнен полный состав объявления ([NC-008#N5](../../../concepts/nc-008-announcement.md#N5), [PPT-announcement-full-content](../../requirements/preproject/PPT-announcement-full-content.md)): позиции, цены `PriceMoney` в тийинах, ТЗ и проект договора (`DocumentRef` с `sha256` и `download_url`).
+2. **Публикация в обмен:**
+   - Мастер присваивает глобальный `auction_id` (проектный формат `"hayotbirja:2026-000145"`, [Q-007](../../questions/Q-007-auction-id.md)), формирует `SpecialAuction` со `status = "announced"` и `state_version = 1` и подписывает своей ЭЦП (`OperatorSignature`, [PPT-exchange-creator-signature](../../requirements/preproject/PPT-exchange-creator-signature.md)).
+   - Мастер ставит в `outbox` вебхук **`AuctionAnnouncedEvent`** и рассылает его всем остальным операторам и на Спецпортал ([NC-008#N7](../../../concepts/nc-008-announcement.md#N7), [ADR-006](../../adr/ADR-006-https-webhooks.md), [ADR-007](../../adr/ADR-007-auction-master.md)).
 
 ### Пример исходящего вебхука создания (`POST /v1/webhooks/auction-events`)
 
@@ -343,17 +330,17 @@ sequenceDiagram
 
 После выхода в `announced` статусную машину двигает **только Мастер**; остальные платформы синхронизируют статус по вебхукам Мастера (и снимку `GET`):
 
-| Из статуса | Триггер / Команда на Мастере | Новый статус | Вебхук всем операторам и Спецпорталу | Что делают остальные платформы |
+| Из статуса | Условие перехода | Новый статус | Вебхук всем операторам и Спецпорталу | Что делают остальные платформы |
 |---|---|---|---|---|
-| `(operator_moderation)` | Модератор одобрил (`AnnounceAuctionMasterCommand`) | `announced` | `auction.announced` (`state_version = 1`) | Публикуют карточку в каталоге; открывают своим участникам предблокировку задатка |
-| `announced` | Исправление объявления новой записью (`UpdateAnnouncementMasterCommand`, [Q-014](../../questions/Q-014-announcement-states.md)) | `announced` | `auction.announcement_updated` (`replaces_operation_id`) | Сохраняют новую версию объявления с историей исправления ([PPT-exchange-correction-link](../../requirements/preproject/PPT-exchange-correction-link.md)) |
-| `announced`, `bidding` | Команда `ReportCollateralStatusCommand` от оператора участника | *(не меняется)* | `auction.collateral_status_updated` | Мастер учитывает лимит покрытия `covered_min_bid_price` участника |
-| `announced` | Таймер `bidding_starts_at` (`StartBiddingMasterCommand`) | `bidding` | `auction.bidding_started` | Открывают кнопку подачи ставки своим допущенным участникам |
+| *(выход в обмен)* | Модерация у Мастера завершена | `announced` | `auction.announced` (`state_version = 1`) | Публикуют карточку в каталоге; открывают своим участникам предблокировку задатка |
+| `announced` | Исправление объявления у Мастера новой записью ([Q-014](../../questions/Q-014-announcement-states.md)) | `announced` | `auction.announcement_updated` (`replaces_operation_id`) | Сохраняют новую версию объявления с историей исправления ([PPT-exchange-correction-link](../../requirements/preproject/PPT-exchange-correction-link.md)) |
+| `announced`, `bidding` | Внешняя команда `ReportCollateralStatusCommand` от оператора участника | *(не меняется)* | `auction.collateral_status_updated` | Мастер учитывает лимит покрытия `covered_min_bid_price` участника |
+| `announced` | Наступление `bidding_starts_at` у Мастера | `bidding` | `auction.bidding_started` | Открывают кнопку подачи ставки своим допущенным участникам |
 | `bidding` | Принята ставка (`SubmitBidCommand`) | `bidding` | `auction.bid_accepted` (+ `auction.bidding_extended` при переторжке) | Обновляют текущую цену, ленту ставок и таймер `effective_ends_at` |
-| `bidding` | Конец рабочего окна / предписание о заморозке (`PauseAuctionMasterCommand`, [Q-001](../../questions/Q-001-bid-authority.md), [Q-019](../../questions/Q-019-time-and-deadlines.md)) | `paused` | `auction.paused` (`remaining_seconds`) | Блокируют подачу ставок, останавливают обратный отсчёт таймера на экране |
-| `paused` | Начало рабочего окна / снятие заморозки (`ResumeAuctionMasterCommand`) | `bidding` | `auction.resumed` (`new_effective_ends_at`) | Возобновляют таймер и приём ставок |
-| `announced`, `bidding`, `paused` | Отмена заказчиком с ЭЦП или предписанием (`CancelAuctionMasterCommand`, [Q-014](../../questions/Q-014-announcement-states.md)) | `cancelled` | `auction.cancelled` | Закрывают карточку как отменённую и **разблокируют задатки** всех своих участников |
-| `bidding` | Таймер `effective_ends_at` (`CloseBiddingMasterCommand`) | `closing` → `completed` / `failed` | `auction.closing_started`, затем `auction.completed` или `auction.failed` | Фиксируют итог, раскрывают победителя и обрабатывают задатки в своих РКП (см. раздел 6) |
+| `bidding` | Конец рабочего окна / предписание о заморозке ([Q-001](../../questions/Q-001-bid-authority.md), [Q-019](../../questions/Q-019-time-and-deadlines.md)) | `paused` | `auction.paused` (`remaining_seconds`) | Блокируют подачу ставок, останавливают обратный отсчёт таймера на экране |
+| `paused` | Начало рабочего окна / снятие заморозки | `bidding` | `auction.resumed` (`new_effective_ends_at`) | Возобновляют таймер и приём ставок |
+| `announced`, `bidding`, `paused` | Отмена аукциона у Мастера с обоснованием ([Q-014](../../questions/Q-014-announcement-states.md)) | `cancelled` | `auction.cancelled` | Закрывают карточку как отменённую и **разблокируют задатки** всех своих участников |
+| `bidding` | Наступление `effective_ends_at` у Мастера | `closing` → `completed` / `failed` | `auction.closing_started`, затем `auction.completed` или `auction.failed` | Фиксируют итог, раскрывают победителя и обрабатывают задатки в своих РКП (см. раздел 6) |
 
 ---
 

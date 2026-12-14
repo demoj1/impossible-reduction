@@ -17,22 +17,11 @@
 - Пункты разбора нормы: [NC-008#N1](../../concepts/nc-008-announcement.md#N1)–[NC-008#N9](../../concepts/nc-008-announcement.md#N9) (модерация, состав и рассылка объявления, экспозиция `>= 2` р.д.), [NC-009#N1](../../concepts/nc-009-bidding.md#N1)–[NC-009#N10](../../concepts/nc-009-bidding.md#N10) и [NC-009#N14](../../concepts/nc-009-bidding.md#N14) (понижение цены, порог 2 участников, передача ставок в реальном времени, порядок, скрытие участников, рассылка результата), [NC-010#N1](../../concepts/nc-010-fees-collateral.md#N1)–[NC-010#N12](../../concepts/nc-010-fees-collateral.md#N12) (сбор 0,5 %, задаток 3 %, доп. задаток при скидке `>= 20 %`, обмен состоянием задатка, разблокировка).
 - Предпроектные требования: [PPT-roles-main-operator-known](../requirements/preproject/PPT-roles-main-operator-known.md), [PPT-exchange-creator-signature](../requirements/preproject/PPT-exchange-creator-signature.md), [PPT-exchange-correction-link](../requirements/preproject/PPT-exchange-correction-link.md), [PPT-exchange-no-home-advantage](../requirements/preproject/PPT-exchange-no-home-advantage.md), [PPT-short-list-admission-check](../requirements/preproject/PPT-short-list-admission-check.md), [PPT-announcement-full-content](../requirements/preproject/PPT-announcement-full-content.md), [PPT-bidding-single-order](../requirements/preproject/PPT-bidding-single-order.md), [PPT-bidding-current-price-shared](../requirements/preproject/PPT-bidding-current-price-shared.md), [PPT-bidding-participant-identity](../requirements/preproject/PPT-bidding-participant-identity.md), [PPT-bidding-result-per-participant](../requirements/preproject/PPT-bidding-result-per-participant.md).
 
-## 1. Статусная модель аукциона
+## 1. Статусная модель аукциона в общем обмене
 
-Жизненный цикл делится на **внутренний предпубликационный контур мастера** (не рассылается другим площадкам, пока иное не выбрано в [Q-014](../questions/Q-014-announcement-states.md)) и **общий межоператорский контур** (`AuctionStatus`), видимый всем четырём операторам и специальному порталу.
+Предпубликационная подготовка объявления (черновик заказчика, его предварительный комплаенс по [NC-008#N1](../../concepts/nc-008-announcement.md#N1), блокировка средств заказчика по [NC-010#N5](../../concepts/nc-010-fees-collateral.md#N5) и модерация основным оператором за 1 р.д. по [NC-008#N2](../../concepts/nc-008-announcement.md#N2)–[NC-008#N4](../../concepts/nc-008-announcement.md#N4)) является **внутренней ответственностью площадки заказчика** и в межоператорский протокол и схемы не входит (если иное не будет выбрано в [Q-014](../questions/Q-014-announcement-states.md)). Для всех остальных операторов и специального портала аукцион рождается сразу в статусе **`announced`** событием `AuctionAnnouncedEvent`.
 
-### 1.1. Внутренние статусы на площадке мастера (`MasterInternalAuctionStatus`)
-
-| Статус | Смысл | Основание |
-|---|---|---|
-| `draft` | Заказчик формирует объявление, ТЗ и проект договора | По аналогии с `draft` в [аукционе Hayotbirja](../integrations/platforms/hayotbirja/formats/auction.md) |
-| `compliance_review` | Предварительная модерация комплаенс-службой заказчика | [NC-008#N1](../../concepts/nc-008-announcement.md#N1) |
-| `operator_moderation` | Окончательная модерация основным оператором (срок — 1 р.д.; блок задатка 3 % и сбора 0,5 % заказчика в РКП мастера) | [NC-008#N2](../../concepts/nc-008-announcement.md#N2), [NC-008#N3](../../concepts/nc-008-announcement.md#N3), [NC-010#N5](../../concepts/nc-010-fees-collateral.md#N5) |
-| `moderation_rejected` | Возвращено заказчику с причинами отклонения на доработку или удаление | [NC-008#N4](../../concepts/nc-008-announcement.md#N4) |
-
-Успешное завершение `operator_moderation` переводит аукцион в первый межоператорский статус **`announced`** и порождает рассылку `AuctionAnnouncedEvent`.
-
-### 1.2. Межоператорские статусы (`AuctionStatus`)
+### 1.1. Межоператорские статусы (`AuctionStatus`)
 
 | Статус | Терминальный | Что означает и зачем выделен отдельно |
 |---|---|---|
@@ -44,21 +33,21 @@
 | `failed` | **Да** | **Не состоялся.** К моменту закрытия принятые ставки есть менее чем от двух участников (`0` или `1` участник, [NC-009#N2](../../concepts/nc-009-bidding.md#N2)). Победитель не определяется; все заблокированные задатки участников освобождаются |
 | `cancelled` | **Да** | **Отменён.** Аукцион отменён мастером по решению заказчика или предписанию уполномоченного органа до подведения итогов ([Q-014](../questions/Q-014-announcement-states.md)); все задатки освобождаются |
 
-### 1.3. Граф межоператорских переходов
+### 1.2. Граф межоператорских переходов
 
 ```
-(модерация у мастера пройдена)
+(выход в обмен после модерации у мастера: auction.announced)
               │
               ▼
-          announced ──────────────────────(CancelAuction)─────────────────────┐
-              │                                                               │
-      (StartBidding по расписанию)                                            │
-              ▼                                                               ▼
-           bidding ◄──(ResumeAuction)──► paused ──(CancelAuction)──────► cancelled
-              │                            ▲
-              ├──────(CancelAuction)───────┴──────────────────────────────────┘
+          announced ────────────────────(auction.cancelled)────────────────────┐
+              │                                                                │
+      (auction.bidding_started)                                                │
+              ▼                                                                ▼
+           bidding ◄──(auction.resumed / auction.paused)──► paused ──────► cancelled
+              │                                                                ▲
+              ├─────────────────────────(auction.cancelled)────────────────────┘
               │
-      (CloseBidding по effective_ends_at)
+      (auction.closing_started)
               ▼
            closing
            │     │
@@ -67,11 +56,9 @@
      completed  failed
 ```
 
-## 2. Команды и их доступность по статусам
+## 2. Межоператорские команды к мастеру (`HTTPS POST`)
 
-Разделяем **межоператорские команды** (`PeerCommand` — внешний оператор отправляет `HTTPS POST` мастеру с `Idempotency-Key` по [ADR-006](../adr/ADR-006-https-webhooks.md) и [ADR-008](../adr/ADR-008-command-event-read.md)) и **локальные команды жизненного цикла мастера** (`MasterLifecycleCommand` — выполняются самим мастером по действию заказчика/модератора/таймера и порождают межоператорские вебхук-события).
-
-### 2.1. Межоператорские команды к мастеру (`HTTPS POST` от оператора участника)
+В общем контракте описываются **только команды, которые один оператор отправляет мастеру аукциона** поверх `HTTPS POST` с `Idempotency-Key` ([ADR-006](../adr/ADR-006-https-webhooks.md), [ADR-008](../adr/ADR-008-command-event-read.md)). Собственные внутренние триггеры мастера (таймеры начала и конца торгов, пауза, отмена) внешним API не являются и проявляются для остальных операторов через события раздела 3.
 
 | Команда (TypeSpec-модель) | `type` в конверте | Допустимые `AuctionStatus` | Кто отправляет | Условия принятия мастером | Переход статуса / порождаемые события |
 |---|---|---|---|---|---|
@@ -79,19 +66,7 @@
 | `SubmitBidCommand` | `auction.submit_bid` | **Только `bidding`** | Оператор участника | 1) Аукцион в `bidding` и `now < effective_ends_at`; 2) участник в Short list ([PPT-short-list-admission-check](../requirements/preproject/PPT-short-list-admission-check.md)); 3) `bid_amount` ниже текущей наименьшей цены ([NC-009#N5](../../concepts/nc-009-bidding.md#N5); нюанс равных цен и шага — [Q-001](../questions/Q-001-bid-authority.md)); 4) подтверждён базовый задаток 3 %, а при `bid_amount <= 0.8 * start_price` — и доп. задаток ([NC-010#N7](../../concepts/nc-010-fees-collateral.md#N7), [NC-010#N11](../../concepts/nc-010-fees-collateral.md#N11), [Q-002](../questions/Q-002-collateral.md)); 5) валидны ЭЦП участника и подпись оператора | Остаётся `bidding`; увеличивает `state_version`, порождает `AuctionBidAcceptedEvent` (и `AuctionBiddingExtendedEvent`, если сработало правило переторжки) |
 | `ReleaseCollateralLockCommand` *(кандидат `?`, [Q-002](../questions/Q-002-collateral.md))* | `auction.release_collateral_lock` | `announced`, `bidding` | Оператор участника | Участник **не** подавал ставок (либо не является лидером — по решению [Q-002](../questions/Q-002-collateral.md) о досрочном выходе из предблокировки по аналогии с `disable_fast_participantion_reduction`) | Статус аукциона не меняется; освобождает учётную запись предблокировки и порождает `AuctionCollateralStatusReportedEvent` (`released`) |
 
-Отказ по бизнес-правилу (`BidRejectionReason` / `CommandError`) возвращается отправителю как результат команды (`status: "rejected"`) и сохраняется за тем же `Idempotency-Key`; в публичное событие для остальных площадок отклонённая попытка ставки не превращается · по [exchange.md](../integrations/platforms/exchange.md).
-
-### 2.2. Команды жизненного цикла на стороне мастера (источники событий)
-
-| Команда мастера (TypeSpec-модель) | `type` | Из статуса → В статус | Инициатор у мастера | Порождаемое межоператорское событие |
-|---|---|---|---|---|
-| `AnnounceAuctionCommand` | `master.auction.announce` | `(operator_moderation)` → `announced` | Модератор мастера (после блокировки 3 % + 0,5 % заказчика и проверки `>= 2` р.д. до старта) | `AuctionAnnouncedEvent` |
-| `UpdateAnnouncementCommand` *(кандидат `?`, [Q-014](../questions/Q-014-announcement-states.md))* | `master.auction.update_announcement` | `announced` → `announced` | Заказчик + модератор мастера (исправление новой записью) | `AuctionAnnouncementUpdatedEvent` |
-| `StartBiddingCommand` | `master.auction.start_bidding` | `announced` → `bidding` | Таймер мастера при наступлении `bidding_starts_at` | `AuctionBiddingStartedEvent` |
-| `PauseAuctionCommand` *(кандидат `?`, [Q-001](../questions/Q-001-bid-authority.md), [Q-019](../questions/Q-019-time-and-deadlines.md))* | `master.auction.pause` | `bidding` → `paused` | Таймер окончания рабочего окна либо уполномоченный администратор по предписанию | `AuctionPausedEvent` |
-| `ResumeAuctionCommand` *(кандидат `?`)* | `master.auction.resume` | `paused` → `bidding` | Таймер начала рабочего окна либо снятие заморозки | `AuctionResumedEvent` |
-| `CloseBiddingCommand` | `master.auction.close_bidding` | `bidding` → `closing` → `completed` / `failed` | Таймер мастера по `effective_ends_at` | `AuctionClosingStartedEvent`, затем `AuctionCompletedEvent` (`>= 2` уч.) или `AuctionFailedEvent` (`< 2` уч.) |
-| `CancelAuctionCommand` *(кандидат `?`, [Q-014](../questions/Q-014-announcement-states.md))* | `master.auction.cancel` | `announced` / `bidding` / `paused` → `cancelled` | Заказчик с ЭЦП или предписание органа контроля | `AuctionCancelledEvent` |
+Отказ по бизнес-правилу (`BidRejectionCode` / `CommandError`) возвращается отправителю как результат команды (`status: "rejected"`) и сохраняется за тем же `Idempotency-Key`; в публичное событие для остальных площадок отклонённая попытка ставки не превращается · по [exchange.md](../integrations/platforms/exchange.md).
 
 ## 3. Каталог межоператорских событий (вебхуки `HTTPS POST`)
 

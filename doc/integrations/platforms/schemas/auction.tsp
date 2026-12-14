@@ -193,57 +193,6 @@ model SpecialAuctionListResponse {
   offset: int32;
 }
 
-@doc("Входная позиция работ или услуг при создании черновика аукциона заказчиком на площадке мастера (NC-008#N5).")
-model CreateAuctionItemInput {
-  work_service_kind: WorkOrServiceKind;
-  ktru_code: KtruCode;
-  title: string;
-  specification: string;
-  unit_code: string;
-  quantity: decimal;
-  unit_start_price: PriceMoney;
-  line_start_total: PriceMoney;
-  execution_place: string;
-  execution_term: string;
-}
-
-@doc("Замечание или причина возврата объявления на предварительном комплаенсе либо модерации оператора (NC-008#N1, NC-008#N4).")
-model ModerationRejectionReason {
-  code: string;
-  message: string;
-  attachment?: DocumentRef;
-}
-
-@doc("Внутреннее представление создаваемого аукциона на площадке мастера до выхода в общий статус announced (NC-008#N1-N6).")
-model MasterAuctionDraft {
-  @doc("Локальный идентификатор черновика на площадке мастера до или в момент присвоения глобального AuctionId (Q-007).")
-  local_draft_id: string;
-
-  auction_id?: AuctionId;
-  master_operator: OperatorCode;
-  internal_status: MasterInternalAuctionStatus;
-  compliance_approved: boolean;
-  customer: OrganizationRef;
-  title: string;
-  ktru_codes: KtruCode[];
-  items: AuctionItem[];
-  execution_place: string;
-  execution_term: string;
-  tech_task_documents: DocumentRef[];
-  draft_contract_document: DocumentRef;
-  additional_terms?: string;
-  bidding_period_start_date: plainDate;
-  bidding_period_end_date: plainDate;
-  financial_terms: AuctionFinancialTerms;
-
-  @doc("Ссылка на блокировку задатка 3 % и сбора 0,5 % заказчика в РКП мастера перед окончательной модерацией (NC-010#N5).")
-  customer_collateral_lock_ref?: string;
-
-  rejection_reasons?: ModerationRejectionReason[];
-  created_at: utcDateTime;
-  updated_at: utcDateTime;
-}
-
 @doc("Лента принятых ставок по аукциону.")
 model AuctionBidListResponse {
   auction_id: AuctionId;
