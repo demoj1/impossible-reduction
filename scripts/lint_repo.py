@@ -214,6 +214,13 @@ def check_single_source_routes(
         if rel.startswith(("incoming/", "references/")):
             continue
         text = md.read_text(encoding="utf-8")
+        # Автогенерируемый справочник из TypeSpec проверяется байт-в-байт в make check-generated
+        if rel == "doc/integrations/platforms/schemas/generated/api-reference.md":
+            if not text.startswith("<!-- AUTO-GENERATED FROM TypeSpec"):
+                errors.append(
+                    f"{rel}: отсутствует маркер автогенерации TypeSpec (запусти make generate)"
+                )
+            continue
         for line_no, line in enumerate(text.splitlines(), start=1):
             for m in ROUTE_DUP_RE.finditer(line):
                 errors.append(

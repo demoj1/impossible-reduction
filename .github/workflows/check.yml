@@ -44,7 +44,10 @@ jobs:
       - name: "2. Lint TypeSpec formatting & OpenAPI compile (--warn-as-error)"
         run: make check-typespec
 
-      - name: "3. Lint JSON blocks, SVG, ADR-005 boundaries & registries"
+      - name: "3. Check generated artifacts (OpenAPI/JSON Schema/TS/MD) & validate doc JSON examples"
+        run: make check-generated
+
+      - name: "4. Lint JSON blocks, SVG, ADR-005 boundaries & registries"
         run: make check-integrity
 
       - name: Publish Job Summary
@@ -57,5 +60,6 @@ jobs:
             echo "|---|---|---|"
             echo "| Markdown links & anchors | \`make check-links\` | \`lychee --config lychee.toml .\` (файлы, кириллические заголовки GFM, HTML \`<a id=\"Nk\"></a>\`) |"
             echo "| TypeSpec format & compile | \`make check-typespec\` | \`tsp format --check \"*.tsp\"\` + \`tsp compile main.tsp --warn-as-error\` |"
-            echo "| Repo & ADR-005 integrity | \`make check-integrity\` | \`python3 scripts/lint_repo.py\` (граница корня репа, \`.json\` и \`\`\`json блоки, SVG, ADR-005, реестры RFC/ADR/Q/NC/PPT/VTR, 0 сирот) |"
+            echo "| Generated artifacts & JSON examples | \`make check-generated\` | \`scripts/generate_from_typespec.mjs --check\` (свежесть \`generated/{openapi.yaml,schemas.json,types.ts,api-reference.md}\` + валидация \`\`\`json примеров в \`doc/\` через Ajv) |"
+            echo "| Repo & ADR-005 integrity | \`make check-integrity\` | \`python3 scripts/lint_repo.py\` (граница корня репа, \`.json\` и \`\`\`json блоки, SVG, ADR-005, запрет дублей маршрутов, реестры RFC/ADR/Q/NC/PPT/VTR, 0 сирот) |"
           } >> "$GITHUB_STEP_SUMMARY"

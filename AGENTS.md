@@ -64,7 +64,7 @@
 **Жёсткое правило единственного источника истины (SSOT — 1 источник, код и ссылки на источник):**
 - Любая информация записывается ровно **один раз** в своём единственном доме — остальные документы ставят кликабельную ссылку на источник и не дублируют текст, списки полей или маршруты.
 - Единственный источник истины для всех HTTP-маршрутов, моделей, команд, событий и статусов межоператорского API — **код TypeSpec** в [doc/integrations/platforms/schemas/](doc/integrations/platforms/schemas/README.md) (маршруты — только в [main.tsp](doc/integrations/platforms/schemas/main.tsp)).
-- **В Markdown запрещено дублировать сырые HTTP-маршруты API** (метод + путь `/v1/...`): используй имя операции TypeSpec (`submitBid`, `getAuction`, `receiveAuctionEvent` и т.д.) и ссылку на [main.tsp](doc/integrations/platforms/schemas/main.tsp). Запрет автоматически проверяется в `make check` ([scripts/lint_repo.py](scripts/lint_repo.py)).
+- **В Markdown запрещено дублировать сырые HTTP-маршруты API** (метод + путь `/v1/...`): используй имя операции TypeSpec (`submitBid`, `getAuction`, `receiveAuctionEvent` и т.д.) и ссылку на [main.tsp](doc/integrations/platforms/schemas/main.tsp) или автогенерируемый [api-reference.md](doc/integrations/platforms/schemas/generated/api-reference.md). Единственное исключение — сам автогенерируемый `generated/api-reference.md`, который пересобирается из TypeSpec командой `make generate` и сверяется байт-в-байт в CI. Запрет автоматически проверяется в `make check` ([scripts/lint_repo.py](scripts/lint_repo.py)).
 
 Карточки ВТР — прежняя форма записи нормы. Все области перенесены в разбор по пунктам 2026-12-10: каждая из 101 карточки имеет статус deprecated и отсылку на свои пункты разбора. Новые карточки не создаются, на карточку как на норму не ссылаются; ссылка ставится на пункт разбора или ППТ. Соответствие карточек пунктам — в [реестре ВТР](doc/requirements/regulator/README.md).
 
@@ -94,10 +94,11 @@
 ## Завершение и публикация
 
 - Исходники и документацию правь через apply_patch/Edit/Write.
-- **Обязательный гейт перед коммитом и публикацией:** запусти **`make check`** ([Makefile](Makefile), CI — [.github/workflows/check.yml](.github/workflows/check.yml)) и убедись в коде возврата `0`. `make check` обязан проходить без единой ошибки и предупреждения и включает три проверки:
+- **Обязательный гейт перед коммитом и публикацией:** после любой правки `*.tsp` запусти `make fmt && make generate`, затем перед коммитом запусти **`make check`** ([Makefile](Makefile), CI — [.github/workflows/check.yml](.github/workflows/check.yml)) и убедись в коде возврата `0`. `make check` обязан проходить без единой ошибки и предупреждения и включает четыре проверки:
   1. `make check-links` — все Markdown-ссылки и `#якоря` (`lychee --config lychee.toml .`, [lychee.toml](lychee.toml));
   2. `make check-typespec` — каноническое форматирование (`tsp format --check "*.tsp"`, автоформат — `make fmt`) и компиляция TypeSpec-схем (`tsp compile main.tsp --warn-as-error`);
-  3. `make check-integrity` — выход ссылок за корень репа, валидность всех `.json`, ```` ```json ```` блоков и `.svg`, границы домов знаний `ADR-005`, запрет дублирования HTTP-маршрутов `/v1/...` вне `main.tsp`, синхронность всех реестров (`RFC`, `ADR`, `Q`, `NC`, `PPT`, `VTR`, `incoming/session`) и отсутствие файлов-сирот ([scripts/lint_repo.py](scripts/lint_repo.py)).
+  3. `make check-generated` — байт-в-байт свежесть автогенерируемых `doc/integrations/platforms/schemas/generated/{openapi.yaml,schemas.json,types.ts,api-reference.md}` и строгая валидация всех ```` ```json ```` примеров команд/событий в `doc/` против TypeSpec-схем ([scripts/generate_from_typespec.mjs](scripts/generate_from_typespec.mjs));
+  4. `make check-integrity` — выход ссылок за корень репа, валидность всех `.json`, ```` ```json ```` блоков и `.svg`, границы домов знаний `ADR-005`, запрет дублирования HTTP-маршрутов `/v1/...` вне `main.tsp`, синхронность всех реестров (`RFC`, `ADR`, `Q`, `NC`, `PPT`, `VTR`, `incoming/session`) и отсутствие файлов-сирот ([scripts/lint_repo.py](scripts/lint_repo.py)).
   Коммит и push при красном `make check` запрещены. Проверь фактический состав изменений.
 - Обновляй только затронутые реестры, документы и сценарии; гипотезы и открытые вопросы не закрывай автоматически.
 - Коммит/push должны включать только порученные изменения; отдельно проверь файлы, скрытые глобальным ignore, например SQL.

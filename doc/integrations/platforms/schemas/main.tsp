@@ -1,4 +1,5 @@
 import "@typespec/http";
+import "@typespec/openapi";
 import "@typespec/openapi3";
 import "./common.tsp";
 import "./statuses.tsp";
@@ -15,13 +16,16 @@ import "./execution-and-rating-commands.tsp";
 import "./execution-and-rating-events.tsp";
 
 using TypeSpec.Http;
+using TypeSpec.OpenAPI;
 
 @service(#{
   title: "Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.4)",
 })
+@info(#{ version: "0.4.0" })
 @doc("Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006, ADR-007, ADR-008, RFC-007..RFC-011, Q-006).")
 namespace SpecialAuctionExchange;
 
+@tag("Auction Read")
 @route("/v1/auctions")
 interface MasterAuctionReadApi {
   @doc("Каталог объявленных специальных аукционов мастера (обычное чтение HTTPS GET, ADR-008).")
@@ -59,6 +63,7 @@ interface MasterAuctionReadApi {
       };
 }
 
+@tag("Auction Commands")
 @route("/v1/auctions/{auctionId}/commands")
 interface MasterAuctionCommandApi {
   @doc("Синхронно подтвердить мастеру блокировку задатка и сбора участника (статусы announced, bidding; повтор POST с тем же Idempotency-Key возвращает сохранённый ответ).")
@@ -125,6 +130,7 @@ interface MasterAuctionCommandApi {
       };
 }
 
+@tag("Long List Read")
 @route("/v1/long-list")
 interface LeadingOperatorLongListReadApi {
   @doc("Каталог записей Long list ведущего оператора (обычное чтение HTTPS GET, ADR-008, RFC-008).")
@@ -163,6 +169,7 @@ interface LeadingOperatorLongListReadApi {
       };
 }
 
+@tag("Long List Commands")
 @route("/v1/long-list/{longListId}/commands")
 interface LeadingOperatorLongListCommandApi {
   @doc("Направить ведущему оператору обоснованное сообщение о неверных сведениях в записи Long list (срок ответа — 3 р.д.; NC-004#N13, NC-004#N14).")
@@ -208,6 +215,7 @@ interface LeadingOperatorLongListCommandApi {
       };
 }
 
+@tag("Commission Read")
 @route("/v1/commission/sessions")
 interface SpecialPortalCommissionReadApi {
   @doc("Список сессий голосования комиссии на специальном информационном портале (NC-007#N16, Q-006).")
@@ -230,6 +238,7 @@ interface SpecialPortalCommissionReadApi {
       };
 }
 
+@tag("Commission Commands")
 @route("/v1/commission/sessions/{sessionId}/commands")
 interface SpecialPortalCommissionCommandApi {
   @doc("Внести от имени оператора дополнительную справку или заключение в кабинет комиссии в течение 3 р.д. после открытия сессии (NC-007#N19).")
@@ -254,6 +263,7 @@ interface SpecialPortalCommissionCommandApi {
       };
 }
 
+@tag("Short List Read")
 @route("/v1/short-list")
 interface SpecialPortalShortListReadApi {
   @doc("Реестр записей допуска Short list на специальном информационном портале в разрезе участник × код КТРУ (NC-007#N4, Q-006, Q-013).")
@@ -283,6 +293,7 @@ interface SpecialPortalShortListReadApi {
       };
 }
 
+@tag("Short List Commands")
 @route("/v1/short-list/commands")
 interface SpecialPortalShortListCommandApi {
   @doc("Подать через оператора подписанное участником возражение на решение комиссии (кандидат Q-005 — прил. 7 отсутствует; NC-007#N33).")
@@ -306,6 +317,7 @@ interface SpecialPortalShortListCommandApi {
       };
 }
 
+@tag("Contracts Read")
 @route("/v1/contracts")
 interface OperatorContractExecutionReadApi {
   @doc("Реестр договоров и сведений об их исполнении у оператора договора для отображения в ЛК любого оператора и трассировки рейтинга (NC-006#N12, NC-011#N3-N15, PPT-rating-fact-traceability).")
@@ -335,6 +347,7 @@ interface OperatorContractExecutionReadApi {
       };
 }
 
+@tag("Contracts Commands")
 @route("/v1/contracts/{contractId}/commands")
 interface OperatorContractExecutionCommandApi {
   @doc("Передать оператору договора подписанное участником пояснение по расторжению в течение 5 р.д. (NC-011#N12, NC-011#N13, Q-016).")
@@ -380,6 +393,7 @@ interface OperatorContractExecutionCommandApi {
       };
 }
 
+@tag("Rating Read")
 @route("/v1/rating")
 interface NightlyRatingReadApi {
   @doc("Суточный пакет сводных показателей конкретного оператора за 24 месяца (NC-006#N2, PPT-reconciliation-previous-day-kept).")
@@ -436,6 +450,7 @@ interface NightlyRatingReadApi {
       };
 }
 
+@tag("Rating Commands")
 @route("/v1/rating/days/{ratingDay}/commands")
 interface SpecialPortalRatingCommandApi {
   @doc("Синхронно передать специальному порталу до 04:00 контрольную сумму SHA-256 и ссылку на рассчитанную таблицу рейтинга (NC-006#N4, Q-004, Q-011).")
@@ -460,6 +475,7 @@ interface SpecialPortalRatingCommandApi {
       };
 }
 
+@tag("Event Webhooks")
 @route("/v1/webhooks")
 interface OperatorEventWebhookApi {
   @doc("Входящий HTTPS-вебхук событий аукциона; дедупликация, порядок и обнаружение пропусков выполняются по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-011).")

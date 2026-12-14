@@ -6,7 +6,7 @@
 - **Мастер аукциона** — та площадка, где заказчик создал закупку ([ADR-007](doc/adr/ADR-007-auction-master.md));
 - **Ведущий оператор Long list** — площадка, которую выбрал поставщик ([RFC-008](doc/proposals/RFC-008-prequalification-long-short-list.md));
 - **Комиссия, Short list и сверка рейтинга** — на `special_portal` ([Q-006](doc/questions/Q-006-admission-owner.md));
-- **Транспорт и данные** — прямой `HTTPS POST` (команды и вебхуки с `Idempotency-Key`) + `HTTPS GET` для чтения, все суммы строго в целых **тийинах** ([ADR-006](doc/adr/ADR-006-https-webhooks.md), [ADR-008](doc/adr/ADR-008-command-event-read.md), [ADR-009](doc/adr/ADR-009-money-envelopes-and-actors.md)).
+- **Транспорт и данные** — прямой `HTTPS POST` (синхронные команды с заголовком `Idempotency-Key`, вебхуки событий по `state_version`) + `HTTPS GET` для чтения, все суммы строго в целых **тийинах** ([ADR-006](doc/adr/ADR-006-https-webhooks.md), [ADR-008](doc/adr/ADR-008-command-event-read.md), [ADR-009](doc/adr/ADR-009-money-envelopes-and-actors.md), [RFC-011](doc/proposals/RFC-011-idempotency-header-and-state-version.md)).
 
 > **Статус:** базовый каркас (`v1`) закреплён проектом и скомпилирован в TypeSpec/OpenAPI; позиции остальных операторов — `pending`, а проект постановления Кабмина ещё не утверждён.
 
@@ -37,7 +37,7 @@
 | **3. Договоры и ночной рейтинг `02/04/06`** | [contracts-and-rating.md](doc/model/contracts-and-rating.md) | [rating-and-execution-lifecycle.md](doc/integrations/platforms/rating-and-execution-lifecycle.md) | [schemas/README.md](doc/integrations/platforms/schemas/README.md) | [RFC-009](doc/proposals/RFC-009-contract-execution-and-nightly-rating.md) |
 
 Отдельно стоит посмотреть:
-- **[TypeSpec / OpenAPI 3.0 схемы](doc/integrations/platforms/schemas/README.md)** — `35` HTTP-маршрутов и `211` схем, готовый машиночитаемый контракт (базовый провод — [RFC-010](doc/proposals/RFC-010-money-envelopes-and-actors.md), [RFC-011](doc/proposals/RFC-011-idempotency-header-and-state-version.md)).
+- **[TypeSpec-схемы и автогенерируемые артефакты](doc/integrations/platforms/schemas/README.md)** — `35` HTTP-маршрутов и `211` схем (базовый провод — [RFC-010](doc/proposals/RFC-010-money-envelopes-and-actors.md), [RFC-011](doc/proposals/RFC-011-idempotency-header-and-state-version.md)); сразу готовы из коробки: [справочник API](doc/integrations/platforms/schemas/generated/api-reference.md), [OpenAPI 3.0](doc/integrations/platforms/schemas/generated/openapi.yaml), [JSON Schema](doc/integrations/platforms/schemas/generated/schemas.json) и [TypeScript-типы](doc/integrations/platforms/schemas/generated/types.ts).
 - **[Внешние интеграции и реальные пробелы](doc/integrations/README.md)** — какие гос. ИС и контуры подтверждены живыми (ГНК статус юрлица, сводный шлюз долгов АГЗ, ЕРНИ АГЗ, ЕНКТ, ЭЦП, РКП), а чего сейчас нет.
 - **[Обработка ошибок и сбоев по каждой команде](doc/integrations/platforms/error-handling.md)** — практический справочник для разработчиков: что ретраить, когда нельзя трогать задаток в РКП и как реагировать на каждый бизнес-отказ.
 - **[Сценарии проверки](doc/scenarios/README.md)** — разбор крайних случаев (исключение во время торгов, смена ведущего оператора, спорное расторжение, рассинхрон ночного рейтинга).
@@ -60,4 +60,4 @@
 make check
 ```
 
-Он проверяет все Markdown-ссылки и `#якоря` ([lychee.toml](lychee.toml)), форматирование и компиляцию TypeSpec (`tsp format --check`, `tsp compile --warn-as-error`), валидность JSON-примеров и SVG, границы домов знаний и синхронность всех реестров ([Makefile](Makefile), [scripts/lint_repo.py](scripts/lint_repo.py)).
+Он проверяет все Markdown-ссылки и `#якоря` ([lychee.toml](lychee.toml)), форматирование и компиляцию TypeSpec (`tsp format --check`, `tsp compile --warn-as-error`), свежесть автогенерируемых файлов в `generated/` + строгую валидацию всех ```` ```json ```` примеров в `doc/` против TypeSpec-схем (`make check-generated`, обновление — `make generate`), валидность SVG, границы домов знаний и синхронность всех реестров ([Makefile](Makefile), [scripts/lint_repo.py](scripts/lint_repo.py)).

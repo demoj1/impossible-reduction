@@ -28,7 +28,18 @@
 | [main.tsp](main.tsp) | **Единственный источник истины всех HTTP-маршрутов** (`35` операций): интерфейсы чтения (`GET`), синхронные команды (`POST`) и 4 вебхука событий (`OperatorEventWebhookApi`) |
 | [package.json](package.json), [tspconfig.yaml](tspconfig.yaml) | Конфигурация компиляции TypeSpec в OpenAPI 3.0 |
 
-## Проверка компиляции и ссылок
+## Автогенерируемые артефакты (`make generate`)
+
+Из TypeSpec-исходников одной командой `make generate` собирается папка `generated/` (редактировать её вручную запрещено — свежесть байт-в-байт и соответствие JSON-примеров проверяются в `make check-generated` и CI):
+
+| Артефакт | Назначение |
+|---|---|
+| [generated/api-reference.md](generated/api-reference.md) | Полный человекочитаемый справочник всех `35` HTTP-операций, вебхук-событий, `38` перечислений и `211` моделей с кликабельными якорями |
+| [generated/openapi.yaml](generated/openapi.yaml) | Готовая спецификация OpenAPI 3.0 (`v0.4.0`) — сразу для Swagger UI, Postman и генераторов клиентов/серверов (`openapi-generator`, `oapi-codegen`, `orval` и др.) |
+| [generated/schemas.json](generated/schemas.json) | Единый JSON Schema Draft-07 бандл всех `211` моделей для рантайм-валидации и автопроверки всех ```` ```json ```` примеров в `doc/` |
+| [generated/types.ts](generated/types.ts) | Строгие TypeScript-интерфейсы, union-типы с JSDoc из `@doc` и типизированный каталог маршрутов `API_OPERATIONS` |
+
+## Проверка компиляции, автогенерации и ссылок
 
 Из корня репозитория (единый гейт проекта и CI [.github/workflows/check.yml](../../../../.github/workflows/check.yml)):
 
@@ -36,13 +47,13 @@
 make check
 ```
 
-Либо изолированно только схемы:
+После любой правки `*.tsp` обнови форматирование и сгенерированные файлы:
 
 ```bash
-make check-typespec
+make fmt && make generate
 ```
 
-Успешная компиляция генерирует OpenAPI 3.0 спецификацию (`tsp-output/@typespec/openapi3/openapi.yaml`); `node_modules/` и `tsp-output/` в git не коммитятся.
+Промежуточные артефакты `node_modules/` и `tsp-output/` в git не коммитятся, а финальные производные артефакты живут в `generated/` и сверяются в CI (`make check-generated`).
 
 Сквозные сценарии с последовательностью вызовов и JSON-примерами под эти схемы:
 - [Полный путь «специального аукциона»: от создания до закрытия](../auction-lifecycle.md)

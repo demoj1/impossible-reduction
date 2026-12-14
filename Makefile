@@ -8,10 +8,10 @@ LYCHEE_VERSION := v0.24.2
 CACHE_BIN_DIR := .cache/tools
 CACHED_LYCHEE := $(CACHE_BIN_DIR)/lychee
 
-.PHONY: check check-links check-typespec check-integrity fmt clean distclean
+.PHONY: check check-links check-typespec check-generated check-integrity generate fmt clean distclean
 
-check: check-links check-typespec check-integrity
-	@echo "OK: все проверки репозитория (Markdown-ссылки, TypeSpec format/compile, JSON/SVG и целостность реестров) пройдены."
+check: check-links check-typespec check-generated check-integrity
+	@echo "OK: все проверки репозитория (Markdown-ссылки, TypeSpec format/compile, автогенерация + валидация JSON-примеров, целостность реестров) пройдены."
 
 check-links:
 	@if command -v lychee >/dev/null 2>&1; then \
@@ -36,17 +36,26 @@ check-links:
 		chmod +x "$(CACHED_LYCHEE)"; \
 		LYCHEE_CMD="./$(CACHED_LYCHEE)"; \
 	fi; \
-	echo "==> [1/3] Линтинг Markdown-ссылок и #якорей ($$LYCHEE_CMD --config lychee.toml .)"; \
+	echo "==> [1/4] Линтинг Markdown-ссылок и #якорей ($$LYCHEE_CMD --config lychee.toml .)"; \
 	"$$LYCHEE_CMD" --config lychee.toml .
 
 check-typespec: $(TSP_BIN)
-	@echo "==> [2/3] Линтинг форматирования и компиляция TypeSpec ($(SCHEMAS_DIR))"
+	@echo "==> [2/4] Линтинг форматирования и компиляция TypeSpec ($(SCHEMAS_DIR))"
 	@cd "$(SCHEMAS_DIR)" && ./node_modules/.bin/tsp format --check "*.tsp"
 	@cd "$(SCHEMAS_DIR)" && ./node_modules/.bin/tsp compile main.tsp --warn-as-error
 
+check-generated: check-typespec
+	@echo "==> [3/4] Проверка свежести generated/* и валидация JSON-примеров в doc/ против TypeSpec (scripts/generate_from_typespec.mjs)"
+	@node scripts/generate_from_typespec.mjs --check
+
 check-integrity:
-	@echo "==> [3/3] Линтинг JSON-примеров, SVG, домов знаний ADR-005 и реестров (scripts/lint_repo.py)"
+	@echo "==> [4/4] Линтинг JSON-примеров, SVG, домов знаний ADR-005 и реестров (scripts/lint_repo.py)"
 	@python3 scripts/lint_repo.py
+
+generate: check-typespec
+	@echo "==> Генерация OpenAPI, JSON Schema, TypeScript и справочника API из TypeSpec"
+	@node scripts/generate_from_typespec.mjs
+	@node scripts/generate_from_typespec.mjs --validate-examples
 
 fmt: $(TSP_BIN)
 	@cd "$(SCHEMAS_DIR)" && ./node_modules/.bin/tsp format "*.tsp"
