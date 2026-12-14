@@ -10,7 +10,7 @@
 
 - [SRC-014](../../incoming/session/2026-12-11-business-objects-external-api.md) — граница задачи, три объекта, форма списка и поручение сохранить RFC в draft · прямо.
 - [RFC-004](RFC-004-auction-master.md), [RFC-005](RFC-005-command-event-read.md), [контракт обмена](../integrations/platforms/exchange.md) — мастерство, команды, события и обычное чтение · по предлагаемым правилам этих документов; статус draft сохраняется.
-- [RFC-001](RFC-001-auction-state.md), [RFC-002](RFC-002-websocket.md) — чтение актуальных данных и транспорт · см. предложения; данный RFC их не утверждает.
+- [RFC-001](RFC-001-auction-state.md) — предложение о чтении актуальных данных; данный RFC его не утверждает. Транспорт зафиксирован решением проекта в [RFC-006](RFC-006-https-webhooks.md) и [ADR-006](../adr/ADR-006-https-webhooks.md) (прямой HTTPS: `POST` для команд и вебхуков, `GET` для чтения; прежний [RFC-002](RFC-002-websocket.md) — superseded).
 - [NC-009#N6](../../concepts/nc-009-bidding.md#N6), [NC-009#N7](../../concepts/nc-009-bidding.md#N7), [NC-009#N10](../../concepts/nc-009-bidding.md#N10) — основания сценариев торгов · по указанным пунктам разбора.
 - [NC-007#N4](../../concepts/nc-007-short-list-commission.md#N4), [NC-007#N17](../../concepts/nc-007-short-list-commission.md#N17), [NC-007#N19](../../concepts/nc-007-short-list-commission.md#N19), [NC-007#N33](../../concepts/nc-007-short-list-commission.md#N33) — основания и ограничения сценариев допуска · по указанным пунктам разбора.
 - [NC-011#N3](../../concepts/nc-011-contract-execution.md#N3), [NC-011#N6](../../concepts/nc-011-contract-execution.md#N6), [NC-011#N12](../../concepts/nc-011-contract-execution.md#N12), [NC-006#N12](../../concepts/nc-006-rating-reconciliation.md#N12), [NC-006#N13](../../concepts/nc-006-rating-reconciliation.md#N13) — основания сценариев договора и исполнения · по указанным пунктам разбора.
@@ -39,7 +39,7 @@
 
 ### Объекты, состояния и возможные методы
 
-Все имена условные, URL, HTTP-методы, сообщения WebSocket и схемы полей не выбраны. **Ч** — обычное чтение; **К** — команда владельцу. **?** означает, что ещё не подтверждены необходимость метода или полномочия. Отсутствие вопросительного знака не означает согласованный или реализованный API.
+Все имена условные; конкретные маршруты URL поверх HTTPS ([ADR-006](../adr/ADR-006-https-webhooks.md)) и схемы полей ещё не выбраны. **Ч** — обычное чтение (`HTTPS GET`); **К** — команда владельцу (`HTTPS POST` с `Idempotency-Key`). **?** означает, что ещё не подтверждены необходимость метода или полномочия. Отсутствие вопросительного знака не означает согласованный или реализованный API.
 
 1. **Процедура допуска**
    - **На проверке**

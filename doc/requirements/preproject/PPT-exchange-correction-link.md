@@ -32,7 +32,7 @@ verified-date:
 
 ## Чего требование не решает
 
-- Способ обозначения записи и вид ссылки — выбор проекта (RFC-001, RFC-002 пока предложения; [Q-012](../../questions/Q-012-operation-delivery.md)).
+- Способ обозначения записи и вид ссылки — выбор проекта ([RFC-001](../../proposals/RFC-001-auction-state.md), [Q-012](../../questions/Q-012-operation-delivery.md); транспорт принят проектом в [RFC-006](../../proposals/RFC-006-https-webhooks.md)).
 - Кто вправе исправлять запись, кроме создавшего её оператора. Для Long list — [PPT-long-list-single-writer](PPT-long-list-single-writer.md).
 - Относится ли требование к объявлению, ценовым предложениям и результату аукциона — пробел 5 разбора [NC-003](../../../concepts/nc-003-data-exchange-portal.md).
 

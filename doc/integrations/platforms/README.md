@@ -14,12 +14,12 @@
 Владение допуском — [Q-006](../../questions/Q-006-admission-owner.md).
 Композитный ID — [Q-007](../../questions/Q-007-auction-id.md).
 
-## Предложения для согласования
+## Транспорт и предложения по состоянию
 
-- [RFC-001](../../proposals/RFC-001-auction-state.md) — место чтения/хранения состояния; [сравнение вариантов](../../research/auction-state-placement.md) · см. сравнение.
-- [RFC-002](../../proposals/RFC-002-websocket.md) — прямой WebSocket без общего брокера; обязательный idempotency_key остаётся частью обмена · по RFC-005 и предложению [SRC-008](../../../incoming/session/2026-12-10-api-websocket-rfc.md).
+- [RFC-006](../../proposals/RFC-006-https-webhooks.md) (`agreed`), [ADR-006](../../adr/ADR-006-https-webhooks.md) (`accepted`) — принятый проектом транспорт: прямой HTTPS (`POST` для команд и вебхуков событий с обязательным `Idempotency-Key`, `GET` для чтения) без общего брокера и без WebSocket · по [SRC-016](../../../incoming/session/2026-12-14-https-webhooks-transport.md). Прежний [RFC-002](../../proposals/RFC-002-websocket.md) — `superseded`.
+- [RFC-001](../../proposals/RFC-001-auction-state.md) (`review`) — место чтения/хранения состояния; [сравнение вариантов](../../research/auction-state-placement.md) · см. сравнение.
 
-Оба RFC в review, формат транспорта и хранения пока не согласован всеми. Детали Q-012 остаются отдельным предметом; листы голосования RFC не дублируем здесь.
+RFC-001 остаётся в review; позиции операторов по RFC-006 пока `pending`. Детали HTTP-контракта и повторов остаются отдельным предметом [Q-012](../../questions/Q-012-operation-delivery.md); листы голосования RFC не дублируем здесь.
 
 ## Сбор форматов
 

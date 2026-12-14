@@ -34,7 +34,7 @@ verified-date:
 ## Чего требование не решает
 
 - Числовые пределы скорости и способ проверки равенства — пробел 6 разбора [NC-003](../../../concepts/nc-003-data-exchange-portal.md).
-- Какие сведения о ходе аукциона передаются между операторами и каким способом — RFC-001, RFC-002 (предложения), [Q-014](../../questions/Q-014-announcement-states.md).
+- Какие сведения о ходе аукциона передаются между операторами и где хранятся копии — [RFC-001](../../proposals/RFC-001-auction-state.md) (предложение), [Q-014](../../questions/Q-014-announcement-states.md); транспорт принят проектом в [RFC-006](../../proposals/RFC-006-https-webhooks.md) ([ADR-006](../../adr/ADR-006-https-webhooks.md)).
 - Задержка, которую вносит сам канал обмена, — [Q-001](../../questions/Q-001-bid-authority.md), [Q-012](../../questions/Q-012-operation-delivery.md).
 
 ## Выполнение

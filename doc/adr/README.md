@@ -6,6 +6,7 @@
 
 - [ADR-004 — API мастера для чтения состояния](ADR-004-auction-state-api.md) — proposed; решение проекта не принято, лист — RFC-001.
 - [ADR-005 — Дома знаний: разбор нормы, ППТ и решения](ADR-005-knowledge-homes.md) — accepted 2026-12-10, решение пользователя (SRC-010); порядок ведения документации.
+- [ADR-006 — Прямой HTTPS-обмен (команды, вебхуки событий и чтение) между операторами](ADR-006-https-webhooks.md) — accepted 2026-12-14, решение проекта ([SRC-016](../../incoming/session/2026-12-14-https-webhooks-transport.md)); лист — [RFC-006](../proposals/RFC-006-https-webhooks.md), заменяет прежнее предложение о WebSocket ([RFC-002](../proposals/RFC-002-websocket.md)).
 
 Перенос ADR-002/003 в приоритетные RFC выполнен по [SRC-015](../../incoming/session/2026-12-11-foundational-rfcs.md) · прямо; старые номера и пути сохранены для истории.
 
