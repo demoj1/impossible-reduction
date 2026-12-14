@@ -9,13 +9,17 @@ import "./prequalification-statuses.tsp";
 import "./prequalification.tsp";
 import "./prequalification-commands.tsp";
 import "./prequalification-events.tsp";
+import "./execution-and-rating-statuses.tsp";
+import "./execution-and-rating.tsp";
+import "./execution-and-rating-commands.tsp";
+import "./execution-and-rating-events.tsp";
 
 using TypeSpec.Http;
 
 @service(#{
-  title: "Special Auction & Prequalification Inter-Operator Exchange API (Draft v0.2)",
+  title: "Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.3)",
 })
-@doc("Межоператорский HTTPS-контракт специального аукциона и контура предотбора (Long list, комиссия, Short list): команды, вебхуки событий и обычное чтение (ADR-006, ADR-007, ADR-008, RFC-007, RFC-008, Q-006).")
+@doc("Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006, ADR-007, ADR-008, RFC-007, RFC-008, RFC-009, Q-006).")
 namespace SpecialAuctionExchange;
 
 @route("/v1/auctions")
@@ -314,6 +318,160 @@ interface SpecialPortalShortListCommandApi {
       };
 }
 
+@route("/v1/contracts")
+interface OperatorContractExecutionReadApi {
+  @doc("Реестр договоров и сведений об их исполнении у оператора договора для отображения в ЛК любого оператора и трассировки рейтинга (NC-006#N12, NC-011#N3-N15, PPT-rating-fact-traceability).")
+  @get
+  op listContracts(
+    @query status?: ContractExecutionStatus,
+    @query participant_inn?: string,
+    @query ktru_code?: KtruCode,
+    @query is_disputed?: boolean,
+    @query limit?: int32 = 20,
+    @query offset?: int32 = 0,
+  ): ContractListResponse;
+
+  @doc("Формальное описание статусов договора ContractExecutionStatus.")
+  @route("/statuses")
+  @get
+  op listContractStatuses(): ContractStatusDescriptor[];
+
+  @doc("Актуальный снимок карточки договора и его исполнения по идентификатору (PPT-execution-contract-id-unique).")
+  @route("/{contractId}")
+  @get
+  op getContract(@path contractId: ContractId): ContractRecord | {
+    @statusCode statusCode: 404;
+    @body error: CommandError;
+  };
+}
+
+@route("/v1/contracts/{contractId}/commands")
+interface OperatorContractExecutionCommandApi {
+  @doc("Передать оператору договора подписанное участником пояснение по расторжению в течение 5 р.д. (NC-011#N12, NC-011#N13, Q-016).")
+  @route("/termination-explanation")
+  @post
+  op submitTerminationExplanation(
+    @path contractId: ContractId,
+    @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
+    @body command: SubmitTerminationExplanationCommand,
+  ):
+    | {
+        @statusCode statusCode: 200;
+        @body record: OperationRecord<SubmitTerminationExplanationResult>;
+      }
+    | {
+        @statusCode statusCode: 202;
+        @body record: OperationRecord<SubmitTerminationExplanationResult>;
+      }
+    | {
+        @statusCode statusCode: 409;
+        @body error: CommandError;
+      }
+    | {
+        @statusCode statusCode: 422;
+        @body error: CommandError;
+      };
+
+  @doc("Направить оператору договора обращение участника об ошибке в зафиксированных сведениях исполнения (срок ответа — 5 р.д.; NC-006#N13, NC-006#N14).")
+  @route("/error-appeals")
+  @post
+  op reportExecutionRecordError(
+    @path contractId: ContractId,
+    @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
+    @body command: ReportExecutionRecordErrorCommand,
+  ):
+    | {
+        @statusCode statusCode: 200;
+        @body record: OperationRecord<ReportExecutionRecordErrorResult>;
+      }
+    | {
+        @statusCode statusCode: 202;
+        @body record: OperationRecord<ReportExecutionRecordErrorResult>;
+      }
+    | {
+        @statusCode statusCode: 409;
+        @body error: CommandError;
+      }
+    | {
+        @statusCode statusCode: 422;
+        @body error: CommandError;
+      };
+}
+
+@route("/v1/rating")
+interface NightlyRatingReadApi {
+  @doc("Суточный пакет сводных показателей конкретного оператора за 24 месяца (NC-006#N2, PPT-reconciliation-previous-day-kept).")
+  @route("/days/{ratingDay}/operator-metrics/{operatorCode}")
+  @get
+  op getOperatorDailyMetrics(
+    @path ratingDay: RatingDayId,
+    @path operatorCode: OperatorCode,
+  ): DailyOperatorMetricsPackage | {
+    @statusCode statusCode: 404;
+    @body error: CommandError;
+  };
+
+  @doc("Единый манифест 4 входных пакетов суточного расчёта после отсечки 02:00 (PPT-reconciliation-common-input).")
+  @route("/days/{ratingDay}/manifest")
+  @get
+  op getDailyRatingManifest(@path ratingDay: RatingDayId): DailyRatingInputManifest | {
+    @statusCode statusCode: 404;
+    @body error: CommandError;
+  };
+
+  @doc("Каноническая таблица результатов расчёта рейтинга за сутки (у оператора при сверке и на спецпортале для действующего итога; NC-006#N3-N7).")
+  @route("/days/{ratingDay}/table")
+  @get
+  op getDailyRatingTable(@path ratingDay: RatingDayId): RatingResultTable | {
+    @statusCode statusCode: 404;
+    @body error: CommandError;
+  };
+
+  @doc("Протокол сверки контрольных сумм рейтинга за сутки (NC-006#N5-N9, PPT-reconciliation-outcome-known).")
+  @route("/days/{ratingDay}/reconciliation")
+  @get
+  op getDailyRatingReconciliation(@path ratingDay: RatingDayId): RatingReconciliationReport | {
+    @statusCode statusCode: 404;
+    @body error: CommandError;
+  };
+
+  @doc("Действующие рейтинговые показатели участника по кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12).")
+  @route("/participants/{inn}")
+  @get
+  op getParticipantActiveRatings(@path inn: string): ParticipantActiveRatingResponse | {
+    @statusCode statusCode: 404;
+    @body error: CommandError;
+  };
+}
+
+@route("/v1/rating/days/{ratingDay}/commands")
+interface SpecialPortalRatingCommandApi {
+  @doc("Передать специальному порталу до 04:00 контрольную сумму SHA-256 и ссылку на рассчитанную таблицу рейтинга (NC-006#N4, Q-004, Q-011).")
+  @route("/checksums")
+  @post
+  op submitRatingChecksum(
+    @path ratingDay: RatingDayId,
+    @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
+    @body command: SubmitRatingChecksumCommand,
+  ):
+    | {
+        @statusCode statusCode: 200;
+        @body record: OperationRecord<SubmitRatingChecksumResult>;
+      }
+    | {
+        @statusCode statusCode: 202;
+        @body record: OperationRecord<SubmitRatingChecksumResult>;
+      }
+    | {
+        @statusCode statusCode: 409;
+        @body error: CommandError;
+      }
+    | {
+        @statusCode statusCode: 422;
+        @body error: CommandError;
+      };
+}
+
 @route("/v1/webhooks")
 interface OperatorEventWebhookApi {
   @doc("Входящий HTTPS-вебхук оператора-получателя (и специального портала) для приёма событий аукциона с дедупликацией по Idempotency-Key (ADR-006, ADR-008).")
@@ -342,6 +500,46 @@ interface OperatorEventWebhookApi {
   op receivePrequalificationEvent(
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body event: AnyPrequalificationEvent,
+  ):
+    | {
+        @statusCode statusCode: 200;
+        @body ack: WebhookAck;
+      }
+    | {
+        @statusCode statusCode: 202;
+        @body ack: WebhookAck;
+      }
+    | {
+        @statusCode statusCode: 409;
+        @body error: CommandError;
+      };
+
+  @doc("Входящий HTTPS-вебхук операторов и специального портала для приёма сведений об исполнении договоров с дедупликацией по Idempotency-Key (ADR-006, ADR-008, RFC-009).")
+  @route("/execution-events")
+  @post
+  op receiveExecutionEvent(
+    @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
+    @body event: AnyContractExecutionEvent,
+  ):
+    | {
+        @statusCode statusCode: 200;
+        @body ack: WebhookAck;
+      }
+    | {
+        @statusCode statusCode: 202;
+        @body ack: WebhookAck;
+      }
+    | {
+        @statusCode statusCode: 409;
+        @body error: CommandError;
+      };
+
+  @doc("Входящий HTTPS-вебхук операторов и специального портала для приёма пакетов сводных показателей 02:00, манифеста входов и итога сверки рейтинга 06:00 (ADR-006, ADR-008, RFC-009).")
+  @route("/rating-events")
+  @post
+  op receiveRatingEvent(
+    @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
+    @body event: AnyRatingEvent,
   ):
     | {
         @statusCode statusCode: 200;

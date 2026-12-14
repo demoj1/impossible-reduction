@@ -33,6 +33,14 @@ scalar CommissionSessionId extends string;
 @minLength(3)
 scalar ShortListAdmissionId extends string;
 
+@doc("Глобально уникальный идентификатор договора в межоператорском обмене (PPT-execution-contract-id-unique, RFC-009, Q-007).")
+@minLength(3)
+scalar ContractId extends string;
+
+@doc("Дата расчётного суточного цикла рейтинга в формате YYYY-MM-DD (NC-006#N2-N6, RFC-009, Q-019).")
+@pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+scalar RatingDayId extends string;
+
 @doc("Постоянный глобально уникальный ключ идемпотентности команды или вебхука события (ADR-008, Q-012).")
 @minLength(8)
 scalar IdempotencyKey extends string;

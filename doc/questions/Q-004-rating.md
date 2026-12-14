@@ -16,7 +16,7 @@
 
 ## Ответ
 
-Пока нет.
+Пока нет. Доказательный разбор 7 дефектов буквальной схемы ночной сверки и формул `K1–K4` с числовыми примерами оформлен в [rating-reconciliation-critique.md](../research/rating-reconciliation-critique.md), а проектный формат обмена с защитными полями (раздельные счётчики `02:00`, манифест входов и передача таблицы вместе с `SHA-256` в `04:00`) — в черновике [RFC-009](../proposals/RFC-009-contract-execution-and-nightly-rating.md) ([SRC-019](../../incoming/session/2026-12-14-rating-critique-and-exchange.md)). Сам вопрос сохраняет статус `open`.
 
 ## Уточнение по первоисточнику, 2026-12-10
 

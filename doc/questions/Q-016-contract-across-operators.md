@@ -25,7 +25,7 @@
 
 ## Предлагаемое решение
 
-Точный текст решения пока не подготовлен.
+Точный текст решения пока не подготовлен (вопрос остаётся `open`). В черновике [RFC-009](../proposals/RFC-009-contract-execution-and-nightly-rating.md) ([SRC-019](../../incoming/session/2026-12-14-rating-critique-and-exchange.md)) обмен параметризован через `recording_operator` (оператора, у которого заключён договор) и команду `SubmitTerminationExplanationCommand` для передачи 5-дневного пояснения участника от оператора участника.
 
 ## Решение проекта
 

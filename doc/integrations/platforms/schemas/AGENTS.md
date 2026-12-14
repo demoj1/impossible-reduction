@@ -1,6 +1,6 @@
 # Общие TypeSpec-схемы межоператорского обмена
 
-- Начни с [каталога схем](README.md), общих [правил обмена](../AGENTS.md), [контракта](../exchange.md), [RFC-007](../../../proposals/RFC-007-special-auction-state-commands-events.md) и [RFC-008](../../../proposals/RFC-008-prequalification-long-short-list.md).
+- Начни с [каталога схем](README.md), общих [правил обмена](../AGENTS.md), [контракта](../exchange.md), [RFC-007](../../../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../../../proposals/RFC-008-prequalification-long-short-list.md) и [RFC-009](../../../proposals/RFC-009-contract-execution-and-nightly-rating.md).
 - Здесь лежат **общие межоператорские схемы** (`*.tsp`); форматы и схемы конкретного оператора живут отдельно в `../<оператор>/formats/` и `../<оператор>/schemas/`.
 - Каждая сущность, статус, команда и событие описываются строгими моделями и `enum` TypeSpec с `@doc` и ссылкой на основание (`NC-NNN#Nk`, `PPT-*`, `ADR-*`, `RFC-*`, `Q-*`). Комментарии в коде — по общим правилам (без пересказа типов; предметная трассировка — в кратком `@doc`).
 - Все деньги задаются строго в целых **тийинах** (`Tiyin`, `int64 >= 0`, `1 UZS = 100 тийинов`): `Money` (`amount`, `currency`) — для сумм без налоговой разбивки (задатки, доп. задатки, сборы, пороги и шаг), `PriceMoney` (`currency`, `without_nds`, `with_nds`, `nds_amount`, `nds_rate`, без дублирующего поля `amount`) — для цен и ставок ([SRC-017](../../../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md)).
