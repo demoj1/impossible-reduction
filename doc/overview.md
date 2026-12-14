@@ -2,21 +2,23 @@
 
 Обновлено: 2026-12-14.
 
-Текущая позиция проекта: у каждой площадки свой мини-ЦП; создатель аукциона объявляет себя мастером и ведёт аукцион. Операторы — UZEX, EBIRJA, Hayotbirja, Cooperation. Решения сейчас принимает проект; операторы подключаются по мере работы, итоговое ТЗ и протокол согласуются вместе — [порядок](participants.md). Решением проекта принят межоператорский транспорт HTTPS + вебхуки ([RFC-006](proposals/RFC-006-https-webhooks.md), [ADR-006](adr/ADR-006-https-webhooks.md)); решений проекта по открытым вопросам и позиций операторов пока нет.
+Текущая позиция проекта: у каждой площадки свой мини-ЦП; создатель аукциона объявляет себя мастером и ведёт аукцион. Операторы — UZEX, EBIRJA, Hayotbirja, Cooperation. Решения сейчас принимает проект; операторы подключаются по мере работы, итоговое ТЗ и протокол согласуются вместе — [порядок](participants.md). Решением проекта приняты три базовых столпа обмена: мастерство площадки создания ([RFC-004](proposals/RFC-004-auction-master.md), [ADR-007](adr/ADR-007-auction-master.md)), идемпотентные команды/события с обычным чтением ([RFC-005](proposals/RFC-005-command-event-read.md), [ADR-008](adr/ADR-008-command-event-read.md)) и транспорт HTTPS + вебхуки ([RFC-006](proposals/RFC-006-https-webhooks.md), [ADR-006](adr/ADR-006-https-webhooks.md)). Решений проекта по открытым вопросам Q и позиций операторов пока нет.
 
 Первоначальная модель выделяла допуск и закупку. Черновик [RFC-003](proposals/RFC-003-external-api-by-state.md) уточняет верхний уровень и внешний API по состояниям · по [SRC-014](../incoming/session/2026-12-11-business-objects-external-api.md); методы пока не утверждены. Владение допуском при нескольких мини-ЦП — [Q-006](questions/Q-006-admission-owner.md). Прежняя схема единственного ЦП и ADR-001 требуют пересмотра; они отражают предыдущую итерацию.
 
 Исторические границы: [ADR-001](adr/ADR-001-central-portal.md). Источники: [реестр](../incoming/README.md).
 
-Первый приоритет — базовые [RFC-004 о мастере аукциона](proposals/RFC-004-auction-master.md) и [RFC-005 о гарантиях обмена](proposals/RFC-005-command-event-read.md), оба draft. В них перенесены предложения ADR-002 и ADR-003 · по [SRC-015](../incoming/session/2026-12-11-foundational-rfcs.md). На них опираются черновики RFC-001/003 и принятый по транспорту [RFC-006](proposals/RFC-006-https-webhooks.md); перенос не означает принятие базовых предложений.
+Базовые [RFC-004 о мастере аукциона](proposals/RFC-004-auction-master.md) ([ADR-007](adr/ADR-007-auction-master.md)) и [RFC-005 о гарантиях обмена](proposals/RFC-005-command-event-read.md) ([ADR-008](adr/ADR-008-command-event-read.md)) приняты решением проекта (`agreed`) · по [SRC-017](../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md). На них опираются черновики RFC-001/003/007 и принятый по транспорту [RFC-006](proposals/RFC-006-https-webhooks.md).
 
-Модель обмена конкретизируется в [контракте](integrations/platforms/exchange.md), draft, поверх принятого HTTPS-транспорта с вебхуками и `Idempotency-Key` ([ADR-006](adr/ADR-006-https-webhooks.md)) и направления RFC-005. [Q-012](questions/Q-012-operation-delivery.md) остаётся открытым для параметров реализации.
+Модель обмена конкретизируется в [контракте](integrations/platforms/exchange.md), draft, поверх принятого HTTPS-транспорта с вебхуками и `Idempotency-Key` ([ADR-006](adr/ADR-006-https-webhooks.md)) и принятых гарантий [ADR-008](adr/ADR-008-command-event-read.md). [Q-012](questions/Q-012-operation-delivery.md) остаётся открытым для прикладных параметров реализации.
 
 Сейчас собираем [форматы площадок](integrations/platforms/README.md). Порядок принятия решений и операторы — в [участниках](participants.md).
 
 ## Что уже есть
 
-- [RFC-003: внешний API мастера по состояниям](proposals/RFC-003-external-api-by-state.md), draft — список «объект → статус → метод» с кандидатами и открытыми полномочиями · см. RFC.
+- [RFC-007: статусная модель, команды и события спецаукциона](proposals/RFC-007-special-auction-state-commands-events.md), draft, и компилируемый пакет [TypeSpec-схем](integrations/platforms/schemas/README.md) — формальные схемы сущности `SpecialAuction`, статусов, всех команд и 12 событий · по [SRC-017](../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md).
+- [Действующий аукцион Hayotbirja (`reduction`)](integrations/platforms/hayotbirja/formats/auction.md) по коду `ms_pp` и его [сравнение со спецаукционом](research/hayotbirja-vs-special-auction.md).
+- [RFC-003: внешний API мастера по состояниям](proposals/RFC-003-external-api-by-state.md), draft — общий список «объект → статус → метод» по трём объектам · см. RFC.
 
 - [Сравнение API мастера и локальных копий](research/auction-state-placement.md) — инженерная оценка по обсуждению; [RFC-001](proposals/RFC-001-auction-state.md) и [ADR-004](adr/ADR-004-auction-state-api.md) предлагают API по умолчанию (решения проекта по ним нет · см. [SRC-008](../incoming/session/2026-12-10-api-websocket-rfc.md)). По транспорту принят прямой HTTPS-обмен и вебхуки с `Idempotency-Key` — [RFC-006](proposals/RFC-006-https-webhooks.md) (agreed), [ADR-006](adr/ADR-006-https-webhooks.md) (accepted) · по [SRC-016](../incoming/session/2026-12-14-https-webhooks-transport.md); прежний [RFC-002](proposals/RFC-002-websocket.md) о WebSocket — superseded.
 
