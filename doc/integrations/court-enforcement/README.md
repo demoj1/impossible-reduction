@@ -1,14 +1,29 @@
 # Неисполненные обязательства по судебным решениям (проверка ст. 36 ЗРУ-684)
 
-Роль в архитектуре: внешняя гос. ИС (исполнительное производство / МИБ) на стороне **ведущего оператора** участника\
-Частота проверки по норме: при включении в Long list и далее **ежедневно** ([NC-004#N5](../../../concepts/nc-004-long-list.md#N5), [NC-004#N12](../../../concepts/nc-004-long-list.md#N12), [PPT-long-list-recurring-checks](../../requirements/preproject/PPT-long-list-recurring-checks.md))\
-Отражение в общем обмене: `LongListRecord.article36_check` (`Article36Ground.unfulfilled_court_decisions`) в [prequalification.tsp](../platforms/schemas/prequalification.tsp) ([RFC-008](../../proposals/RFC-008-prequalification-long-short-list.md))\
-Статус внешнего источника: `unknown`
+Роль в архитектуре: внешняя гос. ИС (БПИ / исполнительное производство) на стороне **ведущего оператора** участника\
+Частота проверки по норме: при включении в Long list (`<= 5` р.д.) и далее **ежедневно** ([NC-004#N5](../../../concepts/nc-004-long-list.md#N5), [NC-004#N12](../../../concepts/nc-004-long-list.md#N12), [PPT-long-list-recurring-checks](../../requirements/preproject/PPT-long-list-recurring-checks.md))\
+Отражение в общем обмене: `LongListRecord.article36_check` (`Article36Ground.unfulfilled_court_decisions` или сводное `Article36Ground.tax_or_court_debt`, `summary_message?`) в [prequalification.tsp](../platforms/schemas/prequalification.tsp) ([RFC-008](../../proposals/RFC-008-prequalification-long-short-list.md))\
+Статус внешнего источника: `known` (в составе объединённого шлюза АГЗ «ГНК + БПИ», подтверждённого на тестовом контуре АГЗ 2026-12-14; на проде прежний раздельный канал БПИ не отвечает)
 
-## Поток данных
+## Подтверждённый срез данных, нужный операторам
 
-В действующем аукционе Hayotbirja (`ms_pp`, см. [formats/auction.md](../platforms/hayotbirja/formats/auction.md)) проверка исполнительных производств выполняется при подаче ставки. В целевой модели спецаукциона ежедневную проверку по ст. 36 ведёт **ведущий оператор** поставщика и транслирует её итог всем площадкам в `LongListRecord.article36_check`.
+Проверка неисполненных обязательств по судебным решениям выполняется в том же объединённом асинхронном запросе шлюза АГЗ (DXMAP), что и налоговая проверка (см. [карточку налоговых сведений](../tax/README.md)):
+- **Запрос:** `tin` (9 цифр) или `pinfl` (14 цифр) проверяемого участника и `senderPinfl`.
+- **Ответ:** общий булев вердикт `allowedToParticipate` и пояснение `message` без суммы и без отдельного флага по БПИ.
+
+## Отражение в модели данных
+
+1. Ежедневную проверку выполняет **ведущий оператор (`leading_operator`)** поставщика и транслирует результат всем площадкам и на `special_portal` в `LongListRecord.article36_check`.
+2. При отказе от объединённого шлюза АГЗ в `failed_grounds` передаётся `Article36Ground.tax_or_court_debt` (и при наличии `summary_message`); отдельное значение `Article36Ground.unfulfilled_court_decisions` сохранено в схеме на случай раздельного источника БПИ.
+3. Ошибка доступности внешнего шлюза не приравнивается к отсутствию задолженности.
+
+## Чего сейчас нет
+
+- **Отдельного живого канала проверки БПИ (МИБ) с перечнем исполнительных производств и суммами долга нет.**
+- **Разделения судебной и налоговой задолженности в объединённом шлюзе АГЗ нет** — шлюз отдаёт один булев итог `allowedToParticipate` и текст `message`.
+- **Отдельного внешнего источника по судебным спорам с конкретным заказчиком нет.**
 
 ## Что остаётся открытым
 
-Точный государственный источник, виды судебных обязательств и реакция статуса при выявлении записи — пробел 4 [NC-004](../../../concepts/nc-004-long-list.md) и [Q-018](../../questions/Q-018-long-list-record-exchange.md).
+- Нужно ли выделять БПИ в отдельный источник для разграничения причин отказа в Long list — пробел 4 [NC-004](../../../concepts/nc-004-long-list.md).
+- Реакция общеорганизационного статуса `participant_status` (`suspended` vs `excluded`) при выявлении задолженности — [Q-018](../../questions/Q-018-long-list-record-exchange.md).

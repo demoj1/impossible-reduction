@@ -3,11 +3,14 @@ import "./prequalification-statuses.tsp";
 
 namespace SpecialAuctionExchange;
 
-@doc("Результат ежедневной проверки участника по четырём основаниям ст. 36 ЗРУ-684 (NC-004#N5, NC-004#N12).")
+@doc("Результат ежедневной проверки участника по основаниям ст. 36 ЗРУ-684 (NC-004#N5, NC-004#N12).")
 model Article36CheckSummary {
   passed: boolean;
   checked_at: utcDateTime;
   failed_grounds: Article36Ground[];
+
+  @doc("Краткое текстовое пояснение от внешнего источника (например при сводном отказе без раскрытия сумм задолженности).")
+  summary_message?: string;
 }
 
 @doc("Подтверждённая ведущим оператором лицензия или разрешение участника по коду КТРУ (NC-004#N6, NC-004#N9, NC-004#N12).")

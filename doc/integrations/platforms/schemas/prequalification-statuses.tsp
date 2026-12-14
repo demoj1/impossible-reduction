@@ -14,12 +14,15 @@ enum LongListStatus {
   excluded: "excluded",
 }
 
-@doc("Четыре общеорганизационных основания проверки по ст. 36 ЗРУ-684 (NC-004#N5).")
+@doc("Общеорганизационные основания проверки по ст. 36 ЗРУ-684 (NC-004#N5). Включает сводное значение tax_or_court_debt для объединённой проверки ГНК и БПИ без разделения причин.")
 enum Article36Ground {
   tax_debt: "tax_debt",
   bankruptcy: "bankruptcy",
   dishonest_executor_registry: "dishonest_executor_registry",
   unfulfilled_court_decisions: "unfulfilled_court_decisions",
+
+  @doc("Сводный отказ по налоговой и/или судебной задолженности (ГНК + БПИ) из объединённого шлюза без разделения основания.")
+  tax_or_court_debt: "tax_or_court_debt",
 }
 
 @doc("Состояние рассмотрения сообщения другого оператора о неверных сведениях в записи Long list (NC-004#N13, NC-004#N14).")
