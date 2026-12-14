@@ -8,9 +8,30 @@ enum OperatorCode {
   cooperation: "cooperation",
 }
 
+@doc("Участник сетевого обмена: четыре оператора площадок и специальный информационный портал (doc/participants.md, Q-006).")
+enum ExchangeActorCode {
+  uzex: "uzex",
+  ebirja: "ebirja",
+  hayotbirja: "hayotbirja",
+  cooperation: "cooperation",
+  special_portal: "special_portal",
+}
+
 @doc("Глобальный идентификатор аукциона между площадками, предварительный формат <master>:<local_id> (Q-007).")
 @minLength(3)
 scalar AuctionId extends string;
+
+@doc("Глобальный идентификатор записи участника в Long list (RFC-008, Q-018).")
+@minLength(3)
+scalar LongListId extends string;
+
+@doc("Глобальный идентификатор сессии голосования комиссии на специальном портале (RFC-008, NC-007#N16).")
+@minLength(3)
+scalar CommissionSessionId extends string;
+
+@doc("Глобальный идентификатор записи допуска участника в Short list по коду КТРУ (RFC-008, Q-006, Q-013).")
+@minLength(3)
+scalar ShortListAdmissionId extends string;
 
 @doc("Постоянный глобально уникальный ключ идемпотентности команды или вебхука события (ADR-008, Q-012).")
 @minLength(8)
@@ -96,6 +117,21 @@ model OperatorSignature {
   signed_at: utcDateTime;
 }
 
+@doc("ЭЦП специального информационного портала на исходящем событии комиссии или Short list (Q-006, NC-007#N15).")
+model PortalSignature {
+  signer: ExchangeActorCode.special_portal;
+  pkcs7_b64: string;
+  signed_at: utcDateTime;
+}
+
+@doc("ЭЦП должностного лица на публикуемом документе, например председателя комиссии на решении (NC-007#N29).")
+model OfficialSignature {
+  role: string;
+  signer_title?: string;
+  pkcs7_b64: string;
+  signed_at: utcDateTime;
+}
+
 @doc("ЭЦП уполномоченного представителя участника или заказчика.")
 model ParticipantSignature {
   @pattern("^[0-9]{9}$")
@@ -130,31 +166,41 @@ model CommandError {
 }
 
 @doc("Единый конверт межоператорской команды поверх HTTPS POST (ADR-006, ADR-008).")
-model CommandEnvelope<TType extends string, TPayload> {
+model CommandEnvelope<
+  TType extends string,
+  TPayload,
+  TEntityType = "special_auction",
+  TEntityId = AuctionId
+> {
   idempotency_key: IdempotencyKey;
   kind: "command";
   type: TType;
   schema_version: "1.0";
   sender: OperatorCode;
-  entity_type: "special_auction";
-  entity_id: AuctionId;
+  entity_type: TEntityType;
+  entity_id: TEntityId;
   created_at: utcDateTime;
   causation_id?: IdempotencyKey;
   operator_signature: OperatorSignature;
   payload: TPayload;
 }
 
-@doc("Единый конверт межоператорского вебхук-события поверх HTTPS POST (ADR-006, ADR-008).")
-model EventEnvelope<TType extends string, TPayload> {
+@doc("Единый конверт исходящего вебхук-события оператора поверх HTTPS POST (ADR-006, ADR-008).")
+model EventEnvelope<
+  TType extends string,
+  TPayload,
+  TEntityType = "special_auction",
+  TEntityId = AuctionId
+> {
   idempotency_key: IdempotencyKey;
   kind: "event";
   type: TType;
   schema_version: "1.0";
   sender: OperatorCode;
-  entity_type: "special_auction";
-  entity_id: AuctionId;
+  entity_type: TEntityType;
+  entity_id: TEntityId;
 
-  @doc("Монотонная версия состояния аукциона у мастера для защиты от устаревших вебхуков относительно снимка (Q-012).")
+  @doc("Монотонная версия состояния сущности у владельца оригинала для защиты от устаревших вебхуков (Q-012).")
   @minValue(1)
   state_version: int64;
 
@@ -168,12 +214,41 @@ model EventEnvelope<TType extends string, TPayload> {
   payload: TPayload;
 }
 
+@doc("Конверт исходящего вебхук-события специального информационного портала поверх HTTPS POST (ADR-006, ADR-008, Q-006).")
+model PortalEventEnvelope<
+  TType extends string,
+  TPayload,
+  TEntityType = "short_list_admission",
+  TEntityId = ShortListAdmissionId
+> {
+  idempotency_key: IdempotencyKey;
+  kind: "event";
+  type: TType;
+  schema_version: "1.0";
+  sender: ExchangeActorCode.special_portal;
+  entity_type: TEntityType;
+  entity_id: TEntityId;
+
+  @doc("Монотонная версия состояния сессии комиссии или записи Short list на специальном портале (Q-012).")
+  @minValue(1)
+  state_version: int64;
+
+  created_at: utcDateTime;
+  causation_id?: IdempotencyKey;
+
+  @doc("Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).")
+  replaces_operation_id?: IdempotencyKey;
+
+  portal_signature: PortalSignature;
+  payload: TPayload;
+}
+
 @doc("Сохранённое состояние обработки операции по её Idempotency-Key (GET /v1/operations/{idempotencyKey}).")
 model OperationRecord<TResult = unknown> {
   idempotency_key: IdempotencyKey;
   kind: "command" | "event";
   type: string;
-  entity_id: AuctionId;
+  entity_id: string;
   status: OperationStatus;
   received_at: utcDateTime;
   completed_at?: utcDateTime;
@@ -184,7 +259,7 @@ model OperationRecord<TResult = unknown> {
 @doc("Подтверждение надёжной приёмки вебхук-события получателем (HTTP 200/202, ADR-006).")
 model WebhookAck {
   idempotency_key: IdempotencyKey;
-  receiver: OperatorCode;
+  receiver: ExchangeActorCode;
   status: "accepted" | "duplicate_ignored";
   received_at: utcDateTime;
 }

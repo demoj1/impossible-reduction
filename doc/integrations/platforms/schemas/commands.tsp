@@ -9,7 +9,7 @@ model ReportCollateralStatusPayload {
   auction_id: AuctionId;
   participant: OrganizationRef;
   participant_operator: OperatorCode;
-  shortlist_admission_ref: string;
+  shortlist_admission_ref: ShortListAdmissionId;
   collateral_lock_ref: string;
   collateral_status: CollateralStatus.locked | CollateralStatus.additional_locked;
   locked_fee_amount: Money;
@@ -53,8 +53,8 @@ model SubmitBidPayload {
 
   participant_operator: OperatorCode;
 
-  @doc("Ссылка на действующую запись допуска участника в Short list по коду закупки (PPT-short-list-admission-check, Q-013).")
-  shortlist_admission_ref: string;
+  @doc("Ссылка на действующую запись допуска участника в Short list по коду закупки (PPT-short-list-admission-check, Q-013, RFC-008).")
+  shortlist_admission_ref: ShortListAdmissionId;
 
   @doc("Ссылка на активную блокировку задатка (и доп. задатка при скидке >= 20 %) у оператора участника (NC-010#N6, N7, Q-002).")
   collateral_lock_ref: string;

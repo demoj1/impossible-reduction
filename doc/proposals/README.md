@@ -40,6 +40,7 @@ RFC-001 и RFC-003 опираются на принятые базовые ре�
 | [RFC-001](RFC-001-auction-state.md) | API мастера по умолчанию или обязательные локальные копии | v1 | review — решение проекта не принято | Зависит от RFC-004 и RFC-005; ADR-004 |
 | [RFC-003](RFC-003-external-api-by-state.md) | Три бизнес-объекта и внешний API мастера по состояниям | v1 | draft — перечень методов не утверждён | Зависит от RFC-004 и RFC-005; транспорт — RFC-006; Q-006, Q-016 |
 | [RFC-007](RFC-007-special-auction-state-commands-events.md) | Статусная модель, команды, события и TypeSpec «специального аукциона» | v1 | draft — проектный черновик схем (SRC-017) | Опирается на RFC-004/005/006; детализирует аукцион из RFC-003; [TypeSpec](../integrations/platforms/schemas/README.md) |
+| [RFC-008](RFC-008-prequalification-long-short-list.md) | Контур предотбора: Long list, комиссия и Short list (с TypeSpec) | v1 | draft — проектный черновик схем (SRC-018) | Опирается на RFC-005/006 и принятый Q-006; связывается с RFC-007; [TypeSpec](../integrations/platforms/schemas/README.md) |
 | [RFC-002](RFC-002-websocket.md) | Прямой WebSocket-обмен без общей центральной шины | v1 | superseded — заменено на RFC-006 (SRC-016) | Отклонено проектом в пользу HTTPS + вебхуков |
 
 Шаблон: [RFC](../templates/proposal.md). Все позиции операторов сейчас pending: операторы не подключались, внешние запросы им не отправлялись.
