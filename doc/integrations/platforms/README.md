@@ -10,7 +10,7 @@
 
 Обмен: принятый проектом [RFC-005](../../proposals/RFC-005-command-event-read.md) (`agreed`, [ADR-008](../../adr/ADR-008-command-event-read.md)) и [черновик команд, событий и чтения](exchange.md). Отправитель отвечает за повторы, получатель — за дедупликацию; чтение не регистрируется как операция и не требует хранения всей истории состояний.
 
-Целевая статусная модель специального аукциона, его команды и события описаны в [RFC-007](../../proposals/RFC-007-special-auction-state-commands-events.md) и формализованы в [общих TypeSpec-схемах](schemas/README.md). Действующий аукцион Hayotbirja описан в [формате `reduction`](hayotbirja/formats/auction.md), сравнение — в [исследовании](../../research/hayotbirja-vs-special-auction.md).
+Целевая статусная модель специального аукциона, его команды и события описаны в [RFC-007](../../proposals/RFC-007-special-auction-state-commands-events.md), сквозной пошаговый сценарий от создания черновика до закрытия и разблокировки задатков с JSON-примерами — в [полном пути аукциона](auction-lifecycle.md), а формальные схемы — в [общих TypeSpec-схемах](schemas/README.md). Действующий аукцион Hayotbirja описан в [формате `reduction`](hayotbirja/formats/auction.md), сравнение — в [исследовании](../../research/hayotbirja-vs-special-auction.md).
 
 Приём ставок — [Q-001](../../questions/Q-001-bid-authority.md).
 Владение допуском — [Q-006](../../questions/Q-006-admission-owner.md).

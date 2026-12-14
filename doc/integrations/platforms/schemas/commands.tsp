@@ -114,9 +114,64 @@ union AnyPeerAuctionCommand {
   release_collateral_lock: ReleaseCollateralLockCommand,
 }
 
+@doc("Локальная команда заказчика на площадке мастера: создать черновик специального аукциона (-> draft; NC-008#N5).")
+model CreateAuctionDraftMasterCommand {
+  type: MasterLifecycleCommandType.create_draft;
+  master_operator: OperatorCode;
+  customer: OrganizationRef;
+  title: string;
+  items: CreateAuctionItemInput[];
+  execution_place: string;
+  execution_term: string;
+  tech_task_documents: DocumentRef[];
+  draft_contract_document: DocumentRef;
+  additional_terms?: string;
+  bidding_period_start_date: plainDate;
+  bidding_period_end_date: plainDate;
+  created_at: utcDateTime;
+}
+
+@doc("Локальная команда заказчика на площадке мастера: отправить черновик на предварительный комплаенс-контроль (draft | moderation_rejected -> compliance_review; NC-008#N1).")
+model SubmitToComplianceMasterCommand {
+  type: MasterLifecycleCommandType.submit_to_compliance;
+  local_draft_id: string;
+  submitted_at: utcDateTime;
+}
+
+@doc("Локальная команда комплаенс-службы заказчика: одобрить объявление или вернуть на доработку (compliance_review -> compliance_approved | draft; NC-008#N1, N2).")
+model DecideComplianceMasterCommand {
+  type: MasterLifecycleCommandType.decide_compliance;
+  local_draft_id: string;
+  approved: boolean;
+  reviewer_id: string;
+  reasons?: ModerationRejectionReason[];
+  decided_at: utcDateTime;
+}
+
+@doc("Локальная команда заказчика на площадке мастера: заблокировать 3 % задатка + 0,5 % сбора в РКП мастера и направить объявление на окончательную модерацию оператору (1 р.д.; -> operator_moderation; NC-008#N2, NC-010#N5).")
+model SubmitToOperatorModerationMasterCommand {
+  type: MasterLifecycleCommandType.submit_to_moderation;
+  local_draft_id: string;
+  customer_collateral_lock_ref: string;
+  locked_fee_amount: Money;
+  locked_collateral_amount: Money;
+  customer_signature: ParticipantSignature;
+  submitted_at: utcDateTime;
+}
+
+@doc("Локальная команда модератора мастера: отклонить объявление с причинами и разблокировать средства заказчика (operator_moderation -> moderation_rejected; NC-008#N4).")
+model RejectModerationMasterCommand {
+  type: MasterLifecycleCommandType.reject_moderation;
+  local_draft_id: string;
+  moderator_id: string;
+  reasons: ModerationRejectionReason[];
+  rejected_at: utcDateTime;
+}
+
 @doc("Локальная команда мастера: завершить модерацию, объявить мастерство и опубликовать аукцион (operator_moderation -> announced).")
 model AnnounceAuctionMasterCommand {
   type: MasterLifecycleCommandType.announce;
+  local_draft_id?: string;
   auction_id: AuctionId;
   moderator_id: string;
   customer_collateral_lock_ref: string;
@@ -174,8 +229,13 @@ model CancelAuctionMasterCommand {
   master_signature: OperatorSignature;
 }
 
-@doc("Объединение локальных команд жизненного цикла на стороне мастера, порождающих межоператорские события.")
+@doc("Объединение всех локальных команд жизненного цикла на стороне мастера (от создания черновика до завершения торгов).")
 union AnyMasterLifecycleCommand {
+  create_draft: CreateAuctionDraftMasterCommand,
+  submit_to_compliance: SubmitToComplianceMasterCommand,
+  decide_compliance: DecideComplianceMasterCommand,
+  submit_to_moderation: SubmitToOperatorModerationMasterCommand,
+  reject_moderation: RejectModerationMasterCommand,
   announce: AnnounceAuctionMasterCommand,
   update_announcement: UpdateAnnouncementMasterCommand,
   start_bidding: StartBiddingMasterCommand,

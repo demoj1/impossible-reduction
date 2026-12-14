@@ -13,8 +13,8 @@
 |---|---|
 | [common.tsp](common.tsp) | Базовые скаляры (`AuctionId`, `IdempotencyKey`, `Tiyin` — целые тийины `int64`, `KtruCode`), две денежные модели — `Money` (суммы без налога: задатки, сборы, пороги) и `PriceMoney` (цены и ставки с `without_nds`, `with_nds`, `nds_amount`, `nds_rate`), `OperatorCode`, `OrganizationRef` ([Q-010](../../../questions/Q-010-company-matching.md)), подписи ЭЦП, конверты `CommandEnvelope` / `EventEnvelope`, `OperationRecord` и `WebhookAck` |
 | [statuses.tsp](statuses.tsp) | Внутренние предпубликационные статусы мастера (`MasterInternalAuctionStatus`), межоператорские статусы аукциона (`AuctionStatus`: `announced`, `bidding`, `paused`, `closing`, `completed`, `failed`, `cancelled`), статусы задатка (`CollateralStatus`), коды отказов по ставке (`BidRejectionCode`) и дескриптор правил статуса `AuctionStatusDescriptor` |
-| [auction.tsp](auction.tsp) | Полная схема сущности `SpecialAuction`, позиции работ/услуг `AuctionItem`, финансовые условия `AuctionFinancialTerms`, расписание `AuctionSchedule`, обезличенная/раскрываемая ставка `PublicBidEntry` и итог торгов `AuctionResult` (`ParticipantOutcome`) |
-| [commands.tsp](commands.tsp) | Схемы всех межоператорских команд к мастеру (`ReportCollateralStatusCommand`, `SubmitBidCommand`, `ReleaseCollateralLockCommand` и их ответы), а также локальных команд жизненного цикла мастера (`AnyMasterLifecycleCommand`) |
+| [auction.tsp](auction.tsp) | Полная схема сущности `SpecialAuction`, предпубликационный черновик на мастере `MasterAuctionDraft` (`CreateAuctionItemInput`, `ModerationRejectionReason`), позиции работ/услуг `AuctionItem`, финансовые условия `AuctionFinancialTerms`, расписание `AuctionSchedule`, обезличенная/раскрываемая ставка `PublicBidEntry` и итог торгов `AuctionResult` (`ParticipantOutcome`) |
+| [commands.tsp](commands.tsp) | Схемы всех межоператорских команд к мастеру (`ReportCollateralStatusCommand`, `SubmitBidCommand`, `ReleaseCollateralLockCommand` и их ответы), а также всех 12 локальных команд жизненного цикла мастера — от создания черновика, комплаенса и модерации до публикации, паузы и закрытия (`AnyMasterLifecycleCommand`) |
 | [events.tsp](events.tsp) | Схемы всех 12 межоператорских событий (`AuctionAnnouncedEvent`, `AuctionAnnouncementUpdatedEvent`, `AuctionCollateralStatusReportedEvent`, `AuctionBiddingStartedEvent`, `AuctionBidAcceptedEvent`, `AuctionBiddingExtendedEvent`, `AuctionPausedEvent`, `AuctionResumedEvent`, `AuctionClosingStartedEvent`, `AuctionCompletedEvent`, `AuctionFailedEvent`, `AuctionCancelledEvent`) и объединение `AnyAuctionEvent` |
 | [main.tsp](main.tsp) | HTTP-интерфейсы чтения (`GET /v1/auctions...`, `GET /v1/operations/{idempotencyKey}`), команд мастера (`POST /v1/auctions/{auctionId}/commands/...`) и приёма вебхуков (`POST /v1/webhooks/auction-events`) |
 | [package.json](package.json), [tspconfig.yaml](tspconfig.yaml) | Конфигурация компиляции TypeSpec в OpenAPI 3.0 |
@@ -27,3 +27,5 @@ npx tsp compile main.tsp
 ```
 
 Успешная компиляция генерирует OpenAPI 3.0 спецификацию (`tsp-output/@typespec/openapi3/openapi.yaml`); `node_modules/` и `tsp-output/` в git не коммитятся.
+
+Сквозное описание полного жизненного цикла с последовательностью вызовов и JSON-примерами под эти схемы — в [полном пути аукциона](../auction-lifecycle.md).

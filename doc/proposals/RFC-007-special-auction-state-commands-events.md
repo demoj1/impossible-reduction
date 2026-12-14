@@ -6,7 +6,8 @@
 Решение проекта: проектный черновик модели и схем по поручению [SRC-017](../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md); формально в `agreed` пока не переведён\
 Опирается на принятые решения: [RFC-004](RFC-004-auction-master.md) ([ADR-007](../adr/ADR-007-auction-master.md)), [RFC-005](RFC-005-command-event-read.md) ([ADR-008](../adr/ADR-008-command-event-read.md)), [RFC-006](RFC-006-https-webhooks.md) ([ADR-006](../adr/ADR-006-https-webhooks.md))\
 Уточняет: контур объекта «Закупка / аукцион» из [RFC-003](RFC-003-external-api-by-state.md)\
-Формальные схемы: [TypeSpec-спецификация аукциона](../integrations/platforms/schemas/README.md)
+Формальные схемы: [TypeSpec-спецификация аукциона](../integrations/platforms/schemas/README.md)\
+Сквозное руководство: [Полный путь аукциона от создания до закрытия](../integrations/platforms/auction-lifecycle.md)
 
 ## Основания
 

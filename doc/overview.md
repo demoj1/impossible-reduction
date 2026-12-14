@@ -16,7 +16,8 @@
 
 ## Что уже есть
 
-- [RFC-007: статусная модель, команды и события спецаукциона](proposals/RFC-007-special-auction-state-commands-events.md), draft, и компилируемый пакет [TypeSpec-схем](integrations/platforms/schemas/README.md) — формальные схемы сущности `SpecialAuction`, статусов, всех команд и 12 событий · по [SRC-017](../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md).
+- [Полный путь «специального аукциона»: от создания до закрытия](integrations/platforms/auction-lifecycle.md) — сквозное инженерное руководство с JSON-примерами: создание и модерация на мастере, получение аукциона другими площадками, предблокировка задатка и подача ставки, приём и рассылка чужих ставок, движение по статусам и закрытие (`completed` / `failed`).
+- [RFC-007: статусная модель, команды и события спецаукциона](proposals/RFC-007-special-auction-state-commands-events.md), draft, и компилируемый пакет [TypeSpec-схем](integrations/platforms/schemas/README.md) — формальные схемы сущности `SpecialAuction`, черновика мастера `MasterAuctionDraft`, статусов, всех команд и 12 событий · по [SRC-017](../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md).
 - [Действующий аукцион Hayotbirja (`reduction`)](integrations/platforms/hayotbirja/formats/auction.md) по коду `ms_pp` и его [сравнение со спецаукционом](research/hayotbirja-vs-special-auction.md).
 - [RFC-003: внешний API мастера по состояниям](proposals/RFC-003-external-api-by-state.md), draft — общий список «объект → статус → метод» по трём объектам · см. RFC.
 

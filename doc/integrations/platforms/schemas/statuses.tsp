@@ -48,8 +48,13 @@ enum PeerCommandType {
   release_collateral_lock: "auction.release_collateral_lock",
 }
 
-@doc("Типы локальных команд управления жизненным циклом на стороне мастера, порождающих межоператорские события.")
+@doc("Типы локальных команд управления жизненным циклом на стороне мастера (от создания черновика до закрытия торгов).")
 enum MasterLifecycleCommandType {
+  create_draft: "master.auction.create_draft",
+  submit_to_compliance: "master.auction.submit_to_compliance",
+  decide_compliance: "master.auction.decide_compliance",
+  submit_to_moderation: "master.auction.submit_to_moderation",
+  reject_moderation: "master.auction.reject_moderation",
   announce: "master.auction.announce",
   update_announcement: "master.auction.update_announcement",
   start_bidding: "master.auction.start_bidding",
