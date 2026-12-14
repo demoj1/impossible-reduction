@@ -1,6 +1,7 @@
 *~
 .#*
 .DS_Store
+.cache/
 node_modules/
 tsp-output/
 !incoming/platforms/hayotbirja/2026-12-10/ktru-queries.sql

@@ -1,23 +1,16 @@
-# Сопоставление полей Hayotbirja
+# Сопоставление полей Hayotbirja с общим контрактом (`TypeSpec v0.3`)
 
-Статус: draft. Для КТРУ и организаций подтверждены поля Hayotbirja; общий формат не утверждён. Подробности: [КТРУ](formats/ktru.md), [организации](formats/organizations.md).
+Статус: согласовано с базовым пакетом [общих TypeSpec-схем](../schemas/README.md) ([4 пачки RFC](../../../proposals/signoff-packs.md)). Фактические поля площадки взяты из [организаций](formats/organizations.md), [КТРУ](formats/ktru.md) и [аукциона `reduction`](formats/auction.md).
 
-| Сущность / сообщение | Поле площадки | Смысл и тип | Поле общего формата | Преобразование / потеря данных | Источник / вопрос |
+| Сущность Hayotbirja | Поле площадки (`tpro`) | Тип в `tpro` | Поле общего формата (`TypeSpec`) | Правило преобразования / ограничение | Основание / вопрос |
 |---|---|---|---|---|---|
-| Организация | id | bigint, локальный ID Hayotbirja | Не согласовано | Ссылка на запись площадки, не общий ключ организации | Q-010 |
-| Организация | inn | text, ИНН/STIR | Не согласовано | Одного ИНН недостаточно для филиалов | Q-010 |
-| Организация | fulltitle / title | nullable text | Не согласовано | Названия, не ключи сопоставления | formats/organizations.md |
-| Организация | branches | jsonb, карта кодов | Не согласовано | Сохранять пространство ключа; xt-code локален, gnk-code/isugf-code не заполнены на проверенном тесте | Q-010 |
-| Организация | is_resident | nullable boolean | Не согласовано | Локальный признак, не свидетельство свежей внешней проверки | formats/organizations.md |
-| Организация | registration_status | nullable text | Не согласовано | Смешивает локальные регистрационные и синхронизируемые состояния | formats/organizations.md |
-| Организация | deleted_at | nullable timestamptz | Не согласовано | Удаление локальной записи, не исключение из Short list | formats/organizations.md |
-| КТРУ: категория / позиция | code | ltree, код | Не согласовано | Нормализация исходного CODE; передавать строкой при JSON-представлении | formats/ktru.md |
-| КТРУ: позиция | type | text: 1/2/3 | Не согласовано | В справочнике строка, не integer | formats/ktru.md |
-| КТРУ: названия | name | jsonb, массив LOCALE/VALUE в примерах | Не согласовано | Не обещаем заполненность всех локалей | formats/ktru.md |
-| КТРУ: состояние | deleted_at | nullable timestamp | Не согласовано | Можно вывести активность; дата локальная, не дата источника | formats/ktru.md |
-| КТРУ: связи | parent_id / category_id / position_id / property_id | nullable UUID | Не согласовано | Локальные UUID; внешние ключи нужно согласовать | formats/ktru.md |
-| КТРУ: свойство | number / required | integer / nullable boolean | Не согласовано | Ключ свойства вместе с кодом позиции | formats/ktru.md |
-| КТРУ: значение | number | integer | Не согласовано | Ключ вместе с кодом позиции и номером свойства | formats/ktru.md |
-| КТРУ: версии источника | Отдельных колонок нет | DATE_OPEN/CLOSE, NEXT/PREVIOUS_VERSION не сохранены здесь | Не согласовано | Не восстанавливаются из текущей записи автоматически | formats/ktru.md |
-
-Совпадающие имена не доказывают совпадение смысла. Идентификаторы, суммы/валюты, даты и статусы согласовывать явно.
+| `ms_company.companies` | `id` | `bigint` | `OrganizationRef.source_company_id` (`string`) | Сериализовать строкой вместе с `source_operator = "hayotbirja"`; не использовать как глобальный ключ | [common.tsp](../schemas/common.tsp), [Q-010](../../../questions/Q-010-company-matching.md) |
+| `ms_company.companies` | `inn` | `text` (9 цифр) | `OrganizationRef.inn` | Прямой перенос; при филиалах дополняется картой `branches` | [Q-010](../../../questions/Q-010-company-matching.md) |
+| `ms_company.companies` | `fulltitle` / `title` | `nullable text` | `OrganizationRef.title` | `coalesce(fulltitle, title)` для отображения | [formats/organizations.md](formats/organizations.md) |
+| `ms_company.companies` | `branches` | `jsonb` | `OrganizationRef.branches` (`Record<string>`) | Сохранять ключи пространств (`xt-code`, `gnk-code`, `isugf-code`) без потери | [Q-010](../../../questions/Q-010-company-matching.md) |
+| `ms_company.companies` | `is_resident` | `nullable boolean` | `OrganizationRef.is_resident` | Опциональный флаг; внешняя проверка резидентства — [Q-015](../../../questions/Q-015-participation-checks.md) | [formats/organizations.md](formats/organizations.md) |
+| `ms_dict.ref_enkt_products` | `code` | `ltree` | `KtruCode` (`string`) | Сериализовать строкой кода позиции | [formats/ktru.md](formats/ktru.md), [Q-008](../../../questions/Q-008-allowed-ktru-codes.md) |
+| `ms_pp` (`UZReduction`) | `id` | `integer` | `SpecialAuction.auction_id` (`AuctionId`) | Префиксировать кодом мастера, например `"hayotbirja:<id>"` | [auction.tsp](../schemas/auction.tsp), [Q-007](../../../questions/Q-007-auction-id.md) |
+| `ms_pp` (`UZReduction`) | `status` (`publicated`, `wait`, `freeze`, `close`) | `string` | `AuctionStatus` (`announced`, `bidding`, `paused`, `closing`, `completed`, `failed`, `cancelled`) | Разделить `publicated` на `announced` + `bidding`, а `close` — на `completed` (`>= 2` уч.) и `failed` (`< 2` уч.) | [RFC-007](../../../proposals/RFC-007-special-auction-state-commands-events.md), [сравнение](../../../research/hayotbirja-vs-special-auction.md) |
+| `ms_pp` (`UZReduction`) | `price`, `gross_price`, `price_vat` (в сумах `float`) | `float` | `PriceMoney` (`without_nds`, `with_nds`, `nds_amount`, `nds_rate` в **тийинах** `Tiyin`) | Перевести в целые тийины (`int64`, `× 100` без потери точности); исключить `float` | [RFC-010](../../../proposals/RFC-010-money-envelopes-and-actors.md), [ADR-009](../../../adr/ADR-009-money-envelopes-and-actors.md) |
+| РКП (`ms_pp` задаток/сбор) | Суммы блокировок в сумах | `float` / `Decimal` | `Money { amount: Tiyin, currency: "UZS" }` | Целые тийины; разблокировка проигравшим — только после закрытия аукциона, победителю — по `contract.completed / terminated` | [RFC-007](../../../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-009](../../../proposals/RFC-009-contract-execution-and-nightly-rating.md), [Q-002](../../../questions/Q-002-collateral.md) |

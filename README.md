@@ -22,6 +22,6 @@
 - [Концепты нормативки](concepts/README.md) (`185` пунктов разбора) и [ППТ — предпроектные требования](doc/requirements/preproject/README.md) (`29` выводов); [ВТР](doc/requirements/regulator/README.md) (`deprecated`) и [покрытие ПКМ](doc/requirements/regulator/coverage.md).
 - [Интеграции](doc/integrations/README.md), [форматы четырёх площадок](doc/integrations/platforms/README.md) и [сравнение действующего аукциона Hayotbirja со спецаукционом](doc/research/hayotbirja-vs-special-auction.md).
 - [Словарь](GLOSSARY.md), [модель сущностей](doc/model/entities.md), [состояния и операции](doc/model/lifecycles.md), [сценарии проверки](doc/scenarios/README.md), [разбор документов EBIRJA](doc/research/ebirja.md), [схемы](doc/diagrams/README.md) и [шаблоны](doc/templates/README.md).
-- Автопроверка ссылок и `#якорей` Markdown: [lychee.toml](lychee.toml) и GitHub Actions [.github/workflows/markdown-links.yml](.github/workflows/markdown-links.yml) (`lychee --config lychee.toml .`).
+- Автопроверка всего репозитория (единый гейт перед коммитом и в GitHub Actions [.github/workflows/check.yml](.github/workflows/check.yml)): **`make check`** ([Makefile](Makefile)) — проверяет все Markdown-ссылки и `#якоря` ([lychee.toml](lychee.toml)) и компилирует TypeSpec-схемы с `--warn-as-error`.
 
 Это проектная документация. Решения проекта зафиксированы (`agreed`/`accepted`), позиции других операторов находятся в статусе `pending` до подписания пачек RFC, а проект постановления Кабмина ещё не утверждён.

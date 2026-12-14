@@ -1,15 +1,13 @@
 # Hayotbirja
 
-Статус сбора: описаны данные КТРУ и минимальный срез реестра организаций; остальные форматы ожидаются. Представитель — в [реестре участников](../../../participants.md).
+Статус сбора: по локальному коду `tpro` описаны действующий движок аукциона `reduction` (`ms_pp`), справочник КТРУ и минимальный срез реестра организаций (`ms_company`), а также подготовлено сопоставление с общим TypeSpec-контрактом `v0.3`. Представитель — в [реестре участников](../../../participants.md).
 
-- [Форматы данных и сообщений](formats/README.md).
-- [Машиночитаемые схемы](schemas/README.md).
-- [Примеры сообщений](examples/README.md).
-- [Сопоставление полей](mapping.md).
-- [Транспорт и гарантии обмена](transport.md).
-- [Входящие оригиналы](../../../../incoming/platforms/hayotbirja/README.md).
-- [Общие вопросы](../../../questions/README.md).
-
-[КТРУ: что хранит Hayotbirja и откуда получает](formats/ktru.md) — описание для остальных участников, проверенное по коду и тестовой БД 2026-12-10. Это описание существующих данных, не утверждённый общий API.
-
-[Организации: данные для участия в торгах](formats/organizations.md) — наши имена полей, филиальные коды branches и ограничения сопоставления. Общая идентичность обсуждается в [Q-010](../../../questions/Q-010-company-matching.md).
+- [Форматы данных и сообщений площадки](formats/README.md):
+  - [Действующий аукцион `reduction` (`ms_pp`)](formats/auction.md) и его [сравнение со спецаукционом](../../../research/hayotbirja-vs-special-auction.md);
+  - [Организации (`ms_company`): поля и `branches`](formats/organizations.md) ([Q-010](../../../questions/Q-010-company-matching.md));
+  - [КТРУ / ЕНКТ (`ms_integration`, `ms_dict`)](formats/ktru.md) ([Q-008](../../../questions/Q-008-allowed-ktru-codes.md)).
+- [Сопоставление полей Hayotbirja с общими TypeSpec-схемами](mapping.md) ([общие TypeSpec-схемы](../schemas/README.md)).
+- [Машиночитаемые схемы площадки](schemas/README.md) и [примеры](examples/README.md).
+- [Транспорт и параметры стенда](transport.md).
+- [Входящие наблюдения и SQL](../../../../incoming/platforms/hayotbirja/README.md).
+- [Пачки RFC на подпись](../../../proposals/signoff-packs.md) и [общие вопросы](../../../questions/README.md).

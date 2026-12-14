@@ -78,10 +78,10 @@ is_resident — сохранённый локальный признак (в с�
 - Поля parent_org_inn/parent_org_name есть в коде, но в минимальный срез не включены: они не заменяют идентификатор конкретного филиала и не доказывают уникальное сопоставление.
 
 [Наблюдение БД](../../../../../incoming/platforms/hayotbirja/2026-12-10/organizations-db-observation.json) и [SELECT-запросы](../../../../../incoming/platforms/hayotbirja/2026-12-10/organizations-queries.sql).
-Исходники соседнего checkout:
-- [Схема Company](../../../../../../ms_company/lib/ms_company/schemas/company.ex).
-- [Регистрация, branches, получение записей и обновление ГНК](../../../../../../ms_company/lib/ms_company/database.ex).
-- [Миграция branches и вычисляемого org_code](../../../../../../ms_company/priv/repo/migrations/20261209010101_add_branches_and_virtual_org_code_to_companies.exs).
-- [Синхронизация registration_status](../../../../../../ms_company/lib/ms_company/hook/company_hook_handler.ex).
+Исходники соседнего сервиса `ms_company`:
+- Схема `Company`: `ms_company/lib/ms_company/schemas/company.ex`
+- Регистрация, `branches`, получение записей и обновление ГНК: `ms_company/lib/ms_company/database.ex`
+- Миграция `branches` и вычисляемого `org_code`: `ms_company/priv/repo/migrations/20261209010101_add_branches_and_virtual_org_code_to_companies.exs`
+- Синхронизация `registration_status`: `ms_company/lib/ms_company/hook/company_hook_handler.ex`
 
 Входящее требование проекта ПКМ — STIR и название в Long list — не решает задачу уникальности филиалов. Расширение идентификации согласовывается через Q-010; саму норму ([NC-004#N9](../../../../../concepts/nc-004-long-list.md#N9)) не переписываем.

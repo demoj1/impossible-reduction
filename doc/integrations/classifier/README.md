@@ -2,9 +2,9 @@
 
 Потребность: известна\
 Данные: known\
-Транспорт существующей интеграции: RabbitMQ (AMQP)\
-Контракт: реализован в tpro; подключение нового ЦП ещё не определено\
-Обновлено: 2026-12-09
+Транспорт существующей интеграции Hayotbirja: RabbitMQ (AMQP)\
+Отражение в общем обмене: скаляр `KtruCode` в [common.tsp](../platforms/schemas/common.tsp) ([RFC-007](../../proposals/RFC-007-special-auction-state-commands-events.md)–[RFC-010](../../proposals/RFC-010-money-envelopes-and-actors.md)); привязка к 83 видам работ/услуг — [Q-008](../../questions/Q-008-allowed-ktru-codes.md), проверка кода при допуске — [Q-013](../../questions/Q-013-shortlist-code-participation.md)\
+Обновлено: 2026-12-14
 
 ## Источник и назначение
 
@@ -48,13 +48,11 @@ AMQP ack следует после журналирования и постан�
 
 ## Основания
 
-Уточнение пользователя 2026-12-09; проверено по локальному коду ms_integration (HEAD 7abd1ca), без обращения к живому брокеру:
+Уточнение пользователя 2026-12-09; проверено по локальному коду соседних сервисов `tpro` (`ms_integration` `HEAD 7abd1ca` и `common/ms_dict`), без обращения к живому брокеру:
 
-- [AMQP-провайдер](../../../../ms_integration/lib/ms_integration/providers/amqp.ex).
-- [Маршрутизация и асинхронная обработка](../../../../ms_integration/lib/ms_integration/processors/message_processor.ex).
-- [Диспетчер ENKT и отправка запросов](../../../../ms_integration/lib/ms_integration/services/enkt/processing.ex).
-- [Обработка ENKT](../../../../ms_integration/lib/ms_integration/services/enkt/enkt.ex).
-- [Запрос каталога](../../../../ms_integration/lib/ms_integration/services/enkt/get_catalog.ex).
-- [Локальная схема позиций](../../../../common/apps/ms_dict/lib/ms_dict/schema/ref_enkt_products.ex).
-
-Ссылки на код рассчитаны на соседние checkout в :tpro.
+- AMQP-провайдер: `ms_integration/lib/ms_integration/providers/amqp.ex`
+- Маршрутизация и асинхронная обработка: `ms_integration/lib/ms_integration/processors/message_processor.ex`
+- Диспетчер ENKT и отправка запросов: `ms_integration/lib/ms_integration/services/enkt/processing.ex`
+- Обработка ENKT: `ms_integration/lib/ms_integration/services/enkt/enkt.ex`
+- Запрос каталога: `ms_integration/lib/ms_integration/services/enkt/get_catalog.ex`
+- Локальная схема позиций: `common/apps/ms_dict/lib/ms_dict/schema/ref_enkt_products.ex`

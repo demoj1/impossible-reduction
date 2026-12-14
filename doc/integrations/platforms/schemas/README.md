@@ -28,11 +28,18 @@
 | [main.tsp](main.tsp) | Все HTTP-интерфейсы чтения (`GET`), команд (`POST .../commands/...`) и 4 маршрута приёма вебхуков (`POST /v1/webhooks/{auction,prequalification,execution,rating}-events`) |
 | [package.json](package.json), [tspconfig.yaml](tspconfig.yaml) | Конфигурация компиляции TypeSpec в OpenAPI 3.0 |
 
-## Проверка компиляции
+## Проверка компиляции и ссылок
+
+Из корня репозитория (единый гейт проекта и CI [.github/workflows/check.yml](../../../../.github/workflows/check.yml)):
 
 ```bash
-npm install
-npx tsp compile main.tsp --warn-as-error
+make check
+```
+
+Либо изолированно только схемы:
+
+```bash
+make check-typespec
 ```
 
 Успешная компиляция генерирует OpenAPI 3.0 спецификацию (`tsp-output/@typespec/openapi3/openapi.yaml`); `node_modules/` и `tsp-output/` в git не коммитятся.
