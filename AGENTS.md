@@ -19,6 +19,7 @@
 | [Модель](doc/model/AGENTS.md) | Сущности, связи, состояния и операции |
 | [Интеграции](doc/integrations/AGENTS.md) | Внешний источник, поля, потоки и гарантии |
 | [Площадки](doc/integrations/platforms/AGENTS.md) | Форматы конкретного оператора и общий обмен |
+| [TypeSpec-схемы](doc/integrations/platforms/schemas/AGENTS.md) | Формальные схемы сущностей, статусов, команд, событий и HTTPS API обмена |
 | [ППТ](doc/requirements/preproject/AGENTS.md) | Предпроектное требование: вывод из нормы или принятого решения, без нового выбора |
 | [ВТР](doc/requirements/regulator/AGENTS.md) | Прежняя форма записи нормы; все карточки закрыты и нужны только для старых ссылок |
 | [Исследования](doc/research/AGENTS.md) | Сравнения, проверка фактов и выводы |
@@ -44,6 +45,7 @@
 | Предложение из материалов площадки, как делать | [Q](doc/questions/README.md) — если предложение ценное; иначе остаётся в материале | Q-NNN |
 | Выбор между вариантами и его согласование | [Q](doc/questions/README.md), [RFC](doc/proposals/README.md), [ADR](doc/adr/README.md) | Q-NNN, RFC-NNN, ADR-NNN |
 | Сущности, состояния и операции нашей модели | [модель](doc/model/entities.md) | строка модели |
+| Формальные схемы межоператорского контракта (сущности, статусы, команды, события, HTTP API) | [общие схемы обмена](doc/integrations/platforms/schemas/README.md) | TypeSpec `*.tsp` |
 | Что есть у конкретной площадки: поля, форматы, наблюдения | [площадки](doc/integrations/platforms/README.md) | formats/ площадки |
 | Сравнение вариантов, проверка факта, оценка | [исследования](doc/research/AGENTS.md) | документ исследования |
 | Слова и решения пользователя в беседе | [incoming/session/](incoming/session/AGENTS.md) | SRC-NNN |
@@ -78,6 +80,8 @@
 - Ключи команд/событий, повторы отправителем, дедупликация получателем и обычное чтение приняты решением проекта — базовый [RFC-005](doc/proposals/RFC-005-command-event-read.md) (agreed), [ADR-008](doc/adr/ADR-008-command-event-read.md) (accepted); прикладные параметры — [Q-012](doc/questions/Q-012-operation-delivery.md).
 - При проработке межоператорских API, хранения и транспорта опирайся на принятые проектом RFC-004/005/006 (ADR-006/007/008) и учитывай статус черновиков RFC-001/003 по [реестру](doc/proposals/README.md).
 - Транспорт межоператорского обмена принят решением проекта: прямой HTTPS (`POST` для команд и вебхуков событий с `Idempotency-Key`, `GET` для чтения) без WebSocket и общей шины — [RFC-006](doc/proposals/RFC-006-https-webhooks.md) (agreed), [ADR-006](doc/adr/ADR-006-https-webhooks.md) (accepted); прежний [RFC-002](doc/proposals/RFC-002-websocket.md) — superseded. Не выдавай решение проекта за согласованный всеми операторами контракт. Чтение через API мастера по умолчанию остаётся предложением: [RFC-001](doc/proposals/RFC-001-auction-state.md).
+- Статусная модель, команды и события «специального аукциона» прорабатываются в [RFC-007](doc/proposals/RFC-007-special-auction-state-commands-events.md) и формализованы на TypeSpec в [doc/integrations/platforms/schemas/](doc/integrations/platforms/schemas/README.md).
+- Все денежные суммы в межоператорском обмене передаются строго в целых **тийинах** (`Tiyin`, `int64 >= 0`, `1 UZS = 100 тийинов`) через два типа ([common.tsp](doc/integrations/platforms/schemas/common.tsp)): `Money` (`amount`, `currency` — задатки, сборы, пороги, шаг) и `PriceMoney` (`currency`, `without_nds`, `with_nds`, `nds_amount`, `nds_rate` — цены и ставки).
 - Сопоставление организаций/филиалов не решается одним ИНН: [Q-010](doc/questions/Q-010-company-matching.md).
 - Хеширование зависит от полного описания данных: [Q-011](doc/questions/Q-011-hashing.md). Не смешивай хеш рейтинга, хеш аукциона и цепочку событий.
 - Требования аудита и обмена из нормы (пункты разбора и ППТ) сохраняются независимо от выбора кеша и API.
