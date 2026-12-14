@@ -1,6 +1,6 @@
 # Команды, события и чтение между площадками
 
-Статус: draft. Транспорт принят решением проекта в [RFC-006](../../proposals/RFC-006-https-webhooks.md) и [ADR-006](../../adr/ADR-006-https-webhooks.md): прямые запросы HTTPS (`POST` для команд и вебхуков событий с `Idempotency-Key`, `GET` для чтения), без WebSocket и центрального брокера. Принципы гарантий записаны в [RFC-005](../../proposals/RFC-005-command-event-read.md) (draft). Точные поля и маршруты ниже — предложение для согласования, не готовая спецификация API.
+Статус: draft. Базовые архитектурные решения приняты проектом: мастерство площадки создания — [RFC-004](../../proposals/RFC-004-auction-master.md) ([ADR-007](../../adr/ADR-007-auction-master.md)), гарантии команд/событий и обычное чтение — [RFC-005](../../proposals/RFC-005-command-event-read.md) ([ADR-008](../../adr/ADR-008-command-event-read.md)), транспорт прямых запросов HTTPS (`POST` для команд и вебхуков событий с `Idempotency-Key`, `GET` для чтения) — [RFC-006](../../proposals/RFC-006-https-webhooks.md) ([ADR-006](../../adr/ADR-006-https-webhooks.md)). Точные поля и маршруты ниже — проектный черновик контракта для согласования с операторами.
 
 ## Три способа взаимодействия
 

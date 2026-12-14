@@ -35,3 +35,5 @@
 [SRC-015 — базовые RFC](session/2026-12-11-foundational-rfcs.md): поручение перенести ADR-002/003 в приоритетные RFC, от которых зависят дальнейшие решения.
 
 [SRC-016 — принятие HTTPS и вебхуков](session/2026-12-14-https-webhooks-transport.md): решение проекта выбрать прямой HTTPS (`POST` для команд и вебхуков событий с `Idempotency-Key`, `GET` для чтения) и отказаться от WebSocket и центральной шины.
+
+[SRC-017 — принятие RFC-004/005, разбор аукциона Hayotbirja и TypeSpec спецаукциона](session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md): решение проекта принять базовые RFC-004 и RFC-005 (ADR-007, ADR-008); поручение описать текущий аукцион Hayotbirja, сравнить со спецаукционом и оформить TypeSpec-схемы аукциона, статусов, команд и событий.

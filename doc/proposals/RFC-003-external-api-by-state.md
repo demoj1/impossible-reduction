@@ -9,7 +9,7 @@
 ## Основания
 
 - [SRC-014](../../incoming/session/2026-12-11-business-objects-external-api.md) — граница задачи, три объекта, форма списка и поручение сохранить RFC в draft · прямо.
-- [RFC-004](RFC-004-auction-master.md), [RFC-005](RFC-005-command-event-read.md), [контракт обмена](../integrations/platforms/exchange.md) — мастерство, команды, события и обычное чтение · по предлагаемым правилам этих документов; статус draft сохраняется.
+- [RFC-004](RFC-004-auction-master.md) ([ADR-007](../adr/ADR-007-auction-master.md)), [RFC-005](RFC-005-command-event-read.md) ([ADR-008](../adr/ADR-008-command-event-read.md)), [контракт обмена](../integrations/platforms/exchange.md) — принятые проектом принципы мастерства, команд, событий и обычного чтения; сам перечень методов этого RFC остаётся в draft.
 - [RFC-001](RFC-001-auction-state.md) — предложение о чтении актуальных данных; данный RFC его не утверждает. Транспорт зафиксирован решением проекта в [RFC-006](RFC-006-https-webhooks.md) и [ADR-006](../adr/ADR-006-https-webhooks.md) (прямой HTTPS: `POST` для команд и вебхуков, `GET` для чтения; прежний [RFC-002](RFC-002-websocket.md) — superseded).
 - [NC-009#N6](../../concepts/nc-009-bidding.md#N6), [NC-009#N7](../../concepts/nc-009-bidding.md#N7), [NC-009#N10](../../concepts/nc-009-bidding.md#N10) — основания сценариев торгов · по указанным пунктам разбора.
 - [NC-007#N4](../../concepts/nc-007-short-list-commission.md#N4), [NC-007#N17](../../concepts/nc-007-short-list-commission.md#N17), [NC-007#N19](../../concepts/nc-007-short-list-commission.md#N19), [NC-007#N33](../../concepts/nc-007-short-list-commission.md#N33) — основания и ограничения сценариев допуска · по указанным пунктам разбора.

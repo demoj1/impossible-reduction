@@ -5,8 +5,8 @@
 ## Основания
 
 - [SRC-008](../../incoming/session/2026-12-10-api-websocket-rfc.md) — предпочтение API и запрос сравнения · прямо.
-- [RFC-004](../proposals/RFC-004-auction-master.md) — отдельный мастер каждого аукциона · по RFC-004, пока draft.
-- [RFC-005](../proposals/RFC-005-command-event-read.md) — чтение отдельно от операций, доставка/дедупликация и обязательный idempotency_key · по RFC-005, пока draft.
+- [RFC-004](../proposals/RFC-004-auction-master.md) ([ADR-007](../adr/ADR-007-auction-master.md)) — отдельный мастер каждого аукциона · по принятому проектом RFC-004.
+- [RFC-005](../proposals/RFC-005-command-event-read.md) ([ADR-008](../adr/ADR-008-command-event-read.md)) — чтение отдельно от операций, доставка/дедупликация и обязательный `idempotency_key` · по принятому проектом RFC-005.
 
 ## Два варианта
 

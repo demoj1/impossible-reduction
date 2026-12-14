@@ -74,9 +74,9 @@
 
 ## Важные границы модели
 
-- Мастерство отдельного аукциона — базовый [RFC-004](doc/proposals/RFC-004-auction-master.md), draft. Мини-ЦП площадки и специальный портал из ПКМ — разные роли.
-- Ключи команд/событий, повторы отправителем, дедупликация получателем и обычное чтение — базовый [RFC-005](doc/proposals/RFC-005-command-event-read.md), draft; параметры — [Q-012](doc/questions/Q-012-operation-delivery.md).
-- При проработке межоператорских API, хранения и транспорта учитывай высокий приоритет RFC-004/005 и зависимости RFC-001/003/006 по [реестру](doc/proposals/README.md).
+- Мастерство отдельного аукциона принято решением проекта — базовый [RFC-004](doc/proposals/RFC-004-auction-master.md) (agreed), [ADR-007](doc/adr/ADR-007-auction-master.md) (accepted). Мини-ЦП площадки и специальный портал из ПКМ — разные роли.
+- Ключи команд/событий, повторы отправителем, дедупликация получателем и обычное чтение приняты решением проекта — базовый [RFC-005](doc/proposals/RFC-005-command-event-read.md) (agreed), [ADR-008](doc/adr/ADR-008-command-event-read.md) (accepted); прикладные параметры — [Q-012](doc/questions/Q-012-operation-delivery.md).
+- При проработке межоператорских API, хранения и транспорта опирайся на принятые проектом RFC-004/005/006 (ADR-006/007/008) и учитывай статус черновиков RFC-001/003 по [реестру](doc/proposals/README.md).
 - Транспорт межоператорского обмена принят решением проекта: прямой HTTPS (`POST` для команд и вебхуков событий с `Idempotency-Key`, `GET` для чтения) без WebSocket и общей шины — [RFC-006](doc/proposals/RFC-006-https-webhooks.md) (agreed), [ADR-006](doc/adr/ADR-006-https-webhooks.md) (accepted); прежний [RFC-002](doc/proposals/RFC-002-websocket.md) — superseded. Не выдавай решение проекта за согласованный всеми операторами контракт. Чтение через API мастера по умолчанию остаётся предложением: [RFC-001](doc/proposals/RFC-001-auction-state.md).
 - Сопоставление организаций/филиалов не решается одним ИНН: [Q-010](doc/questions/Q-010-company-matching.md).
 - Хеширование зависит от полного описания данных: [Q-011](doc/questions/Q-011-hashing.md). Не смешивай хеш рейтинга, хеш аукциона и цепочку событий.

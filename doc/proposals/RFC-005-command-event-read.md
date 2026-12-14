@@ -1,13 +1,15 @@
 # RFC-005: Надёжная доставка команд и событий, обычное чтение
 
-Статус: draft\
+Статус: agreed\
 Версия: v1\
 Дата: 2026-12-11\
 Приоритет: высокий — базовый RFC\
-Решение по RFC: не принято; направление из беседы сохранено
+Решение по RFC: принято — Дмитрий Дубина, 2026-12-14 ([SRC-017](../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md))\
+Связанный ADR: [ADR-008](../adr/ADR-008-command-event-read.md), accepted
 
 ## Основания
 
+- [SRC-017](../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md) — решение проекта утвердить RFC-005 v1 (`agreed`) и оформить [ADR-008](../adr/ADR-008-command-event-read.md) · прямо.
 - [SRC-015](../../incoming/session/2026-12-11-foundational-rfcs.md) — перенос ADR-003 в RFC и высокий приоритет как основания следующих решений · прямо.
 - [SRC-007](../../incoming/session/2026-12-10-exchange.md) — ответственность за повторы и дедупликацию, уникальные ключи и обычное чтение · прямо.
 - [Контракт обмена](../integrations/platforms/exchange.md), [Q-012](../questions/Q-012-operation-delivery.md) — черновой конверт и ещё не выбранные параметры · см. документы.
@@ -79,3 +81,4 @@
 
 - 2026-12-10: принципы пользователя оформлены в ADR-003 со статусом proposed.
 - 2026-12-11: по SRC-015 предложение перенесено в RFC-005 v1, draft, с высоким приоритетом. Содержание гарантий сохранено; на старом пути оставлен указатель. Позиции операторов отсутствуют.
+- 2026-12-14: v1 принята решением проекта (`agreed`, автор решения — Дмитрий Дубина, [SRC-017](../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md)), оформлен [ADR-008](../adr/ADR-008-command-event-read.md) (`accepted`). Позиции операторов — `pending`.
