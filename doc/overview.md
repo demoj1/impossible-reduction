@@ -32,7 +32,7 @@
 - [Данные КТРУ у Hayotbirja для участников](integrations/platforms/hayotbirja/formats/ktru.md): источник RMQ, поля хранения, примеры из тестовой БД и ограничения.
 
 - Входящие DOCX EBIRJA и их [разбор](research/ebirja.md).
-- [Список сущностей](model/entities.md), предварительные [состояния и операции](model/lifecycles.md).
+- [Предметная модель по контурам](model/README.md) ([предотбор](model/prequalification.md), [аукцион](model/auction.md), [договоры и рейтинг](model/contracts-and-rating.md)).
 - [Карта интеграций](diagrams/cp-integration-map.svg), карточки источников и обмена.
 - Вопросы, сценарии и шаблоны для продолжения работы.
 

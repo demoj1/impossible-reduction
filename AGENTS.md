@@ -44,7 +44,7 @@
 | Что обязан выполнить проект — вывод из нормы или принятого решения, без нового выбора | [ППТ](doc/requirements/preproject/README.md) | `PPT-<тег>` |
 | Предложение из материалов площадки, как делать | [Q](doc/questions/README.md) — если предложение ценное; иначе остаётся в материале | Q-NNN |
 | Выбор между вариантами и его согласование | [Q](doc/questions/README.md), [RFC](doc/proposals/README.md), [ADR](doc/adr/README.md) | Q-NNN, RFC-NNN, ADR-NNN |
-| Сущности, состояния и операции нашей модели | [модель](doc/model/entities.md) | строка модели |
+| Сущности, состояния и операции нашей модели | [модель](doc/model/README.md) | файл контура (`prequalification.md`, `auction.md`, `contracts-and-rating.md`) |
 | Формальные схемы межоператорского контракта (сущности, статусы, команды, события, HTTP API) | [общие схемы обмена](doc/integrations/platforms/schemas/README.md) | TypeSpec `*.tsp` |
 | Что есть у конкретной площадки: поля, форматы, наблюдения | [площадки](doc/integrations/platforms/README.md) | formats/ площадки |
 | Сравнение вариантов, проверка факта, оценка | [исследования](doc/research/AGENTS.md) | документ исследования |
