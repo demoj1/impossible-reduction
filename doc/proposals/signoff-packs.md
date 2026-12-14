@@ -17,6 +17,7 @@
 | **Пачка 1** | [RFC-005 — Идемпотентные команды/события и чтение](RFC-005-command-event-read.md) ([ADR-008](../adr/ADR-008-command-event-read.md)) | v1 | **agreed** | pending | pending | pending | pending |
 | **Пачка 1** | [RFC-006 — Прямой HTTPS и вебхуки](RFC-006-https-webhooks.md) ([ADR-006](../adr/ADR-006-https-webhooks.md)) | v1 | **agreed** | pending | pending | pending | pending |
 | **Пачка 2** | [RFC-010 — Деньги в тийинах, конверты и акторы сети](RFC-010-money-envelopes-and-actors.md) ([ADR-009](../adr/ADR-009-money-envelopes-and-actors.md)) | v1 | **agreed** | pending | pending | pending | pending |
+| **Пачка 2** | [RFC-011 — `Idempotency-Key` только в заголовке и `state_version`](RFC-011-idempotency-header-and-state-version.md) | v1 | **agreed** | pending | pending | pending | pending |
 | **Пачка 2** | [Q-006 — Оригинал Short list и комиссия на спецпортале](../questions/Q-006-admission-owner.md) | v1 | **agreed** | pending | pending | pending | pending |
 | **Пачка 3** | [RFC-008 — Предотбор: Long list, комиссия и Short list](RFC-008-prequalification-long-short-list.md) | v1 | **agreed** | pending | pending | pending | pending |
 | **Пачка 3** | [RFC-007 — Спецаукцион: статусы, команды и события](RFC-007-special-auction-state-commands-events.md) | v1 | **agreed** | pending | pending | pending | pending |
@@ -46,13 +47,14 @@
 
 **Что входит:**
 - [RFC-010: Базовый провод обмена — деньги в тийинах (`Money`, `PriceMoney`), конверты сообщений и акторы сети](RFC-010-money-envelopes-and-actors.md) ([ADR-009](../adr/ADR-009-money-envelopes-and-actors.md));
+- [RFC-011: Зачем в HTTPS-обмене нужны `Idempotency-Key` (только в заголовке) и `state_version` — и что сломается без них](RFC-011-idempotency-header-and-state-version.md);
 - [Q-006: Владение допуском при нескольких мини-ЦП](../questions/Q-006-admission-owner.md) (`agreed`);
 - TypeSpec-модуль: [common.tsp](../integrations/platforms/schemas/common.tsp).
 
 **Под чем подписываются операторы:**
 1. Все суммы на проводе — строго целые **тийины** (`int64 >= 0`, `1 UZS = 100 тийинов`): `Money { amount, currency }` для задатков/сборов/порогов и `PriceMoney { currency, without_nds, with_nds, nds_amount, nds_rate }` для цен, ставок и договоров.
 2. В сети 5 типизированных участников (`uzex`, `ebirja`, `hayotbirja`, `cooperation`, `special_portal`), где `special_portal` ведёт оригинал Short list, кабинет комиссии и сверку рейтинга.
-3. Единые JSON-конверты `CommandEnvelope`, `EventEnvelope`, `PortalEventEnvelope` с ЭЦП создателя, монотонным `state_version`, ссылкой исправления `replaces_operation_id`, `OperationRecord` и `WebhookAck`.
+3. Единые JSON-конверты `CommandEnvelope`, `EventEnvelope`, `PortalEventEnvelope` с ЭЦП создателя, передачей `Idempotency-Key` **только в HTTP-заголовке** (без дубля в теле), монотонным `state_version` против отката и дырок, ссылкой исправления `replaces_operation_id`, `OperationRecord` и `WebhookAck`.
 
 **Открытые параметры (не блокируют подпись Пачки 2):** [Q-010](../questions/Q-010-company-matching.md) (правила склейки филиальных кодов `branches`).
 
