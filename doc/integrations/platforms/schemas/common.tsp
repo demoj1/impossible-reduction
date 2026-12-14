@@ -16,9 +16,9 @@ scalar AuctionId extends string;
 @minLength(8)
 scalar IdempotencyKey extends string;
 
-@doc("Денежная сумма в сумах (UZS) в десятичной записи до тийина без потери точности float.")
-@pattern("^[0-9]+(\\.[0-9]{1,2})?$")
-scalar MoneyUzs extends string;
+@doc("Денежная сумма строго в тийинах (целое число int64 >= 0, 1 UZS = 100 тийинов; SRC-017).")
+@minValue(0)
+scalar MoneyTiyin extends int64;
 
 @doc("Код позиции классификатора товаров, работ и услуг ЕНКТ / КТРУ (Q-008, Q-013).")
 @minLength(1)

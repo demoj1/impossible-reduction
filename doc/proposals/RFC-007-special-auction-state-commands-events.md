@@ -111,7 +111,9 @@
 | `AuctionFailedEvent` | `auction.failed` | `failed` | `failed_at`, `reason` (`no_bids` / `fewer_than_two_bidders`), `unique_bidders_count`, список участников для разблокировки задатков |
 | `AuctionCancelledEvent` | `auction.cancelled` | `cancelled` | `cancelled_at`, `reason_code`, `reason_text`, `authority_document?` |
 
-## 4. Обычные запросы чтения (`HTTPS GET`, без `Idempotency-Key`)
+## 4. Формат денег и обычные запросы чтения (`HTTPS GET`, без `Idempotency-Key`)
+
+По решению проекта ([SRC-017](../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md)) все цены, суммы ставок, сборов и задатков во всех командах, событиях и ответах чтения передаются строго в **тийинах** целым числом `int64` (`MoneyTiyin`, `1 UZS = 100 тийинов`).
 
 В соответствии с [ADR-008](../adr/ADR-008-command-event-read.md):
 

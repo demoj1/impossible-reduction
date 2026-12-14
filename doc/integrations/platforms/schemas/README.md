@@ -11,7 +11,7 @@
 
 | Файл | Назначение |
 |---|---|
-| [common.tsp](common.tsp) | Базовые скаляры (`AuctionId`, `IdempotencyKey`, `MoneyUzs`, `KtruCode`), `OperatorCode`, срез организации с филиалами `OrganizationRef` ([Q-010](../../../questions/Q-010-company-matching.md)), подписи ЭЦП (`OperatorSignature`, `ParticipantSignature`), конверты `CommandEnvelope` / `EventEnvelope`, запись операции `OperationRecord` и `WebhookAck` |
+| [common.tsp](common.tsp) | Базовые скаляры (`AuctionId`, `IdempotencyKey`, `MoneyTiyin` — целые тийины `int64`, `1 UZS = 100 тийинов`, `KtruCode`), `OperatorCode`, срез организации с филиалами `OrganizationRef` ([Q-010](../../../questions/Q-010-company-matching.md)), подписи ЭЦП (`OperatorSignature`, `ParticipantSignature`), конверты `CommandEnvelope` / `EventEnvelope`, запись операции `OperationRecord` и `WebhookAck` |
 | [statuses.tsp](statuses.tsp) | Внутренние предпубликационные статусы мастера (`MasterInternalAuctionStatus`), межоператорские статусы аукциона (`AuctionStatus`: `announced`, `bidding`, `paused`, `closing`, `completed`, `failed`, `cancelled`), статусы задатка (`CollateralStatus`), коды отказов по ставке (`BidRejectionCode`) и дескриптор правил статуса `AuctionStatusDescriptor` |
 | [auction.tsp](auction.tsp) | Полная схема сущности `SpecialAuction`, позиции работ/услуг `AuctionItem`, финансовые условия `AuctionFinancialTerms`, расписание `AuctionSchedule`, обезличенная/раскрываемая ставка `PublicBidEntry` и итог торгов `AuctionResult` (`ParticipantOutcome`) |
 | [commands.tsp](commands.tsp) | Схемы всех межоператорских команд к мастеру (`ReportCollateralStatusCommand`, `SubmitBidCommand`, `ReleaseCollateralLockCommand` и их ответы), а также локальных команд жизненного цикла мастера (`AnyMasterLifecycleCommand`) |
