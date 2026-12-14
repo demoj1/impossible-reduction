@@ -45,7 +45,7 @@ model AuctionCollateralStatusUpdatedPayload {
   party_operator: OperatorCode;
   collateral_lock_ref: string;
   collateral_status: CollateralStatus;
-  covered_min_bid_price?: MoneyTiyin;
+  covered_min_bid_price?: Money;
   updated_at: utcDateTime;
 }
 
@@ -60,7 +60,7 @@ model AuctionBiddingStartedPayload {
   bidding_starts_at: utcDateTime;
   scheduled_ends_at: utcDateTime;
   effective_ends_at: utcDateTime;
-  start_price: MoneyTiyin;
+  start_price: PriceMoney;
 }
 
 @doc("Событие: начался период торгов, открыт приём ставок SubmitBidCommand.")
@@ -75,7 +75,7 @@ model AuctionBidAcceptedPayload {
   @doc("Принятая ставка с порядковым номером и обезличенным токеном участия (без раскрытия ИНН до completed).")
   bid: PublicBidEntry;
 
-  current_lowest_price: MoneyTiyin;
+  current_lowest_price: PriceMoney;
 
   @minValue(1)
   unique_bidders_count: int32;

@@ -16,9 +16,9 @@ scalar AuctionId extends string;
 @minLength(8)
 scalar IdempotencyKey extends string;
 
-@doc("Денежная сумма строго в тийинах (целое число int64 >= 0, 1 UZS = 100 тийинов; SRC-017).")
+@doc("Целое количество тийинов (int64 >= 0, 1 UZS = 100 тийинов; SRC-017).")
 @minValue(0)
-scalar MoneyTiyin extends int64;
+scalar Tiyin extends int64;
 
 @doc("Код позиции классификатора товаров, работ и услуг ЕНКТ / КТРУ (Q-008, Q-013).")
 @minLength(1)
@@ -27,6 +27,29 @@ scalar KtruCode extends string;
 @doc("Валюта специального аукциона.")
 enum CurrencyCode {
   UZS: "UZS",
+}
+
+@doc("Денежная сумма без налоговой разбивки: задатки, доп. задатки, сборы РКП, пороги и шаг (SRC-017).")
+model Money {
+  amount: Tiyin;
+  currency: CurrencyCode = CurrencyCode.UZS;
+}
+
+@doc("Ценовая сумма с разбивкой НДС в тийинах; инвариант: with_nds == without_nds + (nds_amount ?? 0) (SRC-017).")
+model PriceMoney {
+  currency: CurrencyCode = CurrencyCode.UZS;
+
+  @doc("Сумма без НДС в тийинах.")
+  without_nds: Tiyin;
+
+  @doc("Итоговая сумма с учётом НДС в тийинах (при nds_amount == null равна without_nds).")
+  with_nds: Tiyin;
+
+  @doc("Сумма НДС в тийинах; null — если операция или участник без НДС (неплательщик / освобождение).")
+  nds_amount: Tiyin | null;
+
+  @doc("Ставка НДС в процентах (например 12 или 0); null — если без НДС.")
+  nds_rate: decimal | null;
 }
 
 @doc("Срез организации или филиала в межоператорском обмене; одного ИНН недостаточно при филиалах (Q-010).")

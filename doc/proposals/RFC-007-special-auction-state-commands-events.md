@@ -113,7 +113,9 @@
 
 ## 4. Формат денег и обычные запросы чтения (`HTTPS GET`, без `Idempotency-Key`)
 
-По решению проекта ([SRC-017](../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md)) все цены, суммы ставок, сборов и задатков во всех командах, событиях и ответах чтения передаются строго в **тийинах** целым числом `int64` (`MoneyTiyin`, `1 UZS = 100 тийинов`).
+По решению проекта ([SRC-017](../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md)) все суммы передаются строго в **тийинах** (`Tiyin`, `int64 >= 0`, `1 UZS = 100 тийинов`) с разделением на два типа в [common.tsp](../integrations/platforms/schemas/common.tsp):
+- **`Money` (`{ amount, currency }`)** — суммы без налоговой разбивки: блокировки задатка 3 %, дополнительного задатка, сбора 0,5 %, порог покрытия `covered_min_bid_price`, триггер антидемпинга и минимальный шаг;
+- **`PriceMoney` (`{ currency, without_nds, with_nds, nds_amount, nds_rate }`)** — все цены позиций, стартовая цена, ставка участника, текущая наименьшая цена и финальная цена договора (`nds_amount` и `nds_rate` равны `null` для операций/участников без НДС; инвариант `with_nds == without_nds + (nds_amount ?? 0)`). База сравнения ставок мастером (`without_nds` или `with_nds`) фиксируется отдельно в [Q-001](../questions/Q-001-bid-authority.md).
 
 В соответствии с [ADR-008](../adr/ADR-008-command-event-read.md):
 

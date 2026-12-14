@@ -20,27 +20,26 @@ model AuctionItem {
   specification: string;
   unit_code: string;
   quantity: decimal;
-  unit_start_price: MoneyTiyin;
-  line_start_total: MoneyTiyin;
-  vat_percent?: decimal;
+  unit_start_price: PriceMoney;
+  line_start_total: PriceMoney;
   execution_place: string;
   execution_term: string;
-  current_unit_price?: MoneyTiyin;
+  current_unit_price?: PriceMoney;
 }
 
 @doc("Финансовые условия аукциона: стартовая цена, нормативы сбора и задатка, порог антидемпинга (NC-010#N1, N5-N7, N11).")
 model AuctionFinancialTerms {
   currency: CurrencyCode = CurrencyCode.UZS;
-  start_price: MoneyTiyin;
+  start_price: PriceMoney;
   operator_fee_percent: decimal = 0.5;
   base_collateral_percent: decimal = 3.0;
   anti_dumping_discount_percent: decimal = 20.0;
 
-  @doc("Цена (80 % от start_price), при достижении или снижении ниже которой требуется дополнительный задаток (NC-010#N7).")
-  anti_dumping_trigger_price: MoneyTiyin;
+  @doc("Пороговая сумма (80 % от start_price), при достижении или снижении ниже которой требуется дополнительный задаток (NC-010#N7).")
+  anti_dumping_trigger_price: Money;
 
   @doc("Опциональный минимальный шаг снижения цены, если он будет установлен регламентом (NC-009#N11, Q-001).")
-  min_step_amount?: MoneyTiyin;
+  min_step_amount?: Money;
 }
 
 @doc("Расписание и таймеры проведения специального аукциона (NC-008#N5, NC-008#N6, Q-019).")
@@ -74,7 +73,7 @@ model PublicBidEntry {
   @minValue(1)
   sequence_no: int32;
 
-  bid_amount: MoneyTiyin;
+  bid_amount: PriceMoney;
   discount_percent: decimal;
 
   @doc("Момент регистрации предложения в системе мастера, определяющий приоритет (NC-009#N7, NC-009#N9).")
@@ -97,7 +96,7 @@ model ParticipantOutcome {
   participant: OrganizationRef;
   participant_operator: OperatorCode;
   best_bid_id: string;
-  best_bid_amount: MoneyTiyin;
+  best_bid_amount: PriceMoney;
   is_winner: boolean;
   is_runner_up: boolean;
   collateral_action: CollateralReleaseAction;
@@ -117,7 +116,7 @@ model AuctionResult {
   winner?: OrganizationRef;
   winner_operator?: OperatorCode;
   winning_bid_id?: string;
-  final_price?: MoneyTiyin;
+  final_price?: PriceMoney;
   runner_up?: OrganizationRef;
   runner_up_operator?: OperatorCode;
   failure_reason?: AuctionFailureReason;
@@ -152,7 +151,7 @@ model SpecialAuction {
   schedule: AuctionSchedule;
 
   @doc("Текущая наименьшая принятая цена; до первой ставки отсутствует, равна лучшей ставке в ходе торгов (PPT-bidding-current-price-shared).")
-  current_lowest_price?: MoneyTiyin;
+  current_lowest_price?: PriceMoney;
 
   leading_bid?: PublicBidEntry;
 
@@ -178,8 +177,8 @@ model SpecialAuctionListItem {
   customer: OrganizationRef;
   title: string;
   ktru_codes: KtruCode[];
-  start_price: MoneyTiyin;
-  current_lowest_price?: MoneyTiyin;
+  start_price: PriceMoney;
+  current_lowest_price?: PriceMoney;
   bidding_starts_at: utcDateTime;
   effective_ends_at: utcDateTime;
   unique_bidders_count: int32;

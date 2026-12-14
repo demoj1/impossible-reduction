@@ -12,12 +12,12 @@ model ReportCollateralStatusPayload {
   shortlist_admission_ref: string;
   collateral_lock_ref: string;
   collateral_status: CollateralStatus.locked | CollateralStatus.additional_locked;
-  locked_fee_amount: MoneyTiyin;
-  locked_base_collateral_amount: MoneyTiyin;
-  locked_additional_collateral_amount?: MoneyTiyin;
+  locked_fee_amount: Money;
+  locked_base_collateral_amount: Money;
+  locked_additional_collateral_amount?: Money;
 
-  @doc("Минимальная цена ставки, которую покрывает заблокированный базовый и дополнительный задаток (NC-010#N7, N11).")
-  covered_min_bid_price: MoneyTiyin;
+  @doc("Минимальный порог цены ставки, который покрывает заблокированный базовый и дополнительный задаток (NC-010#N7, N11).")
+  covered_min_bid_price: Money;
 
   locked_at: utcDateTime;
 }
@@ -31,7 +31,7 @@ model ReportCollateralStatusResult {
   auction_id: AuctionId;
   collateral_lock_ref: string;
   accepted: boolean;
-  covered_min_bid_price: MoneyTiyin;
+  covered_min_bid_price: Money;
   recorded_at_master: utcDateTime;
 }
 
@@ -40,8 +40,8 @@ model BidItemPrice {
   @minValue(1)
   item_id: int32;
 
-  unit_price: MoneyTiyin;
-  line_total: MoneyTiyin;
+  unit_price: PriceMoney;
+  line_total: PriceMoney;
 }
 
 @doc("Данные команды подачи ценового предложения участника через его оператора мастеру (доступна только в статусе bidding; NC-009#N4-N6).")
@@ -59,13 +59,13 @@ model SubmitBidPayload {
   @doc("Ссылка на активную блокировку задатка (и доп. задатка при скидке >= 20 %) у оператора участника (NC-010#N6, N7, Q-002).")
   collateral_lock_ref: string;
 
-  @doc("Общая предложенная цена по аукциону, ниже прежней цены участника и текущей наименьшей цены (NC-009#N4, N5).")
-  bid_amount: MoneyTiyin;
+  @doc("Общая предложенная цена по аукциону с разбивкой НДС участника, ниже прежней цены участника и текущей наименьшей цены (NC-009#N4, N5, Q-001).")
+  bid_amount: PriceMoney;
 
   item_prices?: BidItemPrice[];
 
   @doc("Опциональная ожидаемая текущая цена для защиты от гонки при одновременном снижении.")
-  expected_current_lowest_price?: MoneyTiyin;
+  expected_current_lowest_price?: PriceMoney;
 
   submitted_at_operator: utcDateTime;
   participant_signature: ParticipantSignature;
