@@ -78,7 +78,7 @@
 3. **Строка таблицы `(participant, ktru_code)` и явный `has_empty_base` (дефекты № 4 и № 6):**
    - Каждая строка `ParticipantCodeRatingRow` идентифицируется парой `(participant.inn, ktru_code)` и содержит детализацию `k1..k4: CriterionScoreDetail` (`numerator`, `denominator`, `has_empty_base`, `percentage: decimal | null`, `points`) + `total_score` (`0..100`) и `rating_band` (`score_60_plus | score_40_59 | below_40`).
 4. **Передача `table_sha256` вместе с `result_table_url` и `calculation_rules_version` (дефект № 2):**
-   - В команде `SubmitRatingChecksumCommand` до `04:00` оператор передаёт `table_sha256` и неизменяемый `result_table_url` (`GET /v1/rating/days/{ratingDay}/table`), чтобы `special_portal` мог забрать и проверить по `SHA-256` реальную таблицу большинства при исходе `3 : 1` и раздать её всем к `06:00`.
+   - В команде `SubmitRatingChecksumCommand` (`submitRatingChecksum` в [main.tsp](../integrations/platforms/schemas/main.tsp)) до `04:00` оператор передаёт `table_sha256` и неизменяемый `result_table_url` (операция `getDailyRatingTable`), чтобы `special_portal` мог забрать и проверить по `SHA-256` реальную таблицу большинства при исходе `3 : 1` и раздать её всем к `06:00`.
 
 ### 3.2. Статусы суточного цикла (`RatingDayStatus`) и исходы сверки (`RatingReconciliationOutcome`)
 
@@ -92,7 +92,7 @@
 
 ## 4. Сводный каталог событий и запросов чтения
 
-### 4.1. Вебхук-события исполнения договоров (`POST /v1/webhooks/execution-events`)
+### 4.1. Вебхук-события исполнения договоров (`receiveExecutionEvent` в [main.tsp](../integrations/platforms/schemas/main.tsp))
 
 | Событие (TypeSpec-модель) | `type` | Отправитель | Назначение |
 |---|---|---|---|
@@ -106,7 +106,7 @@
 | `ContractDisputeResolvedEvent` | `contract.dispute_resolved` | `recording_operator` | Новая запись (`replaces_operation_id`): спор разрешён судом или Агентством, `is_disputed = false`, установлена итоговая сторона причины ([NC-011#N14](../../concepts/nc-011-contract-execution.md#N14)) |
 | `ExecutionRecordErrorResolvedEvent` | `contract.execution_error_resolved` | `recording_operator` | Ответ за 5 р.д. на обращение участника об ошибке в записи исполнения ([NC-006#N14](../../concepts/nc-006-rating-reconciliation.md#N14)) |
 
-### 4.2. Команды и вебхук-события ночного рейтинга (`POST /v1/webhooks/rating-events`)
+### 4.2. Команды и вебхук-события ночного рейтинга (`submitRatingChecksum`, `receiveRatingEvent` в [main.tsp](../integrations/platforms/schemas/main.tsp))
 
 | Модель | Вид и `type` | Кто → Кому | Окно суточного цикла |
 |---|---|---|---|
@@ -117,10 +117,10 @@
 
 ### 4.3. Запросы обычного чтения (`HTTPS GET`)
 
-- `GET /v1/contracts` и `GET /v1/contracts/{contractId}` — чтение карточек и фактов исполнения договоров у `recording_operator` для ЛК участника и проверки расхождений ([NC-006#N12](../../concepts/nc-006-rating-reconciliation.md#N12), [PPT-rating-fact-traceability](../requirements/preproject/PPT-rating-fact-traceability.md));
-- `GET /v1/rating/days/{ratingDay}/operator-metrics/{operatorCode}` — чтение суточного пакета сводных счётчиков оператора;
-- `GET /v1/rating/days/{ratingDay}/table` — чтение рассчитанной канонической таблицы результатов (у оператора при сверке и на `special_portal` для действующего итога);
-- `GET /v1/rating/days/{ratingDay}/reconciliation` и `GET /v1/rating/participants/{inn}` — чтение протокола сверки дня и действующих баллов участника по кодам КТРУ.
+- `listContracts` и `getContract` ([main.tsp](../integrations/platforms/schemas/main.tsp)) — чтение карточек и фактов исполнения договоров у `recording_operator` для ЛК участника и проверки расхождений ([NC-006#N12](../../concepts/nc-006-rating-reconciliation.md#N12), [PPT-rating-fact-traceability](../requirements/preproject/PPT-rating-fact-traceability.md));
+- `getOperatorDailyMetrics` — чтение суточного пакета сводных счётчиков оператора;
+- `getDailyRatingTable` — чтение рассчитанной канонической таблицы результатов (у оператора при сверке и на `special_portal` для действующего итога);
+- `getDailyRatingReconciliation` и `getParticipantActiveRatings` — чтение протокола сверки дня и действующих баллов участника по кодам КТРУ.
 
 ---
 

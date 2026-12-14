@@ -15,33 +15,33 @@ sequenceDiagram
   participant P as Спецпортал (special_portal)
 
   Note over M,P: ДЕНЬ: фиксация событий договоров в день наступления (NC-011)
-  M->>E: POST /v1/webhooks/execution-events (contract.concluded, PriceMoney в тийинах)
-  M->>E: POST /v1/webhooks/execution-events (contract.completed -> разблокировать задаток победителя!)
-  M->>E: POST /v1/webhooks/execution-events (contract.terminated, fault_party=participant)
-  E->>M: POST /v1/contracts/{id}/commands/termination-explanation (<= 5 р.д., не согласен)
-  M->>P: POST /v1/webhooks/execution-events (contract.dispute_marked, is_disputed=true -> не входит в K3)
+  M->>E: receiveExecutionEvent (contract.concluded, PriceMoney в тийинах)
+  M->>E: receiveExecutionEvent (contract.completed -> разблокировать задаток победителя!)
+  M->>E: receiveExecutionEvent (contract.terminated, fault_party=participant)
+  E->>M: submitTerminationExplanation (<= 5 р.д., не согласен)
+  M->>P: receiveExecutionEvent (contract.dispute_marked, is_disputed=true -> не входит в K3)
 
   Note over M,P: НОЧЬ (00:00 - 06:00): независимый расчёт и хеш-сверка рейтинга (NC-005, NC-006)
   par 1. До 02:00 — операторы рассылают явные счётчики за 24 мес.
-    M->>P: POST /v1/webhooks/rating-events (rating.daily_metrics_published)
-    E->>P: POST /v1/webhooks/rating-events (rating.daily_metrics_published)
+    M->>P: receiveRatingEvent (rating.daily_metrics_published)
+    E->>P: receiveRatingEvent (rating.daily_metrics_published)
     O->>P: (допустим, cooperation опоздал к 02:00)
   end
 
   par 2. Сразу после 02:00 — Спецпортал фиксирует единый манифест 4 входов дня
-    P->>M: POST /v1/webhooks/rating-events (rating.input_manifest_locked: cooperation -> previous_day_fallback)
-    P->>E: POST /v1/webhooks/rating-events (rating.input_manifest_locked: cooperation -> previous_day_fallback)
+    P->>M: receiveRatingEvent (rating.input_manifest_locked: cooperation -> previous_day_fallback)
+    P->>E: receiveRatingEvent (rating.input_manifest_locked: cooperation -> previous_day_fallback)
   end
 
   par 3. До 04:00 — все 4 оператора считают таблицу (participant x ktru_code) и шлют хеш + URL
-    M->>P: POST /v1/rating/days/{day}/commands/checksums (table_sha256, result_table_url)
-    E->>P: POST /v1/rating/days/{day}/commands/checksums (table_sha256, result_table_url)
+    M->>P: submitRatingChecksum (table_sha256, result_table_url)
+    E->>P: submitRatingChecksum (table_sha256, result_table_url)
   end
 
   Note over P: 4. До 05:00 — Спецпортал сверяет хеши (4/4 | большинство 3/4 | откат на вчера)
   par 5. К 06:00 — рассылка вердикта сверки и публикация рейтинга с 06:00
-    P->>M: POST /v1/webhooks/rating-events (rating.reconciliation_completed)
-    P->>E: POST /v1/webhooks/rating-events (rating.reconciliation_completed)
+    P->>M: receiveRatingEvent (rating.reconciliation_completed)
+    P->>E: receiveRatingEvent (rating.reconciliation_completed)
   end
 ```
 
@@ -52,9 +52,9 @@ sequenceDiagram
 1. **Заключение и полное исполнение договора ([NC-011#N5](../../../concepts/nc-011-contract-execution.md#N5), [NC-011#N9](../../../concepts/nc-011-contract-execution.md#N9)):** когда договор исполнен, `recording_operator` (`hayotbirja`) рассылает `contract.completed` с `collateral_release_eligible: true`. Для площадки победителя (`ebirja`) это официальный триггер разблокировать его 3 % задатка ([NC-010#N9](../../../concepts/nc-010-fees-collateral.md#N9), [PPT-collateral-release-trigger](../../requirements/preproject/PPT-collateral-release-trigger.md)), а для всех площадок — факт в копилку `K1` и `K2`.
 2. **Расторжение и флаг «спорная» ([NC-011#N10](../../../concepts/nc-011-contract-execution.md#N10)–[NC-011#N14](../../../concepts/nc-011-contract-execution.md#N14), [PPT-execution-dispute-flag](../../requirements/preproject/PPT-execution-dispute-flag.md)):** если заказчик указал вину участника (`fault_party: "participant"`), у участника есть 5 рабочих дней на пояснение. Если стороны не пришли к согласию, выпускается новая запись (`replaces_operation_id`) с `is_disputed: true` — и пока суд или Агентство не разрешат спор новой записью `contract.dispute_resolved`, этот договор **не попадает в числитель `K3`**.
 
-### Пример вебхука полного исполнения договора (`POST /v1/webhooks/execution-events`)
+### Пример вебхука полного исполнения договора (`receiveExecutionEvent`)
 
-*(Вебхуки передаются без `Idempotency-Key` — дедупликация и порядок по `(entity_id, state_version)`, [RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md).)*
+*(Точный HTTP-путь операции см. в [schemas/main.tsp](schemas/main.tsp). Вебхуки передаются без `Idempotency-Key` — дедупликация и порядок по `(entity_id, state_version)`, [RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md).)*
 
 ```json
 {
@@ -261,7 +261,7 @@ sequenceDiagram
 
 ## 4. Ночь, шаг 3 (до `04:00`): отправка контрольной суммы и ссылки на таблицу
 
-Каждый оператор считает по 4 пакетам манифеста каноническую таблицу строк `(participant, ktru_code)` и отправляет на `special_portal` команду `POST /v1/rating/days/2027-02-09/commands/checksums`:
+Каждый оператор считает по 4 пакетам манифеста каноническую таблицу строк `(participant, ktru_code)` и отправляет на `special_portal` команду `submitRatingChecksum` (`SubmitRatingChecksumCommand` для `ratingDay = 2027-02-09`, HTTP-путь см. в [schemas/main.tsp](schemas/main.tsp)):
 
 Заголовок HTTP: `Idempotency-Key: cmd-hb-checksum-2027-02-09`
 

@@ -2,7 +2,7 @@
 
 Роль в архитектуре: локальные базы договоров всех 4 операторов, реплицируемые в общий обмен\
 Данные на общем проводе: `known` — `ContractRecord`, `WinnerContractRefusalRecord` и ночной пакет `DailyOperatorMetricsPackage` в [execution-and-rating.tsp](../platforms/schemas/execution-and-rating.tsp) ([RFC-009](../../proposals/RFC-009-contract-execution-and-nightly-rating.md))\
-Транспорт: прямой HTTPS (`POST /v1/webhooks/execution-events` в день события + `POST /v1/webhooks/rating-events` до `02:00` + `GET /v1/contracts`)
+Транспорт: прямой HTTPS — вебхуки `receiveExecutionEvent` (в день события) и `receiveRatingEvent` (до `02:00`), чтение `listContracts` / `getContract` ([main.tsp](../platforms/schemas/main.tsp))
 
 ## Потоки данных в целевой модели
 

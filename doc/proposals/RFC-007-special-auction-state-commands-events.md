@@ -96,9 +96,9 @@
 
 В соответствии с [ADR-008](../adr/ADR-008-command-event-read.md):
 
-- `GET /v1/auctions` — каталог объявленных аукционов мастера с фильтрацией по статусу, коду КТРУ и пагинацией;
-- `GET /v1/auctions/{auctionId}` — актуальный снимок `SpecialAuction` с текущим `state_version` (для прямого чтения по [RFC-001](RFC-001-auction-state.md) и восстановления после пропуска вебхуков);
-- `GET /v1/auctions/{auctionId}/bids` — обезличенная лента принятых ставок во время `bidding` и раскрытая — после `completed`;
+- `listAuctions` ([main.tsp](../integrations/platforms/schemas/main.tsp)) — каталог объявленных аукционов мастера с фильтрацией по статусу, коду КТРУ и пагинацией;
+- `getAuction` — актуальный снимок `SpecialAuction` с текущим `state_version` (для прямого чтения по [RFC-001](RFC-001-auction-state.md) и восстановления после пропуска вебхуков);
+- `listAuctionBids` — обезличенная лента принятых ставок во время `bidding` и раскрытая — после `completed`;
 - Повтор синхронного `POST` команды с тем же `Idempotency-Key` возвращает сохранённый `CommandResponse` из `command_results` ([RFC-011](RFC-011-idempotency-header-and-state-version.md)).
 
 ## 5. Связь с открытыми вопросами (что схема параметризует, но не закрывает сама)

@@ -92,7 +92,9 @@
 | `SubmitCommissionOperatorNoteCommand` | `commission.submit_operator_note` | Оператор → `special_portal` | Сессия комиссии в `open_for_notes` (`<= 3` р.д.) | Внесение представителем оператора дополнительной справки или заключения в кабинет комиссии по пункту повестки `участник × ktru_code` ([NC-007#N18](../../concepts/nc-007-short-list-commission.md#N18), [NC-007#N19](../../concepts/nc-007-short-list-commission.md#N19)) |
 | `SubmitShortListAppealCommand` *(кандидат `?`, [Q-005](../questions/Q-005-sources.md))* | `short_list.submit_appeal` | Оператор участника → `special_portal` | После `commission.decision_published` | Подача подписанного участником (`ParticipantSignature`) возражения на решение комиссии ([NC-007#N33](../../concepts/nc-007-short-list-commission.md#N33); сроки и основания зависят от отсутствующего приложения 7 — [Q-005](../questions/Q-005-sources.md)) |
 
-## 4. Каталог вебхук-событий (`POST /v1/webhooks/prequalification-events`)
+## 4. Каталог вебхук-событий (`receivePrequalificationEvent`)
+
+*(Точный HTTP-путь вебхука и всех операций ниже задан единожды в [schemas/main.tsp](../integrations/platforms/schemas/main.tsp).)*
 
 События Long list подписываются ведущим оператором (`EventEnvelope` с `OperatorSignature`, [PPT-exchange-creator-signature](../requirements/preproject/PPT-exchange-creator-signature.md)) и рассылаются трём остальным операторам и на `special_portal`. События комиссии и Short list подписываются специальным порталом (`PortalEventEnvelope` с `PortalSignature`, а решения комиссии — также ЭЦП председателя `OfficialSignature` по [NC-007#N29](../../concepts/nc-007-short-list-commission.md#N29)) и рассылаются всем четырём операторам.
 
@@ -112,14 +114,14 @@
 
 По [ADR-008](../adr/ADR-008-command-event-read.md) для сверки и догоняющего чтения после пропуска вебхуков предусмотрены:
 
-- **На ведущем операторе (`LeadingOperatorLongListReadApi`):**
-  - `GET /v1/long-list` — список записей Long list ведущего оператора (фильтры `participant_status`, `ktru_code`, `inn`);
-  - `GET /v1/long-list/statuses` — формальное описание статусов `LongListStatusDescriptor[]`;
-  - `GET /v1/long-list/{longListId}` — актуальный снимок `LongListRecord` с `state_version`;
-  - `GET /v1/long-list/{longListId}/history` — полная неизменяемая история операций записи для аудита и передачи при смене ведущего оператора ([NC-004#N15](../../concepts/nc-004-long-list.md#N15), [PPT-long-list-record-history](../requirements/preproject/PPT-long-list-record-history.md)).
-- **На специальном информационном портале (`SpecialPortalPrequalificationReadApi`):**
-  - `GET /v1/commission/sessions` и `GET /v1/commission/sessions/{sessionId}` — повестка, сроки и опубликованные решения сессии комиссии;
-  - `GET /v1/short-list`, `GET /v1/short-list/statuses` и `GET /v1/short-list/{admissionId}` — актуальный реестр и снимок записей допуска `ShortListAdmission` в разрезе `участник × ktru_code`.
+- **На ведущем операторе (`LeadingOperatorLongListReadApi`, [schemas/main.tsp](../integrations/platforms/schemas/main.tsp)):**
+  - `listLongListRecords` — список записей Long list ведущего оператора (фильтры `participant_status`, `ktru_code`, `inn`);
+  - `listLongListStatuses` — формальное описание статусов `LongListStatusDescriptor[]`;
+  - `getLongListRecord` — актуальный снимок `LongListRecord` с `state_version`;
+  - `getLongListHistory` — полная неизменяемая история операций записи для аудита и передачи при смене ведущего оператора ([NC-004#N15](../../concepts/nc-004-long-list.md#N15), [PPT-long-list-record-history](../requirements/preproject/PPT-long-list-record-history.md)).
+- **На специальном информационном портале (`SpecialPortalPrequalificationReadApi`, [schemas/main.tsp](../integrations/platforms/schemas/main.tsp)):**
+  - `listCommissionSessions` и `getCommissionSession` — повестка, сроки и опубликованные решения сессии комиссии;
+  - `listShortListAdmissions`, `listShortListStatuses` и `getShortListAdmission` — актуальный реестр и снимок записей допуска `ShortListAdmission` в разрезе `участник × ktru_code`.
 
 ## 6. Связь с открытыми вопросами
 

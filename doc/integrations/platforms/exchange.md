@@ -11,7 +11,7 @@
 | Событие (вебхук) | `HTTPS POST` получателю **без `Idempotency-Key`** | Пара `(entity_id, state_version)` (`<= local` → `stale_ignored`, `> local + 1` → `GET`) | Ставка принята, аукцион завершён (`200 OK` с `WebhookAck`) |
 | Обычный запрос чтения | `HTTPS GET` | Идемпотентен по природе HTTP | Получить снимок аукциона, Long list, Short list, рейтинга |
 
-Никаких асинхронных `202 Accepted`, статусов `accepted/processing` и отдельного `GET /v1/operations/{key}` нет: при непонятном исходе (таймаут, обрыв, `5xx`) отправитель просто повторяет тот же `POST` с тем же `Idempotency-Key` ([RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md)).
+Никаких асинхронных `202 Accepted`, статусов `accepted/processing` и отдельного чтения статуса операции по ключу нет: при непонятном исходе (таймаут, обрыв, `5xx`) отправитель просто повторяет тот же `POST` с тем же `Idempotency-Key` ([RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md)).
 
 ## Конверт команды и события ([common.tsp](schemas/common.tsp))
 
@@ -36,14 +36,14 @@
 
 ## Доставка, ретраи и восстановление ([RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md))
 
-1. **Команды (`POST .../commands/*`):**
+1. **Команды (`*CommandApi` в [main.tsp](schemas/main.tsp)):**
    - Отправитель сохраняет команду со стабильным `Idempotency-Key` в `outbox` и делает синхронный `HTTPS POST`.
    - Получатель в одной БД-транзакции проверяет `command_results(idempotency_key PK, body_sha256, status_code, response_json, created_at)`:
      - ключ уже был с тем же `body_sha256` → возвращает прежний `status_code` и `response_json` (`200` или `422`);
      - ключ уже был с другим `body_sha256` → возвращает `409 Conflict`;
      - новый ключ → выполняет команду, сохраняет ответ в `command_results` (срок хранения — **30 дней**) и отдаёт его синхронно.
    - На таймаут / разрыв сети / `429` / `5xx` отправитель повторяет **тот же `POST` с тем же `Idempotency-Key`** (до **24 часов**; для ставок — пока торги идут). На `400`, `401`, `403`, `409`, `422` ретраев нет.
-2. **Вебхуки событий (`POST /v1/webhooks/*-events`):**
+2. **Вебхуки событий (`OperatorEventWebhookApi` в [main.tsp](schemas/main.tsp)):**
    - Отправитель сохраняет событие в `outbox` и доставляет его каждому получателю независимо до получения `200 OK` (`WebhookAck`).
    - Получатель сверяет `event.state_version` со своей локальной `local_version` по `entity_id`:
      - `<= local_version` → игнорирует (`stale_ignored`, `200 OK`);
@@ -53,7 +53,7 @@
 
 ## Сценарий потери ответа на ставку
 
-`ebirja` отправляет ставку `POST /v1/auctions/uzex:100/commands/bids` с заголовком `Idempotency-Key: cmd-eb-77`. Мастер `uzex` применяет ставку и в той же транзакции сохраняет ответ в `command_results`, но TCP-соединение рвётся. `ebirja` повторяет **тот же `POST` с тем же `Idempotency-Key: cmd-eb-77`** — `uzex` возвращает сохранённый `200 OK` `CommandResponse<SubmitBidResult>`, второй ставки не возникает.
+`ebirja` отправляет ставку операцией `submitBid` ([main.tsp](schemas/main.tsp)) с заголовком `Idempotency-Key: cmd-eb-77`. Мастер `uzex` применяет ставку и в той же транзакции сохраняет ответ в `command_results`, но TCP-соединение рвётся. `ebirja` повторяет **тот же `POST` с тем же `Idempotency-Key: cmd-eb-77`** — `uzex` возвращает сохранённый `200 OK` `CommandResponse<SubmitBidResult>`, второй ставки не возникает.
 
 Событие `auction.bid_accepted` (`state_version = 11`) мастер рассылает всем операторам вебхуком без `Idempotency-Key`; каждый получатель применяет его ровно один раз по `state_version`.
 

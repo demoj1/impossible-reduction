@@ -21,38 +21,38 @@ sequenceDiagram
 
   Note over S,L: Внутренняя проверка анкеты у ведущего оператора <= 5 р.д.<br/>(ст. 36 ЗРУ-684 + лицензии, кадры и техника по кодам КТРУ)
   par 1. Публикация записи Long list в общий обмен
-    L->>H: POST /v1/webhooks/prequalification-events (long_list.record_published, v1)
-    L->>P: POST /v1/webhooks/prequalification-events (long_list.record_published, v1)
+    L->>H: receivePrequalificationEvent (long_list.record_published, v1)
+    L->>P: receivePrequalificationEvent (long_list.record_published, v1)
   end
 
   Note over L,H: 2. Сообщение другого оператора об ошибке в записи и ответ <= 3 р.д.
-  H->>L: POST /v1/long-list/{id}/commands/issues (ReportLongListIssueCommand)
+  H->>L: reportLongListIssue (ReportLongListIssueCommand)
   L-->>H: 200 OK CommandResponse (issue_id, response_due_at)
-  L->>P: POST /v1/webhooks/prequalification-events (long_list.issue_reported)
-  L->>H: POST /v1/webhooks/prequalification-events (long_list.record_updated, replaces_operation_id)
-  L->>H: POST /v1/webhooks/prequalification-events (long_list.issue_resolved, corrected)
+  L->>P: receivePrequalificationEvent (long_list.issue_reported)
+  L->>H: receivePrequalificationEvent (long_list.record_updated, replaces_operation_id)
+  L->>H: receivePrequalificationEvent (long_list.issue_resolved, corrected)
 
   Note over P,H: 3. Ежемесячная сессия комиссии на Спецпортале (1-й р.д. месяца)
   par Открытие сессии комиссии (3 р.д. на справки, 5 р.д. на голосование)
-    P->>L: POST /v1/webhooks/prequalification-events (commission.session_opened)
-    P->>H: POST /v1/webhooks/prequalification-events (commission.session_opened)
+    P->>L: receivePrequalificationEvent (commission.session_opened)
+    P->>H: receivePrequalificationEvent (commission.session_opened)
   end
-  L->>P: POST /v1/commission/sessions/{sid}/commands/operator-notes (<= 3 р.д.)
+  L->>P: submitCommissionOperatorNote (<= 3 р.д.)
   P-->>L: 200 OK CommandResponse
   Note over P: Члены комиссии голосуют с ЭЦП в кабинете портала <= 5 р.д.<br/>(или срабатывает правило автоисхода 60+ / переноса 40-59)
   par 4. Публикация решения комиссии и допуска Short list
-    P->>L: POST /v1/webhooks/prequalification-events (commission.decision_published)
-    P->>H: POST /v1/webhooks/prequalification-events (commission.decision_published)
-    P->>L: POST /v1/webhooks/prequalification-events (short_list.admission_updated, active)
-    P->>H: POST /v1/webhooks/prequalification-events (short_list.admission_updated, active)
+    P->>L: receivePrequalificationEvent (commission.decision_published)
+    P->>H: receivePrequalificationEvent (commission.decision_published)
+    P->>L: receivePrequalificationEvent (short_list.admission_updated, active)
+    P->>H: receivePrequalificationEvent (short_list.admission_updated, active)
   end
 
   Note over S,H: 5. Смена ведущего оператора (ebirja -> hayotbirja) с полной историей
   S->>H: Заявление о переходе + ЭЦП участника
-  H->>L: POST /v1/long-list/{id}/commands/transfer (RequestLeadingOperatorTransferCommand)
+  H->>L: requestLeadingOperatorTransfer (RequestLeadingOperatorTransferCommand)
   L-->>H: 200 OK CommandResponse (history_url, new_state_version)
-  H->>L: GET /v1/long-list/{id}/history
-  L->>P: POST /v1/webhooks/prequalification-events (long_list.leading_operator_transferred)
+  H->>L: getLongListHistory
+  L->>P: receivePrequalificationEvent (long_list.leading_operator_transferred)
 ```
 
 ---
@@ -65,9 +65,9 @@ sequenceDiagram
   - `participant_status` — общий статус организации по результатам ежедневной проверки четырёх оснований ст. 36 ([NC-004#N5](../../../concepts/nc-004-long-list.md#N5), [NC-004#N12](../../../concepts/nc-004-long-list.md#N12));
   - `code_qualifications[].code_status` — отдельный статус по каждому коду КТРУ с подтверждёнными лицензиями, работниками и техникой и раздельными отметками проверок (`licenses_checked_at` — ежедневно, `resources_checked_at` — раз в полугодие; [NC-004#N6](../../../concepts/nc-004-long-list.md#N6), [NC-004#N12](../../../concepts/nc-004-long-list.md#N12)).
 
-### Пример вебхука включения в Long list (`POST /v1/webhooks/prequalification-events`)
+### Пример вебхука включения в Long list (`receivePrequalificationEvent`)
 
-*(Вебхуки передаются без `Idempotency-Key` — дедупликация и порядок по `(entity_id, state_version)`, [RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md).)*
+*(Точный HTTP-путь операции см. в [schemas/main.tsp](schemas/main.tsp). Вебхуки передаются без `Idempotency-Key` — дедупликация и порядок по `(entity_id, state_version)`, [RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md).)*
 
 ```json
 {
@@ -158,7 +158,9 @@ sequenceDiagram
 1. **Плановая смена статуса ведущим оператором:** если при ежедневной проверке ст. 36 обнаружилась налоговая задолженность, `ebirja` рассылает `long_list.status_changed` с `participant_status = "suspended"`. Если же истекла лицензия только по одному коду КТРУ, меняется лишь `code_status = "suspended"` у этого кода, а остальные направления поставщика остаются `active` ([SRC-018](../../../incoming/session/2026-12-14-prequalification-lists-design.md)).
 2. **Сообщение об ошибке от другого оператора ([NC-004#N13](../../../concepts/nc-004-long-list.md#N13), [PPT-long-list-error-report](../../requirements/preproject/PPT-long-list-error-report.md)):** допустим, `hayotbirja` обнаружила, что в записи указано неверное число аттестованных специалистов, и отправляет команду ведущему оператору:
 
-### Пример команды о неверных сведениях (`POST /v1/long-list/ebirja:ll-2027-00042/commands/issues`)
+### Пример команды о неверных сведениях (`reportLongListIssue`)
+
+*(Операция `reportLongListIssue` в [schemas/main.tsp](schemas/main.tsp), `longListId = ebirja:ll-2027-00042`.)*
 
 Заголовок HTTP: `Idempotency-Key: cmd-hb-ll-issue-0091`
 
@@ -206,7 +208,7 @@ sequenceDiagram
 
 В первый рабочий день месяца (или при полугодовом пересмотре, [NC-007#N16](../../../concepts/nc-007-short-list-commission.md#N16)) секретарь открывает сессию в кабинете комиссии на `special_portal`. Спецпортал автоматически включает в повестку кандидатов по рассчитанному рейтингу (`60+` и `40–59` баллов) и дела об исключении ([NC-007#N17](../../../concepts/nc-007-short-list-commission.md#N17)) и рассылает всем четырём операторам вебхук `commission.session_opened`:
 
-### Пример вебхука открытия сессии комиссии (`POST /v1/webhooks/prequalification-events`)
+### Пример вебхука открытия сессии комиссии (`receivePrequalificationEvent`)
 
 ```json
 {
@@ -260,7 +262,7 @@ sequenceDiagram
 
 ### Подача справки оператором в кабинет комиссии (`<= 3` рабочих дней, [NC-007#N19](../../../concepts/nc-007-short-list-commission.md#N19))
 
-Пока сессия в статусе `open_for_notes` (`now <= operator_notes_ends_at`), ведущий или любой другой оператор может передать на `special_portal` дополнительную справку/заключение по участнику (`POST /v1/commission/sessions/portal:cs-2027-02/commands/operator-notes`):
+Пока сессия в статусе `open_for_notes` (`now <= operator_notes_ends_at`), ведущий или любой другой оператор может передать на `special_portal` дополнительную справку/заключение по участнику (операция `submitCommissionOperatorNote` в [schemas/main.tsp](schemas/main.tsp) для `sessionId = portal:cs-2027-02`):
 
 Заголовок HTTP: `Idempotency-Key: cmd-eb-cs-note-2027-02-001`
 
@@ -421,15 +423,15 @@ sequenceDiagram
 Если поставщик решил перейти от `ebirja` к `hayotbirja` ([NC-004#N15](../../../concepts/nc-004-long-list.md#N15), [PPT-long-list-record-history](../../requirements/preproject/PPT-long-list-record-history.md), [Q-009](../../questions/Q-009-leading-operator.md)):
 
 1. Поставщик подписывает ЭЦП заявление о выборе нового ведущего оператора на `hayotbirja`.
-2. `hayotbirja` отправляет текущему ведущему оператору `ebirja` команду `POST /v1/long-list/ebirja:ll-2027-00042/commands/transfer` (`RequestLeadingOperatorTransferCommand`) с `ParticipantSignature`.
-3. `ebirja` проверяет подпись участника, закрывает свою запись в `leading_operator_history`, переключает `leading_operator` на `"hayotbirja"`, формирует снимок полной истории (`GET /v1/long-list/ebirja:ll-2027-00042/history` с SHA-256) и рассылает всем операторам и на `special_portal` финальное событие от своего имени — `long_list.leading_operator_transferred`.
+2. `hayotbirja` отправляет текущему ведущему оператору `ebirja` команду `requestLeadingOperatorTransfer` (`RequestLeadingOperatorTransferCommand`, [schemas/main.tsp](schemas/main.tsp)) с `ParticipantSignature`.
+3. `ebirja` проверяет подпись участника, закрывает свою запись в `leading_operator_history`, переключает `leading_operator` на `"hayotbirja"`, формирует снимок полной истории (доступен через `getLongListHistory` с SHA-256) и рассылает всем операторам и на `special_portal` финальное событие от своего имени — `long_list.leading_operator_transferred`.
 4. Начиная со следующей версии `state_version`, единственным писателем этой записи `LongListRecord` становится `hayotbirja`, при этом глобальный `long_list_id` и накопленный допуск `ShortListAdmission` участника не теряются.
 
 ---
 
 ## 6. Чтение и восстановление состояния (`HTTPS GET`)
 
-Если оператор пропустил вебхук или сверяет витрину после сбоя ([ADR-008](../../adr/ADR-008-command-event-read.md)):
-- снимок записи Long list и её полная история читаются у текущего ведущего оператора: `GET /v1/long-list/{longListId}` и `GET /v1/long-list/{longListId}/history`;
-- актуальный допуск Short list и решения комиссии читаются на специальном портале: `GET /v1/short-list?inn=305112233&ktru_code=72.20.10.000-00001`, `GET /v1/short-list/{admissionId}` и `GET /v1/commission/sessions/{sessionId}`;
+Если оператор пропустил вебхук или сверяет витрину после сбоя ([ADR-008](../../adr/ADR-008-command-event-read.md); точные URL-пути см. в [schemas/main.tsp](schemas/main.tsp)):
+- снимок записи Long list и её полная история читаются у текущего ведущего оператора: `getLongListRecord` и `getLongListHistory`;
+- актуальный допуск Short list и решения комиссии читаются на специальном портале: `listShortListAdmissions` (с фильтрами `inn`, `ktru_code`), `getShortListAdmission` и `getCommissionSession`;
 - при непонятном исходе команды (таймаут / обрыв / `5xx`) просто повторяй исходный `POST` с тем же заголовком `Idempotency-Key` — вернётся сохранённый `CommandResponse` ([RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md)).

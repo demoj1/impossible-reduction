@@ -199,6 +199,30 @@ def check_registries_and_orphans(root: pathlib.Path, errors: list[str]) -> None:
             errors.append(f"{rel}: файл-сирота (нет ни одной ссылки по репозиторию)")
 
 
+ROUTE_DUP_RE = re.compile(
+    r"\b(?:GET|POST|PUT|DELETE|PATCH)\s+(?:https?://[^\s`)]+|\.{3})?(?:/v1/|/commands/|/webhooks/)[^\s`)\"']*"
+)
+
+
+def check_single_source_routes(
+    root: pathlib.Path, md_files: list[pathlib.Path], errors: list[str]
+) -> None:
+    """Единственный источник истины для HTTP-маршрутов /v1/... — schemas/main.tsp."""
+    for md in md_files:
+        rel = md.relative_to(root).as_posix()
+        # Оригиналы и исторические выжимки бесед неизменяемы (AGENTS.md)
+        if rel.startswith(("incoming/", "references/")):
+            continue
+        text = md.read_text(encoding="utf-8")
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            for m in ROUTE_DUP_RE.finditer(line):
+                errors.append(
+                    f"{rel}:{line_no}: дублирование HTTP-маршрута «{m.group(0)}» — "
+                    "единственный источник маршрутов: doc/integrations/platforms/schemas/main.tsp "
+                    "(ссылайся на имя операции TypeSpec, не копируй путь /v1/...)"
+                )
+
+
 def main() -> int:
     root = pathlib.Path(__file__).resolve().parent.parent
     md_files = iter_repo_files(root, ".md")
@@ -207,6 +231,7 @@ def main() -> int:
     check_repo_link_boundaries(root, md_files, errors)
     json_cnt, json_blocks_cnt, svg_cnt = check_json_and_svg(root, md_files, errors)
     check_adr005_homes(root, errors)
+    check_single_source_routes(root, md_files, errors)
     nc_cnt, nc_pts_cnt, ppt_cnt, vtr_cnt = check_concepts_ppt_vtr(root, errors)
     check_registries_and_orphans(root, errors)
 

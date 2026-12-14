@@ -25,7 +25,7 @@
 | [execution-and-rating.tsp](execution-and-rating.tsp) | Карточка договора `ContractRecord` (с `is_disputed` для исключения из `K3`), этапы, продление, отказ победителя `WinnerContractRefusalRecord`, раздельные счётчики `DailyOperatorMetricsPackage` (`02:00`), манифест входов `DailyRatingInputManifest`, таблица рейтинга `RatingResultTable` (`participant × ktru_code`, `CriterionScoreDetail` с `has_empty_base`) и протокол сверки `RatingReconciliationReport` |
 | [execution-and-rating-commands.tsp](execution-and-rating-commands.tsp) | Команды пояснения участника по расторжению (`SubmitTerminationExplanationCommand`, 5 р.д.), обращения об ошибке в записи исполнения (`ReportExecutionRecordErrorCommand`, 5 р.д.) и сдачи контрольной суммы рейтинга до `04:00` (`SubmitRatingChecksumCommand`) |
 | [execution-and-rating-events.tsp](execution-and-rating-events.tsp) | 9 вебхук-событий исполнения договоров (`AnyContractExecutionEvent`) и 3 вебхук-события ночного цикла рейтинга (`DailyOperatorMetricsPublishedEvent`, `DailyRatingInputManifestLockedEvent`, `RatingReconciliationCompletedEvent`, `AnyRatingEvent`) |
-| [main.tsp](main.tsp) | Все HTTP-интерфейсы чтения (`GET`), команд (`POST .../commands/...`) и 4 маршрута приёма вебхуков (`POST /v1/webhooks/{auction,prequalification,execution,rating}-events`) |
+| [main.tsp](main.tsp) | **Единственный источник истины всех HTTP-маршрутов** (`35` операций): интерфейсы чтения (`GET`), синхронные команды (`POST`) и 4 вебхука событий (`OperatorEventWebhookApi`) |
 | [package.json](package.json), [tspconfig.yaml](tspconfig.yaml) | Конфигурация компиляции TypeSpec в OpenAPI 3.0 |
 
 ## Проверка компиляции и ссылок
