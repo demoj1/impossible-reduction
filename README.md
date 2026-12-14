@@ -1,27 +1,62 @@
 # Distribution Trade System
 
-Проектирование распределённых «специальных аукционов»: четыре равноправных оператора закупочных площадок (`UZEX`, `EBIRJA`, `Hayotbirja`, `Cooperation`), мастерство площадки создания на конкретном аукционе ([ADR-007](doc/adr/ADR-007-auction-master.md)) и внешний специальный информационный портал (`special_portal`) для кабинета комиссии, Short list и сверки рейтингов ([Q-006](doc/questions/Q-006-admission-owner.md)).
+Здесь проектируется общий межоператорский протокол для **«специальных аукционов»** (83 вида работ и услуг для 21 крупного заказчика) между четырьмя равноправными площадками (**UZEX**, **EBIRJA**, **Hayotbirja**, **Cooperation**) и специальным информационным порталом (**`special_portal`**).
 
-Начни с [текущего состояния](doc/overview.md) и **[4 пачек RFC на подпись операторам](doc/proposals/signoff-packs.md)**. Правила ведения проекта — [AGENTS.md](AGENTS.md).
+Коротко о том, как это устроено в базовой версии (`v1`):
+- **Мастер аукциона** — та площадка, где заказчик создал закупку ([ADR-007](doc/adr/ADR-007-auction-master.md));
+- **Ведущий оператор Long list** — площадка, которую выбрал поставщик ([RFC-008](doc/proposals/RFC-008-prequalification-long-short-list.md));
+- **Комиссия, Short list и сверка рейтинга** — на `special_portal` ([Q-006](doc/questions/Q-006-admission-owner.md));
+- **Транспорт и данные** — прямой `HTTPS POST` (команды и вебхуки с `Idempotency-Key`) + `HTTPS GET` для чтения, все суммы строго в целых **тийинах** ([ADR-006](doc/adr/ADR-006-https-webhooks.md), [ADR-008](doc/adr/ADR-008-command-event-read.md), [ADR-009](doc/adr/ADR-009-money-envelopes-and-actors.md)).
 
-## Главные артефакты протокола
+> **Статус:** базовый каркас (`v1`) закреплён проектом и скомпилирован в TypeSpec/OpenAPI; позиции остальных операторов — `pending`, а проект постановления Кабмина ещё не утверждён.
 
-- **[Пачки RFC на подпись операторам](doc/proposals/signoff-packs.md)** и [реестр всех RFC](doc/proposals/README.md) — всё закреплённое проектом (`agreed`, `v1`), разложенное на 4 порции для согласования площадками.
-- **[Компилируемые TypeSpec / OpenAPI 3.0 схемы](doc/integrations/platforms/schemas/README.md)** (`36` HTTP-маршрутов, `212` схем) — формальный контракт обмена поверх HTTPS + вебхуков с `Idempotency-Key` и деньгами в тийинах.
-- **Сквозные руководства с диаграммами и JSON-примерами:**
-  - [Полный путь предотбора: Long list, комиссия и Short list](doc/integrations/platforms/prequalification-lifecycle.md) ([RFC-008](doc/proposals/RFC-008-prequalification-long-short-list.md));
-  - [Полный путь «специального аукциона»: от создания до закрытия](doc/integrations/platforms/auction-lifecycle.md) ([RFC-007](doc/proposals/RFC-007-special-auction-state-commands-events.md));
-  - [Полный путь исполнения договоров и ночной сверки рейтинга `02:00 / 04:00 / 06:00`](doc/integrations/platforms/rating-and-execution-lifecycle.md) ([RFC-009](doc/proposals/RFC-009-contract-execution-and-nightly-rating.md)).
-- **[Разбор 7 дефектов ночной хеш-сверки и методики `K1–K4`](doc/research/rating-reconciliation-critique.md)** — доказательные замечания с числовыми примерами для регулятора.
+---
 
-## База знаний и разделы
+## Где сейчас нужна ваша реакция
 
-- [Архитектурные решения ADR](doc/adr/README.md) и [открытые вопросы Q](doc/questions/README.md).
-- [Участники и порядок принятия решений](doc/participants.md).
-- [Входящие материалы](incoming/README.md) и [первичные источники с переводом](references/README.md).
-- [Концепты нормативки](concepts/README.md) (`185` пунктов разбора) и [ППТ — предпроектные требования](doc/requirements/preproject/README.md) (`29` выводов); [ВТР](doc/requirements/regulator/README.md) (`deprecated`) и [покрытие ПКМ](doc/requirements/regulator/coverage.md).
-- [Интеграции](doc/integrations/README.md), [форматы четырёх площадок](doc/integrations/platforms/README.md) и [сравнение действующего аукциона Hayotbirja со спецаукционом](doc/research/hayotbirja-vs-special-auction.md).
-- [Словарь](GLOSSARY.md), [предметная модель](doc/model/README.md) ([предотбор](doc/model/prequalification.md), [аукцион](doc/model/auction.md), [договоры и рейтинг](doc/model/contracts-and-rating.md)), [сценарии проверки](doc/scenarios/README.md), [разбор документов EBIRJA](doc/research/ebirja.md), [схемы](doc/diagrams/README.md) и [шаблоны](doc/templates/README.md).
-- Автопроверка всего репозитория (единый гейт перед коммитом и в GitHub Actions [.github/workflows/check.yml](.github/workflows/check.yml)): **`make check`** ([Makefile](Makefile)) — линтит все Markdown-ссылки и `#якоря` ([lychee.toml](lychee.toml)), форматирование и компиляцию TypeSpec (`tsp format --check` + `tsp compile --warn-as-error`), JSON-блоки, SVG, границы `ADR-005` и синхронность всех реестров ([scripts/lint_repo.py](scripts/lint_repo.py)).
+Если ты представляешь площадку (`UZEX`, `EBIRJA`, `Hayotbirja`, `Cooperation`) или подключился к работе — вот 4 конкретных места, где ждут подписи, данных или ответов:
 
-Это проектная документация. Решения проекта зафиксированы (`agreed`/`accepted`), позиции других операторов находятся в статусе `pending` до подписания пачек RFC, а проект постановления Кабмина ещё не утверждён.
+1. **Согласовать базовый протокол (4 пачки RFC на подпись)** — всё закреплённое разбито на 4 небольшие порции, чтобы не ревьюить монолит целиком: смотри матрицу статусов и ставь позицию в **[Пачках RFC на подпись](doc/proposals/signoff-packs.md)** (порядок — [participants.md](doc/participants.md)).
+2. **Закрыть открытые развилки (`18` вопросов `Q-*`)** — не блокируют подписание базового каркаса, но нужны до финального ТЗ: шаг и равные ставки ([Q-001](doc/questions/Q-001-bid-authority.md)), доп. задаток ([Q-002](doc/questions/Q-002-collateral.md)), формула рейтинга ([Q-004](doc/questions/Q-004-rating.md)), склейка филиалов ([Q-010](doc/questions/Q-010-company-matching.md)), хеширование ([Q-011](doc/questions/Q-011-hashing.md)), mTLS/таймауты ([Q-012](doc/questions/Q-012-operation-delivery.md)), договор между площадками ([Q-016](doc/questions/Q-016-contract-across-operators.md)) и остальные → **[реестр вопросов](doc/questions/README.md)**.
+3. **Добавить форматы своей площадки** — сейчас в репе есть срез Hayotbirja и разбор файлов EBIRJA; ждём форматы и маппинги от UZEX, EBIRJA и Cooperation → **[площадки](doc/integrations/platforms/README.md)**.
+4. **Совместно вынести регулятору пробелы проекта ПКМ:**
+   - [разбор 7 доказанных поломок ночной хеш-сверки и методики `K1–K4`](doc/research/rating-reconciliation-critique.md);
+   - отсутствующее приложение 7 ([Q-005](doc/questions/Q-005-sources.md)) и перечень кодов КТРУ из 83 видов ([Q-008](doc/questions/Q-008-allowed-ktru-codes.md));
+   - [гос. интеграции, которых сейчас нет](doc/integrations/README.md#3-чего-сейчас-нет-среди-внешних-интеграций-явные-пробелы) (лицензии на работы/услуги, кадры и техника, раздельные каналы долгов с суммами, судебный реестр банкротств).
+
+---
+
+## Что уже готово и как это читать
+
+Начни с **[текущего состояния](doc/overview.md)** и **[обзора предметной модели](doc/model/README.md)**, а дальше иди по нужному контуру — для каждого собраны рядом сущности, статусы, пошаговый разбор с примерами и формальные схемы:
+
+| Контур | Модель (сущности + статусы) | Сквозной гайд (диаграммы + JSON) | Контракт (TypeSpec) | RFC |
+|---|---|---|---|---|
+| **1. Предотбор** (Long list, комиссия, Short list) | [prequalification.md](doc/model/prequalification.md) | [prequalification-lifecycle.md](doc/integrations/platforms/prequalification-lifecycle.md) | [schemas/README.md](doc/integrations/platforms/schemas/README.md) | [RFC-008](doc/proposals/RFC-008-prequalification-long-short-list.md) |
+| **2. Специальный аукцион и задатки** | [auction.md](doc/model/auction.md) | [auction-lifecycle.md](doc/integrations/platforms/auction-lifecycle.md) | [schemas/README.md](doc/integrations/platforms/schemas/README.md) | [RFC-007](doc/proposals/RFC-007-special-auction-state-commands-events.md) |
+| **3. Договоры и ночной рейтинг `02/04/06`** | [contracts-and-rating.md](doc/model/contracts-and-rating.md) | [rating-and-execution-lifecycle.md](doc/integrations/platforms/rating-and-execution-lifecycle.md) | [schemas/README.md](doc/integrations/platforms/schemas/README.md) | [RFC-009](doc/proposals/RFC-009-contract-execution-and-nightly-rating.md) |
+
+Отдельно стоит посмотреть:
+- **[TypeSpec / OpenAPI 3.0 схемы](doc/integrations/platforms/schemas/README.md)** — `36` HTTP-маршрутов и `212` схем, готовый машиночитаемый контракт (базовый провод — [RFC-010](doc/proposals/RFC-010-money-envelopes-and-actors.md)).
+- **[Внешние интеграции и реальные пробелы](doc/integrations/README.md)** — какие гос. ИС и контуры подтверждены живыми (ГНК статус юрлица, сводный шлюз долгов АГЗ, ЕРНИ АГЗ, ЕНКТ, ЭЦП, РКП), а чего сейчас нет.
+- **[Сценарии проверки](doc/scenarios/README.md)** — разбор крайних случаев (исключение во время торгов, смена ведущего оператора, спорное расторжение, рассинхрон ночного рейтинга).
+
+---
+
+## Остальная база знаний
+
+- **Решения и вопросы:** [реестр RFC](doc/proposals/README.md), [архитектурные решения ADR](doc/adr/README.md), [открытые вопросы Q](doc/questions/README.md), [участники](doc/participants.md).
+- **Нормативка и требования:** [концепты нормы (`185` пунктов)](concepts/README.md), [предпроектные требования ППТ (`29`)](doc/requirements/preproject/README.md), [оригиналы и переводы](references/README.md), [входящие материалы](incoming/README.md), [покрытие ПКМ](doc/requirements/regulator/coverage.md), [архив ВТР](doc/requirements/regulator/README.md).
+- **Исследования и справка:** [сравнение аукциона Hayotbirja со спецаукционом](doc/research/hayotbirja-vs-special-auction.md), [разбор документов EBIRJA](doc/research/ebirja.md), [словарь терминов](GLOSSARY.md), [диаграммы](doc/diagrams/README.md), [шаблоны](doc/templates/README.md).
+
+---
+
+## Как вносить правки и проверять репозиторий
+
+Правила работы и дома знаний (`ADR-005`) описаны в [AGENTS.md](AGENTS.md). Перед коммитом обязательно прогони единый гейт (он же крутится в GitHub Actions [.github/workflows/check.yml](.github/workflows/check.yml)):
+
+```bash
+make check
+```
+
+Он проверяет все Markdown-ссылки и `#якоря` ([lychee.toml](lychee.toml)), форматирование и компиляцию TypeSpec (`tsp format --check`, `tsp compile --warn-as-error`), валидность JSON-примеров и SVG, границы домов знаний и синхронность всех реестров ([Makefile](Makefile), [scripts/lint_repo.py](scripts/lint_repo.py)).
