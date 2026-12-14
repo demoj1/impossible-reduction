@@ -8,10 +8,10 @@ LYCHEE_VERSION := v0.24.2
 CACHE_BIN_DIR := .cache/tools
 CACHED_LYCHEE := $(CACHE_BIN_DIR)/lychee
 
-.PHONY: check check-links check-typespec clean distclean
+.PHONY: check check-links check-typespec check-integrity fmt clean distclean
 
-check: check-links check-typespec
-	@echo "OK: все проверки репозитория (Markdown-ссылки, #якоря и TypeSpec) пройдены."
+check: check-links check-typespec check-integrity
+	@echo "OK: все проверки репозитория (Markdown-ссылки, TypeSpec format/compile, JSON/SVG и целостность реестров) пройдены."
 
 check-links:
 	@if command -v lychee >/dev/null 2>&1; then \
@@ -36,26 +36,20 @@ check-links:
 		chmod +x "$(CACHED_LYCHEE)"; \
 		LYCHEE_CMD="./$(CACHED_LYCHEE)"; \
 	fi; \
-	echo "==> Проверка Markdown-ссылок и #якорей ($$LYCHEE_CMD --config lychee.toml .)"; \
+	echo "==> [1/3] Линтинг Markdown-ссылок и #якорей ($$LYCHEE_CMD --config lychee.toml .)"; \
 	"$$LYCHEE_CMD" --config lychee.toml .
-	@python3 -c 'import pathlib, re, sys, urllib.parse; \
-root = pathlib.Path(".").resolve(); \
-link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)"); \
-bad = []; \
-[bad.append(f"{md}: {raw}") \
- for md in sorted(root.rglob("*.md")) \
- if not ({".git", ".agent-shell", ".cache", "node_modules", "tsp-output"} & set(md.parts)) \
- for txt in [re.sub(r"`[^`\n]+`", "", re.sub(r"```.*?```", "", md.read_text(encoding="utf-8"), flags=re.S))] \
- for raw in link_re.findall(txt) \
- for t in [raw.strip().split()[0]] \
- if not t.startswith(("http://", "https://", "mailto:", "#")) \
- for p in [urllib.parse.unquote(t.split("#", 1)[0])] \
- if p and "<" not in p and not (md.parent / p).resolve().is_relative_to(root)]; \
-print("\n".join(["ОШИБКА: ссылки выходят за пределы корня репозитория:", *bad]), file=sys.stderr) or sys.exit(1) if bad else None'
 
 check-typespec: $(TSP_BIN)
-	@echo "==> Компиляция TypeSpec-схем ($(SCHEMAS_DIR)/main.tsp --warn-as-error)"
+	@echo "==> [2/3] Линтинг форматирования и компиляция TypeSpec ($(SCHEMAS_DIR))"
+	@cd "$(SCHEMAS_DIR)" && ./node_modules/.bin/tsp format --check "*.tsp"
 	@cd "$(SCHEMAS_DIR)" && ./node_modules/.bin/tsp compile main.tsp --warn-as-error
+
+check-integrity:
+	@echo "==> [3/3] Линтинг JSON-примеров, SVG, домов знаний ADR-005 и реестров (scripts/lint_repo.py)"
+	@python3 scripts/lint_repo.py
+
+fmt: $(TSP_BIN)
+	@cd "$(SCHEMAS_DIR)" && ./node_modules/.bin/tsp format "*.tsp"
 
 $(TSP_BIN): $(SCHEMAS_DIR)/package.json
 	@echo "==> Установка зависимостей TypeSpec в $(SCHEMAS_DIR)/node_modules..."

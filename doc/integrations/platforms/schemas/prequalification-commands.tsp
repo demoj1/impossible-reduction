@@ -20,13 +20,12 @@ model ReportLongListIssuePayload {
 }
 
 @doc("Команда оператора ведущему оператору записи Long list о выявленных неверных сведениях (HTTPS POST).")
-model ReportLongListIssueCommand
-  is CommandEnvelope<
-    "long_list.report_issue",
-    ReportLongListIssuePayload,
-    "long_list_record",
-    LongListId
-  >;
+model ReportLongListIssueCommand is CommandEnvelope<
+  "long_list.report_issue",
+  ReportLongListIssuePayload,
+  "long_list_record",
+  LongListId
+>;
 
 @doc("Результат приёма сообщения об ошибке ведущим оператором (срок ответа — 3 рабочих дня; NC-004#N14).")
 model ReportLongListIssueResult {
@@ -51,13 +50,12 @@ model RequestLeadingOperatorTransferPayload {
 }
 
 @doc("Команда нового ведущего оператора текущему ведущему оператору на смену ведущего оператора участника (HTTPS POST).")
-model RequestLeadingOperatorTransferCommand
-  is CommandEnvelope<
-    "long_list.request_leading_transfer",
-    RequestLeadingOperatorTransferPayload,
-    "long_list_record",
-    LongListId
-  >;
+model RequestLeadingOperatorTransferCommand is CommandEnvelope<
+  "long_list.request_leading_transfer",
+  RequestLeadingOperatorTransferPayload,
+  "long_list_record",
+  LongListId
+>;
 
 @doc("Результат передачи записи Long list новому ведущему оператору.")
 model RequestLeadingOperatorTransferResult {
@@ -95,13 +93,12 @@ model SubmitCommissionOperatorNotePayload {
 }
 
 @doc("Команда оператора специальному информационному порталу на добавление справки в материалы сессии комиссии (HTTPS POST).")
-model SubmitCommissionOperatorNoteCommand
-  is CommandEnvelope<
-    "commission.submit_operator_note",
-    SubmitCommissionOperatorNotePayload,
-    "commission_session",
-    CommissionSessionId
-  >;
+model SubmitCommissionOperatorNoteCommand is CommandEnvelope<
+  "commission.submit_operator_note",
+  SubmitCommissionOperatorNotePayload,
+  "commission_session",
+  CommissionSessionId
+>;
 
 @doc("Результат приёма справки оператора кабинетом комиссии на специальном портале.")
 model SubmitCommissionOperatorNoteResult {
@@ -125,13 +122,12 @@ model SubmitShortListAppealPayload {
 }
 
 @doc("Команда оператора специальному порталу на регистрацию возражения участника по решению комиссии (кандидат Q-005, NC-007#N33).")
-model SubmitShortListAppealCommand
-  is CommandEnvelope<
-    "short_list.submit_appeal",
-    SubmitShortListAppealPayload,
-    "short_list_admission",
-    ShortListAdmissionId
-  >;
+model SubmitShortListAppealCommand is CommandEnvelope<
+  "short_list.submit_appeal",
+  SubmitShortListAppealPayload,
+  "short_list_admission",
+  ShortListAdmissionId
+>;
 
 @doc("Результат регистрации возражения участника на специальном портале (кандидат Q-005).")
 model SubmitShortListAppealResult {

@@ -89,7 +89,11 @@
 ## Завершение и публикация
 
 - Исходники и документацию правь через apply_patch/Edit/Write.
-- **Обязательный гейт перед коммитом и публикацией:** запусти **`make check`** ([Makefile](Makefile), CI — [.github/workflows/check.yml](.github/workflows/check.yml)) и убедись в коде возврата `0`. `make check` обязан проходить без единой ошибки и предупреждения: он проверяет все Markdown-ссылки, `#якоря` и выход ссылок за корень репозитория (`lychee --config lychee.toml .`, [lychee.toml](lychee.toml)), а также компилирует все TypeSpec-схемы (`tsp compile main.tsp --warn-as-error`). Коммит и push при красном `make check` запрещены. Проверь формат файлов и фактический состав изменений.
+- **Обязательный гейт перед коммитом и публикацией:** запусти **`make check`** ([Makefile](Makefile), CI — [.github/workflows/check.yml](.github/workflows/check.yml)) и убедись в коде возврата `0`. `make check` обязан проходить без единой ошибки и предупреждения и включает три проверки:
+  1. `make check-links` — все Markdown-ссылки и `#якоря` (`lychee --config lychee.toml .`, [lychee.toml](lychee.toml));
+  2. `make check-typespec` — каноническое форматирование (`tsp format --check "*.tsp"`, автоформат — `make fmt`) и компиляция TypeSpec-схем (`tsp compile main.tsp --warn-as-error`);
+  3. `make check-integrity` — выход ссылок за корень репа, валидность всех `.json`, ```` ```json ```` блоков и `.svg`, границы домов знаний `ADR-005`, синхронность всех реестров (`RFC`, `ADR`, `Q`, `NC`, `PPT`, `VTR`, `incoming/session`) и отсутствие файлов-сирот ([scripts/lint_repo.py](scripts/lint_repo.py)).
+  Коммит и push при красном `make check` запрещены. Проверь фактический состав изменений.
 - Обновляй только затронутые реестры, документы и сценарии; гипотезы и открытые вопросы не закрывай автоматически.
 - Коммит/push должны включать только порученные изменения; отдельно проверь файлы, скрытые глобальным ignore, например SQL.
 - По прямому указанию пользователя от 2026-12-10 работаем в основной ветке main и публикуем сразу прямым push в [GitHub](https://github.com/demoj1/impossible-reduction). Отдельные ветки и PR — только по отдельному поручению; прежнее требование PR отменено.

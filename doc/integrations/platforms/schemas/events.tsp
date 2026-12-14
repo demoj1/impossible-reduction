@@ -26,7 +26,10 @@ model AuctionAnnouncedPayload {
 }
 
 @doc("Событие: мастер опубликовал прошедшее модерацию объявление и разослал его всем операторам и на спецпортал.")
-model AuctionAnnouncedEvent is EventEnvelope<"auction.announced", AuctionAnnouncedPayload>;
+model AuctionAnnouncedEvent is EventEnvelope<
+  "auction.announced",
+  AuctionAnnouncedPayload
+>;
 
 @doc("Полезная нагрузка события исправления размещённого объявления новой записью (announced -> announced; PPT-exchange-correction-link, Q-014).")
 model AuctionAnnouncementUpdatedPayload {
@@ -35,8 +38,10 @@ model AuctionAnnouncementUpdatedPayload {
 }
 
 @doc("Событие: мастер внёс исправление в объявление новой подписанной записью со ссылкой replaces_operation_id.")
-model AuctionAnnouncementUpdatedEvent
-  is EventEnvelope<"auction.announcement_updated", AuctionAnnouncementUpdatedPayload>;
+model AuctionAnnouncementUpdatedEvent is EventEnvelope<
+  "auction.announcement_updated",
+  AuctionAnnouncementUpdatedPayload
+>;
 
 @doc("Полезная нагрузка события обновления статуса задатка и доп. задатка стороны (NC-010#N10, Q-002).")
 model AuctionCollateralStatusUpdatedPayload {
@@ -50,8 +55,10 @@ model AuctionCollateralStatusUpdatedPayload {
 }
 
 @doc("Событие: зафиксировано изменение состояния задатка/доп. задатка без смены статуса аукциона.")
-model AuctionCollateralStatusReportedEvent
-  is EventEnvelope<"auction.collateral_status_updated", AuctionCollateralStatusUpdatedPayload>;
+model AuctionCollateralStatusReportedEvent is EventEnvelope<
+  "auction.collateral_status_updated",
+  AuctionCollateralStatusUpdatedPayload
+>;
 
 @doc("Полезная нагрузка события открытия приёма ценовых предложений (announced -> bidding).")
 model AuctionBiddingStartedPayload {
@@ -64,8 +71,10 @@ model AuctionBiddingStartedPayload {
 }
 
 @doc("Событие: начался период торгов, открыт приём ставок SubmitBidCommand.")
-model AuctionBiddingStartedEvent
-  is EventEnvelope<"auction.bidding_started", AuctionBiddingStartedPayload>;
+model AuctionBiddingStartedEvent is EventEnvelope<
+  "auction.bidding_started",
+  AuctionBiddingStartedPayload
+>;
 
 @doc("Полезная нагрузка события принятия новой ставки мастером (bidding -> bidding; PPT-bidding-current-price-shared, NC-009#N14).")
 model AuctionBidAcceptedPayload {
@@ -87,7 +96,10 @@ model AuctionBidAcceptedPayload {
 }
 
 @doc("Событие: мастер принял ценовое предложение и обновил текущую наименьшую цену аукциона.")
-model AuctionBidAcceptedEvent is EventEnvelope<"auction.bid_accepted", AuctionBidAcceptedPayload>;
+model AuctionBidAcceptedEvent is EventEnvelope<
+  "auction.bid_accepted",
+  AuctionBidAcceptedPayload
+>;
 
 @doc("Полезная нагрузка события продления времени окончания торгов (bidding -> bidding; Q-001, Q-019).")
 model AuctionBiddingExtendedPayload {
@@ -100,8 +112,10 @@ model AuctionBiddingExtendedPayload {
 }
 
 @doc("Событие: мастер сдвинул effective_ends_at из-за ставки на последних минутах или компенсации паузы.")
-model AuctionBiddingExtendedEvent
-  is EventEnvelope<"auction.bidding_extended", AuctionBiddingExtendedPayload>;
+model AuctionBiddingExtendedEvent is EventEnvelope<
+  "auction.bidding_extended",
+  AuctionBiddingExtendedPayload
+>;
 
 @doc("Полезная нагрузка события постановки торгов на паузу (bidding -> paused).")
 model AuctionPausedPayload {
@@ -117,7 +131,10 @@ model AuctionPausedPayload {
 }
 
 @doc("Событие: торги временно приостановлены мастером с сохранением остатка таймера.")
-model AuctionPausedEvent is EventEnvelope<"auction.paused", AuctionPausedPayload>;
+model AuctionPausedEvent is EventEnvelope<
+  "auction.paused",
+  AuctionPausedPayload
+>;
 
 @doc("Полезная нагрузка события возобновления торгов после паузы (paused -> bidding).")
 model AuctionResumedPayload {
@@ -128,7 +145,10 @@ model AuctionResumedPayload {
 }
 
 @doc("Событие: торги возобновлены после паузы.")
-model AuctionResumedEvent is EventEnvelope<"auction.resumed", AuctionResumedPayload>;
+model AuctionResumedEvent is EventEnvelope<
+  "auction.resumed",
+  AuctionResumedPayload
+>;
 
 @doc("Полезная нагрузка события закрытия окна приёма ставок и начала подведения итогов (bidding -> closing).")
 model AuctionClosingStartedPayload {
@@ -144,8 +164,10 @@ model AuctionClosingStartedPayload {
 }
 
 @doc("Событие: приём ставок завершён, мастер формирует итоговый результат.")
-model AuctionClosingStartedEvent
-  is EventEnvelope<"auction.closing_started", AuctionClosingStartedPayload>;
+model AuctionClosingStartedEvent is EventEnvelope<
+  "auction.closing_started",
+  AuctionClosingStartedPayload
+>;
 
 @doc("Полезная нагрузка события успешного завершения состоявшегося аукциона (closing -> completed; NC-009#N8-N10).")
 model AuctionCompletedPayload {
@@ -155,7 +177,10 @@ model AuctionCompletedPayload {
 }
 
 @doc("Событие: аукцион состоялся (>= 2 участников), определён победитель, раскрыты участники и разослан итог всем операторам и на спецпортал.")
-model AuctionCompletedEvent is EventEnvelope<"auction.completed", AuctionCompletedPayload>;
+model AuctionCompletedEvent is EventEnvelope<
+  "auction.completed",
+  AuctionCompletedPayload
+>;
 
 @doc("Полезная нагрузка события признания аукциона несостоявшимся (closing -> failed; NC-009#N2).")
 model AuctionFailedPayload {
@@ -165,7 +190,10 @@ model AuctionFailedPayload {
 }
 
 @doc("Событие: аукцион признан несостоявшимся (< 2 участников подали ставки); задатки участников подлежат разблокировке.")
-model AuctionFailedEvent is EventEnvelope<"auction.failed", AuctionFailedPayload>;
+model AuctionFailedEvent is EventEnvelope<
+  "auction.failed",
+  AuctionFailedPayload
+>;
 
 @doc("Полезная нагрузка события отмены аукциона до подведения итогов (announced | bidding | paused -> cancelled; Q-014).")
 model AuctionCancelledPayload {
@@ -175,7 +203,10 @@ model AuctionCancelledPayload {
 }
 
 @doc("Событие: аукцион отменён мастером, все заблокированные задатки подлежат разблокировке.")
-model AuctionCancelledEvent is EventEnvelope<"auction.cancelled", AuctionCancelledPayload>;
+model AuctionCancelledEvent is EventEnvelope<
+  "auction.cancelled",
+  AuctionCancelledPayload
+>;
 
 @doc("Объединение всех межоператорских вебхук-событий специального аукциона.")
 union AnyAuctionEvent {

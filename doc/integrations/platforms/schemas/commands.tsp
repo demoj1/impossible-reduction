@@ -11,7 +11,9 @@ model ReportCollateralStatusPayload {
   participant_operator: OperatorCode;
   shortlist_admission_ref: ShortListAdmissionId;
   collateral_lock_ref: string;
-  collateral_status: CollateralStatus.locked | CollateralStatus.additional_locked;
+  collateral_status:
+    | CollateralStatus.locked
+    | CollateralStatus.additional_locked;
   locked_fee_amount: Money;
   locked_base_collateral_amount: Money;
   locked_additional_collateral_amount?: Money;
@@ -23,8 +25,10 @@ model ReportCollateralStatusPayload {
 }
 
 @doc("Команда оператора участника мастеру о блокировке или увеличении обеспечения участника (HTTPS POST).")
-model ReportCollateralStatusCommand
-  is CommandEnvelope<"auction.report_collateral_status", ReportCollateralStatusPayload>;
+model ReportCollateralStatusCommand is CommandEnvelope<
+  "auction.report_collateral_status",
+  ReportCollateralStatusPayload
+>;
 
 @doc("Результат обработки команды ReportCollateralStatusCommand мастером.")
 model ReportCollateralStatusResult {
@@ -72,7 +76,10 @@ model SubmitBidPayload {
 }
 
 @doc("Команда оператора участника мастеру на подачу ценового предложения (HTTPS POST).")
-model SubmitBidCommand is CommandEnvelope<"auction.submit_bid", SubmitBidPayload>;
+model SubmitBidCommand is CommandEnvelope<
+  "auction.submit_bid",
+  SubmitBidPayload
+>;
 
 @doc("Предметный результат обработки команды SubmitBidCommand мастером.")
 model SubmitBidResult {
@@ -95,8 +102,10 @@ model ReleaseCollateralLockPayload {
 }
 
 @doc("Команда оператора участника мастеру на освобождение ранее заявленной предблокировки задатка (кандидат Q-002).")
-model ReleaseCollateralLockCommand
-  is CommandEnvelope<"auction.release_collateral_lock", ReleaseCollateralLockPayload>;
+model ReleaseCollateralLockCommand is CommandEnvelope<
+  "auction.release_collateral_lock",
+  ReleaseCollateralLockPayload
+>;
 
 @doc("Результат обработки команды ReleaseCollateralLockCommand мастером.")
 model ReleaseCollateralLockResult {

@@ -20,13 +20,12 @@ model SubmitTerminationExplanationPayload {
 }
 
 @doc("Команда оператора участника оператору договора на фиксацию пояснения участника по расторжению (HTTPS POST, открыта развилка Q-016).")
-model SubmitTerminationExplanationCommand
-  is CommandEnvelope<
-    "contract.submit_termination_explanation",
-    SubmitTerminationExplanationPayload,
-    "contract_record",
-    ContractId
-  >;
+model SubmitTerminationExplanationCommand is CommandEnvelope<
+  "contract.submit_termination_explanation",
+  SubmitTerminationExplanationPayload,
+  "contract_record",
+  ContractId
+>;
 
 @doc("Результат регистрации пояснения участника по расторжению договора.")
 model SubmitTerminationExplanationResult {
@@ -48,13 +47,12 @@ model ReportExecutionRecordErrorPayload {
 }
 
 @doc("Команда оператора участника оператору договора об ошибке в сведениях исполнения договора (HTTPS POST).")
-model ReportExecutionRecordErrorCommand
-  is CommandEnvelope<
-    "contract.report_execution_error",
-    ReportExecutionRecordErrorPayload,
-    "contract_record",
-    ContractId
-  >;
+model ReportExecutionRecordErrorCommand is CommandEnvelope<
+  "contract.report_execution_error",
+  ReportExecutionRecordErrorPayload,
+  "contract_record",
+  ContractId
+>;
 
 @doc("Результат регистрации обращения участника об ошибке в сведениях исполнения договора (ответ за 5 р.д.; NC-006#N14).")
 model ReportExecutionRecordErrorResult {
@@ -89,13 +87,12 @@ model SubmitRatingChecksumPayload {
 }
 
 @doc("Команда оператора специальному порталу на сдачу контрольной суммы суточной таблицы рейтинга до 04:00 (HTTPS POST).")
-model SubmitRatingChecksumCommand
-  is CommandEnvelope<
-    "rating.submit_checksum",
-    SubmitRatingChecksumPayload,
-    "rating_day",
-    RatingDayId
-  >;
+model SubmitRatingChecksumCommand is CommandEnvelope<
+  "rating.submit_checksum",
+  SubmitRatingChecksumPayload,
+  "rating_day",
+  RatingDayId
+>;
 
 @doc("Результат приёма контрольной суммы таблицы рейтинга специальным порталом.")
 model SubmitRatingChecksumResult {

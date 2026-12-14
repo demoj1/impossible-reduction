@@ -23,13 +23,12 @@ model LongListRecordPublishedPayload {
 }
 
 @doc("Событие: ведущий оператор включил участника в Long list и разослал запись всем операторам и на спецпортал.")
-model LongListRecordPublishedEvent
-  is EventEnvelope<
-    "long_list.record_published",
-    LongListRecordPublishedPayload,
-    "long_list_record",
-    LongListId
-  >;
+model LongListRecordPublishedEvent is EventEnvelope<
+  "long_list.record_published",
+  LongListRecordPublishedPayload,
+  "long_list_record",
+  LongListId
+>;
 
 @doc("Полезная нагрузка события обновления сведений или исправления записи Long list (NC-004#N11, NC-004#N12, PPT-exchange-correction-link).")
 model LongListRecordUpdatedPayload {
@@ -38,13 +37,12 @@ model LongListRecordUpdatedPayload {
 }
 
 @doc("Событие: ведущий оператор обновил подтверждённые сведения, коды КТРУ или даты проверок записи Long list (при исправлении — со ссылкой replaces_operation_id).")
-model LongListRecordUpdatedEvent
-  is EventEnvelope<
-    "long_list.record_updated",
-    LongListRecordUpdatedPayload,
-    "long_list_record",
-    LongListId
-  >;
+model LongListRecordUpdatedEvent is EventEnvelope<
+  "long_list.record_updated",
+  LongListRecordUpdatedPayload,
+  "long_list_record",
+  LongListId
+>;
 
 @doc("Изменение статуса конкретного кода КТРУ внутри события смены статуса Long list (SRC-018, Q-018).")
 model LongListCodeStatusChange {
@@ -65,13 +63,12 @@ model LongListStatusChangedPayload {
 }
 
 @doc("Событие: ведущий оператор изменил статус участника или его квалификации по коду КТРУ (active / suspended / excluded).")
-model LongListStatusChangedEvent
-  is EventEnvelope<
-    "long_list.status_changed",
-    LongListStatusChangedPayload,
-    "long_list_record",
-    LongListId
-  >;
+model LongListStatusChangedEvent is EventEnvelope<
+  "long_list.status_changed",
+  LongListStatusChangedPayload,
+  "long_list_record",
+  LongListId
+>;
 
 @doc("Полезная нагрузка события регистрации сообщения другого оператора о неверных сведениях в Long list (NC-004#N13).")
 model LongListIssueReportedPayload {
@@ -79,13 +76,12 @@ model LongListIssueReportedPayload {
 }
 
 @doc("Событие: зафиксировано обоснованное сообщение другого оператора об ошибке в записи Long list (таймер ответа 3 р.д.).")
-model LongListIssueReportedEvent
-  is EventEnvelope<
-    "long_list.issue_reported",
-    LongListIssueReportedPayload,
-    "long_list_record",
-    LongListId
-  >;
+model LongListIssueReportedEvent is EventEnvelope<
+  "long_list.issue_reported",
+  LongListIssueReportedPayload,
+  "long_list_record",
+  LongListId
+>;
 
 @doc("Полезная нагрузка события ответа ведущего оператора на сообщение об ошибке в течение 3 рабочих дней (NC-004#N14, PPT-long-list-error-report).")
 model LongListIssueResolvedPayload {
@@ -95,20 +91,21 @@ model LongListIssueResolvedPayload {
   @doc("Явная ссылка на сообщение об ошибке, на которое даётся ответ или исправление (PPT-long-list-error-report).")
   issue_operation_id: IdempotencyKey;
 
-  resolution_status: LongListIssueStatus.corrected | LongListIssueStatus.rejected_with_explanation;
+  resolution_status:
+    | LongListIssueStatus.corrected
+    | LongListIssueStatus.rejected_with_explanation;
   correction_operation_id?: IdempotencyKey;
   explanation: string;
   resolved_at: utcDateTime;
 }
 
 @doc("Событие: ведущий оператор исправил запись Long list либо дал мотивированный ответ на сообщение об ошибке.")
-model LongListIssueResolvedEvent
-  is EventEnvelope<
-    "long_list.issue_resolved",
-    LongListIssueResolvedPayload,
-    "long_list_record",
-    LongListId
-  >;
+model LongListIssueResolvedEvent is EventEnvelope<
+  "long_list.issue_resolved",
+  LongListIssueResolvedPayload,
+  "long_list_record",
+  LongListId
+>;
 
 @doc("Полезная нагрузка события передачи участника и полной истории его записи новому ведущему оператору (NC-004#N15, PPT-long-list-record-history).")
 model LongListLeadingOperatorTransferredPayload {
@@ -125,13 +122,12 @@ model LongListLeadingOperatorTransferredPayload {
 }
 
 @doc("Событие: завершена смена ведущего оператора записи Long list с передачей полной истории операций.")
-model LongListLeadingOperatorTransferredEvent
-  is EventEnvelope<
-    "long_list.leading_operator_transferred",
-    LongListLeadingOperatorTransferredPayload,
-    "long_list_record",
-    LongListId
-  >;
+model LongListLeadingOperatorTransferredEvent is EventEnvelope<
+  "long_list.leading_operator_transferred",
+  LongListLeadingOperatorTransferredPayload,
+  "long_list_record",
+  LongListId
+>;
 
 @doc("Полезная нагрузка события открытия сессии голосования комиссии на специальном портале (NC-007#N16-N20).")
 model CommissionSessionOpenedPayload {
@@ -139,13 +135,12 @@ model CommissionSessionOpenedPayload {
 }
 
 @doc("Событие спецпортала: открыта сессия комиссии, запущены окна 3 р.д. для справок операторов и 5 р.д. для голосования.")
-model CommissionSessionOpenedEvent
-  is PortalEventEnvelope<
-    "commission.session_opened",
-    CommissionSessionOpenedPayload,
-    "commission_session",
-    CommissionSessionId
-  >;
+model CommissionSessionOpenedEvent is PortalEventEnvelope<
+  "commission.session_opened",
+  CommissionSessionOpenedPayload,
+  "commission_session",
+  CommissionSessionId
+>;
 
 @doc("Полезная нагрузка события автоматической рассылки опубликованного решения комиссии операторам (NC-007#N15, NC-007#N29, NC-007#N30, PPT-short-list-decision-intake).")
 model CommissionDecisionPublishedPayload {
@@ -153,13 +148,12 @@ model CommissionDecisionPublishedPayload {
 }
 
 @doc("Событие спецпортала: решение комиссии подписано председателем и автоматически передано всем операторам для публикации.")
-model CommissionDecisionPublishedEvent
-  is PortalEventEnvelope<
-    "commission.decision_published",
-    CommissionDecisionPublishedPayload,
-    "commission_session",
-    CommissionSessionId
-  >;
+model CommissionDecisionPublishedEvent is PortalEventEnvelope<
+  "commission.decision_published",
+  CommissionDecisionPublishedPayload,
+  "commission_session",
+  CommissionSessionId
+>;
 
 @doc("Полезная нагрузка события создания или обновления записи допуска участника в Short list по коду КТРУ (NC-007#N4, PPT-short-list-admission-check, Q-006).")
 model ShortListAdmissionUpdatedPayload {
@@ -168,13 +162,12 @@ model ShortListAdmissionUpdatedPayload {
 }
 
 @doc("Событие спецпортала: обновлён статус допуска участника в Short list (active / suspended / excluded) в разрезе участник × код КТРУ.")
-model ShortListAdmissionUpdatedEvent
-  is PortalEventEnvelope<
-    "short_list.admission_updated",
-    ShortListAdmissionUpdatedPayload,
-    "short_list_admission",
-    ShortListAdmissionId
-  >;
+model ShortListAdmissionUpdatedEvent is PortalEventEnvelope<
+  "short_list.admission_updated",
+  ShortListAdmissionUpdatedPayload,
+  "short_list_admission",
+  ShortListAdmissionId
+>;
 
 @doc("Объединение всех вебхук-событий контура предотбора (Long list, комиссия и Short list).")
 union AnyPrequalificationEvent {

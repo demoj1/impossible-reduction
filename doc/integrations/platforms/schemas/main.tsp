@@ -26,7 +26,7 @@ namespace SpecialAuctionExchange;
 interface MasterAuctionReadApi {
   @doc("Каталог объявленных специальных аукционов мастера (обычное чтение HTTPS GET без создания операции, ADR-008).")
   @get
-  op listAuctions(
+  listAuctions(
     @query status?: AuctionStatus,
     @query ktru_code?: KtruCode,
     @query limit?: int32 = 20,
@@ -36,23 +36,27 @@ interface MasterAuctionReadApi {
   @doc("Формальное описание статусной модели аукциона, допустимых команд и переходов.")
   @route("/statuses")
   @get
-  op listAuctionStatuses(): AuctionStatusDescriptor[];
+  listAuctionStatuses(): AuctionStatusDescriptor[];
 
   @doc("Актуальный снимок специального аукциона у его мастера для чтения и восстановления после пропуска вебхуков (ADR-008, RFC-001).")
   @route("/{auctionId}")
   @get
-  op getAuction(@path auctionId: AuctionId): SpecialAuction | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  getAuction(@path auctionId: AuctionId):
+    | SpecialAuction
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 
   @doc("Лента принятых ставок по аукциону (обезличена до статуса completed, раскрыта после completed; NC-009#N14).")
   @route("/{auctionId}/bids")
   @get
-  op listAuctionBids(@path auctionId: AuctionId): AuctionBidListResponse | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  listAuctionBids(@path auctionId: AuctionId):
+    | AuctionBidListResponse
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 }
 
 @route("/v1/auctions/{auctionId}/commands")
@@ -60,7 +64,7 @@ interface MasterAuctionCommandApi {
   @doc("Подтвердить мастеру блокировку задатка и сбора участника (допустимо в статусах announced и bidding).")
   @route("/collateral")
   @post
-  op reportCollateralStatus(
+  reportCollateralStatus(
     @path auctionId: AuctionId,
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body command: ReportCollateralStatusCommand,
@@ -85,7 +89,7 @@ interface MasterAuctionCommandApi {
   @doc("Передать ценовое предложение участника мастеру аукциона (допустимо только в статусе bidding).")
   @route("/bids")
   @post
-  op submitBid(
+  submitBid(
     @path auctionId: AuctionId,
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body command: SubmitBidCommand,
@@ -110,7 +114,7 @@ interface MasterAuctionCommandApi {
   @doc("Освободить предварительную блокировку задатка участника без лидерства (кандидат Q-002; статусы announced, bidding).")
   @route("/collateral-release")
   @post
-  op releaseCollateralLock(
+  releaseCollateralLock(
     @path auctionId: AuctionId,
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body command: ReleaseCollateralLockCommand,
@@ -133,7 +137,7 @@ interface MasterAuctionCommandApi {
 interface LeadingOperatorLongListReadApi {
   @doc("Каталог записей Long list ведущего оператора (обычное чтение HTTPS GET без создания операции, ADR-008, RFC-008).")
   @get
-  op listLongListRecords(
+  listLongListRecords(
     @query participant_status?: LongListStatus,
     @query ktru_code?: KtruCode,
     @query inn?: string,
@@ -144,23 +148,27 @@ interface LeadingOperatorLongListReadApi {
   @doc("Формальное описание правил двухуровневого статуса LongListStatus.")
   @route("/statuses")
   @get
-  op listLongListStatuses(): LongListStatusDescriptor[];
+  listLongListStatuses(): LongListStatusDescriptor[];
 
   @doc("Актуальный снимок записи Long list у её ведущего оператора (ADR-008, RFC-008).")
   @route("/{longListId}")
   @get
-  op getLongListRecord(@path longListId: LongListId): LongListRecord | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  getLongListRecord(@path longListId: LongListId):
+    | LongListRecord
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 
   @doc("Полная неизменяемая история операций записи Long list для сверки и смены ведущего оператора (NC-004#N15, PPT-long-list-record-history).")
   @route("/{longListId}/history")
   @get
-  op getLongListHistory(@path longListId: LongListId): LongListHistoryResponse | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  getLongListHistory(@path longListId: LongListId):
+    | LongListHistoryResponse
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 }
 
 @route("/v1/long-list/{longListId}/commands")
@@ -168,7 +176,7 @@ interface LeadingOperatorLongListCommandApi {
   @doc("Направить ведущему оператору обоснованное сообщение о неверных сведениях в записи Long list (срок ответа — 3 р.д.; NC-004#N13, NC-004#N14).")
   @route("/issues")
   @post
-  op reportLongListIssue(
+  reportLongListIssue(
     @path longListId: LongListId,
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body command: ReportLongListIssueCommand,
@@ -193,7 +201,7 @@ interface LeadingOperatorLongListCommandApi {
   @doc("Запросить у текущего ведущего оператора передачу записи Long list новому выбранному оператору с полной историей (NC-004#N15, Q-009).")
   @route("/transfer")
   @post
-  op requestLeadingOperatorTransfer(
+  requestLeadingOperatorTransfer(
     @path longListId: LongListId,
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body command: RequestLeadingOperatorTransferCommand,
@@ -220,7 +228,7 @@ interface LeadingOperatorLongListCommandApi {
 interface SpecialPortalCommissionReadApi {
   @doc("Список сессий голосования комиссии на специальном информационном портале (NC-007#N16, Q-006).")
   @get
-  op listCommissionSessions(
+  listCommissionSessions(
     @query status?: CommissionSessionStatus,
     @query session_kind?: CommissionSessionKind,
     @query limit?: int32 = 20,
@@ -230,10 +238,12 @@ interface SpecialPortalCommissionReadApi {
   @doc("Снимок сессии комиссии с повесткой и опубликованными решениями (NC-007#N18, NC-007#N29, NC-007#N30).")
   @route("/{sessionId}")
   @get
-  op getCommissionSession(@path sessionId: CommissionSessionId): CommissionSessionDetail | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  getCommissionSession(@path sessionId: CommissionSessionId):
+    | CommissionSessionDetail
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 }
 
 @route("/v1/commission/sessions/{sessionId}/commands")
@@ -241,7 +251,7 @@ interface SpecialPortalCommissionCommandApi {
   @doc("Внести от имени оператора дополнительную справку или заключение в кабинет комиссии в течение 3 р.д. после открытия сессии (NC-007#N19).")
   @route("/operator-notes")
   @post
-  op submitCommissionOperatorNote(
+  submitCommissionOperatorNote(
     @path sessionId: CommissionSessionId,
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body command: SubmitCommissionOperatorNoteCommand,
@@ -268,7 +278,7 @@ interface SpecialPortalCommissionCommandApi {
 interface SpecialPortalShortListReadApi {
   @doc("Реестр записей допуска Short list на специальном информационном портале в разрезе участник × код КТРУ (NC-007#N4, Q-006, Q-013).")
   @get
-  op listShortListAdmissions(
+  listShortListAdmissions(
     @query status?: ShortListStatus,
     @query ktru_code?: KtruCode,
     @query inn?: string,
@@ -280,15 +290,17 @@ interface SpecialPortalShortListReadApi {
   @doc("Формальное описание статусов допуска ShortListStatus.")
   @route("/statuses")
   @get
-  op listShortListStatuses(): ShortListStatusDescriptor[];
+  listShortListStatuses(): ShortListStatusDescriptor[];
 
   @doc("Актуальный снимок записи допуска ShortListAdmission по её идентификатору (PPT-short-list-admission-check).")
   @route("/{admissionId}")
   @get
-  op getShortListAdmission(@path admissionId: ShortListAdmissionId): ShortListAdmission | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  getShortListAdmission(@path admissionId: ShortListAdmissionId):
+    | ShortListAdmission
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 }
 
 @route("/v1/short-list/commands")
@@ -296,7 +308,7 @@ interface SpecialPortalShortListCommandApi {
   @doc("Подать через оператора подписанное участником возражение на решение комиссии (кандидат Q-005 — прил. 7 отсутствует; NC-007#N33).")
   @route("/appeals")
   @post
-  op submitShortListAppeal(
+  submitShortListAppeal(
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body command: SubmitShortListAppealCommand,
   ):
@@ -322,7 +334,7 @@ interface SpecialPortalShortListCommandApi {
 interface OperatorContractExecutionReadApi {
   @doc("Реестр договоров и сведений об их исполнении у оператора договора для отображения в ЛК любого оператора и трассировки рейтинга (NC-006#N12, NC-011#N3-N15, PPT-rating-fact-traceability).")
   @get
-  op listContracts(
+  listContracts(
     @query status?: ContractExecutionStatus,
     @query participant_inn?: string,
     @query ktru_code?: KtruCode,
@@ -334,15 +346,17 @@ interface OperatorContractExecutionReadApi {
   @doc("Формальное описание статусов договора ContractExecutionStatus.")
   @route("/statuses")
   @get
-  op listContractStatuses(): ContractStatusDescriptor[];
+  listContractStatuses(): ContractStatusDescriptor[];
 
   @doc("Актуальный снимок карточки договора и его исполнения по идентификатору (PPT-execution-contract-id-unique).")
   @route("/{contractId}")
   @get
-  op getContract(@path contractId: ContractId): ContractRecord | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  getContract(@path contractId: ContractId):
+    | ContractRecord
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 }
 
 @route("/v1/contracts/{contractId}/commands")
@@ -350,7 +364,7 @@ interface OperatorContractExecutionCommandApi {
   @doc("Передать оператору договора подписанное участником пояснение по расторжению в течение 5 р.д. (NC-011#N12, NC-011#N13, Q-016).")
   @route("/termination-explanation")
   @post
-  op submitTerminationExplanation(
+  submitTerminationExplanation(
     @path contractId: ContractId,
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body command: SubmitTerminationExplanationCommand,
@@ -375,7 +389,7 @@ interface OperatorContractExecutionCommandApi {
   @doc("Направить оператору договора обращение участника об ошибке в зафиксированных сведениях исполнения (срок ответа — 5 р.д.; NC-006#N13, NC-006#N14).")
   @route("/error-appeals")
   @post
-  op reportExecutionRecordError(
+  reportExecutionRecordError(
     @path contractId: ContractId,
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body command: ReportExecutionRecordErrorCommand,
@@ -403,45 +417,55 @@ interface NightlyRatingReadApi {
   @doc("Суточный пакет сводных показателей конкретного оператора за 24 месяца (NC-006#N2, PPT-reconciliation-previous-day-kept).")
   @route("/days/{ratingDay}/operator-metrics/{operatorCode}")
   @get
-  op getOperatorDailyMetrics(
+  getOperatorDailyMetrics(
     @path ratingDay: RatingDayId,
     @path operatorCode: OperatorCode,
-  ): DailyOperatorMetricsPackage | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  ):
+    | DailyOperatorMetricsPackage
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 
   @doc("Единый манифест 4 входных пакетов суточного расчёта после отсечки 02:00 (PPT-reconciliation-common-input).")
   @route("/days/{ratingDay}/manifest")
   @get
-  op getDailyRatingManifest(@path ratingDay: RatingDayId): DailyRatingInputManifest | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  getDailyRatingManifest(@path ratingDay: RatingDayId):
+    | DailyRatingInputManifest
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 
   @doc("Каноническая таблица результатов расчёта рейтинга за сутки (у оператора при сверке и на спецпортале для действующего итога; NC-006#N3-N7).")
   @route("/days/{ratingDay}/table")
   @get
-  op getDailyRatingTable(@path ratingDay: RatingDayId): RatingResultTable | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  getDailyRatingTable(@path ratingDay: RatingDayId):
+    | RatingResultTable
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 
   @doc("Протокол сверки контрольных сумм рейтинга за сутки (NC-006#N5-N9, PPT-reconciliation-outcome-known).")
   @route("/days/{ratingDay}/reconciliation")
   @get
-  op getDailyRatingReconciliation(@path ratingDay: RatingDayId): RatingReconciliationReport | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  getDailyRatingReconciliation(@path ratingDay: RatingDayId):
+    | RatingReconciliationReport
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 
   @doc("Действующие рейтинговые показатели участника по кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12).")
   @route("/participants/{inn}")
   @get
-  op getParticipantActiveRatings(@path inn: string): ParticipantActiveRatingResponse | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  getParticipantActiveRatings(@path inn: string):
+    | ParticipantActiveRatingResponse
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 }
 
 @route("/v1/rating/days/{ratingDay}/commands")
@@ -449,7 +473,7 @@ interface SpecialPortalRatingCommandApi {
   @doc("Передать специальному порталу до 04:00 контрольную сумму SHA-256 и ссылку на рассчитанную таблицу рейтинга (NC-006#N4, Q-004, Q-011).")
   @route("/checksums")
   @post
-  op submitRatingChecksum(
+  submitRatingChecksum(
     @path ratingDay: RatingDayId,
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body command: SubmitRatingChecksumCommand,
@@ -477,7 +501,7 @@ interface OperatorEventWebhookApi {
   @doc("Входящий HTTPS-вебхук оператора-получателя (и специального портала) для приёма событий аукциона с дедупликацией по Idempotency-Key (ADR-006, ADR-008).")
   @route("/auction-events")
   @post
-  op receiveAuctionEvent(
+  receiveAuctionEvent(
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body event: AnyAuctionEvent,
   ):
@@ -497,7 +521,7 @@ interface OperatorEventWebhookApi {
   @doc("Входящий HTTPS-вебхук операторов и специального портала для приёма событий Long list, комиссии и Short list с дедупликацией по Idempotency-Key (ADR-006, ADR-008, RFC-008).")
   @route("/prequalification-events")
   @post
-  op receivePrequalificationEvent(
+  receivePrequalificationEvent(
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body event: AnyPrequalificationEvent,
   ):
@@ -517,7 +541,7 @@ interface OperatorEventWebhookApi {
   @doc("Входящий HTTPS-вебхук операторов и специального портала для приёма сведений об исполнении договоров с дедупликацией по Idempotency-Key (ADR-006, ADR-008, RFC-009).")
   @route("/execution-events")
   @post
-  op receiveExecutionEvent(
+  receiveExecutionEvent(
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body event: AnyContractExecutionEvent,
   ):
@@ -537,7 +561,7 @@ interface OperatorEventWebhookApi {
   @doc("Входящий HTTPS-вебхук операторов и специального портала для приёма пакетов сводных показателей 02:00, манифеста входов и итога сверки рейтинга 06:00 (ADR-006, ADR-008, RFC-009).")
   @route("/rating-events")
   @post
-  op receiveRatingEvent(
+  receiveRatingEvent(
     @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
     @body event: AnyRatingEvent,
   ):
@@ -560,8 +584,10 @@ interface OperationStatusReadApi {
   @doc("Проверка состояния и сохранённого результата ранее отправленной команды или вебхука по Idempotency-Key (ADR-008, Q-012).")
   @route("/{idempotencyKey}")
   @get
-  op getOperation(@path idempotencyKey: IdempotencyKey): OperationRecord | {
-    @statusCode statusCode: 404;
-    @body error: CommandError;
-  };
+  getOperation(@path idempotencyKey: IdempotencyKey):
+    | OperationRecord
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 }
