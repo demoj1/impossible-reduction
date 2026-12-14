@@ -1,6 +1,6 @@
 # RFC-011: Зачем в HTTPS-обмене нужны `Idempotency-Key` (только в заголовке) и `state_version` — и что сломается без них
 
-Статус: **agreed** (решение проекта, 2026-12-14 · по [SRC-021](../../incoming/session/2026-12-14-idempotency-header-and-state-version.md); позиции остальных операторов — `pending`, вынесено на подпись в [Пачке 2](signoff-packs.md))\
+Статус: agreed (принято решением проекта 2026-12-14 · по [SRC-021](../../incoming/session/2026-12-14-idempotency-header-and-state-version.md); позиции остальных операторов — `pending`, вынесено на подпись в [Пачке 2](signoff-packs.md))\
 Версия: v1\
 Связанные документы: [RFC-005](RFC-005-command-event-read.md) ([ADR-008](../adr/ADR-008-command-event-read.md)), [RFC-006](RFC-006-https-webhooks.md) ([ADR-006](../adr/ADR-006-https-webhooks.md)), [RFC-010](RFC-010-money-envelopes-and-actors.md) ([ADR-009](../adr/ADR-009-money-envelopes-and-actors.md)), [common.tsp](../integrations/platforms/schemas/common.tsp), [Q-012](../questions/Q-012-operation-delivery.md).
 
