@@ -1,0 +1,31 @@
+{
+  "example_kind": "synthetic",
+  "description": "Вымышленные записи с одинаковым ИНН. Пустая карта branches не доказывает головной статус. Данные не получены из реальных компаний; синтетический пример среза OrganizationRef.",
+  "organizations": [
+    {
+      "source_company_id": "1001",
+      "inn": "000000000",
+      "title": "Условная организация без указанного кода филиала",
+      "branches": {},
+      "is_resident": true
+    },
+    {
+      "source_company_id": "1002",
+      "inn": "000000000",
+      "title": "Условный филиал А",
+      "branches": {
+        "xt-code": "DEMO-A"
+      },
+      "is_resident": true
+    },
+    {
+      "source_company_id": "1003",
+      "inn": "000000000",
+      "title": "Условный филиал Б",
+      "branches": {
+        "xt-code": "DEMO-B"
+      },
+      "is_resident": true
+    }
+  ]
+}

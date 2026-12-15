@@ -1,0 +1,65 @@
+name: Repository Check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  lint-and-compile:
+    name: Lint Markdown, TypeSpec, JSON & Registries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cache lychee & TypeSpec dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/tools
+            doc/integrations/platforms/schemas/node_modules
+          key: lint-tools-${{ runner.os }}-${{ runner.arch }}-lychee-v0.24.2-${{ hashFiles('doc/integrations/platforms/schemas/package-lock.json') }}
+
+      - name: "1. Lint Markdown links & #anchors (lychee)"
+        run: make check-links
+
+      - name: "2. Lint TypeSpec formatting & OpenAPI compile (--warn-as-error)"
+        run: make check-typespec
+
+      - name: "3. Check generated artifacts (OpenAPI/JSON Schema/TS/MD) & validate doc JSON examples"
+        run: make check-generated
+
+      - name: "4. Lint JSON blocks, SVG, ADR-005 boundaries & registries"
+        run: make check-integrity
+
+      - name: Publish Job Summary
+        if: always()
+        run: |
+          {
+            echo "## Repository Check (\`make check\`)"
+            echo ""
+            echo "| Проверка | Команда | Назначение |"
+            echo "|---|---|---|"
+            echo "| Markdown links & anchors | \`make check-links\` | \`lychee --config lychee.toml .\` (файлы, кириллические заголовки GFM, HTML \`<a id=\"Nk\"></a>\`) |"
+            echo "| TypeSpec format & compile | \`make check-typespec\` | \`tsp format --check \"*.tsp\"\` + \`tsp compile main.tsp --warn-as-error\` |"
+            echo "| Generated artifacts & JSON examples | \`make check-generated\` | \`scripts/generate_from_typespec.mjs --check\` (свежесть \`generated/{openapi.yaml,schemas.json,types.ts,api-reference.md}\` + валидация \`\`\`json примеров в \`doc/\` через Ajv) |"
+            echo "| Repo & ADR-005 integrity | \`make check-integrity\` | \`python3 scripts/lint_repo.py\` (граница корня репа, \`.json\` и \`\`\`json блоки, SVG, ADR-005, запрет дублей маршрутов, реестры RFC/ADR/Q/NC/PPT/VTR, 0 сирот) |"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,19 @@
+# Конфигурация линтера Markdown-ссылок и #якорей (lychee: https://lychee.cli.rs)
+# Локальный запуск: make check (или lychee --config lychee.toml .)
+
+# Проверяем локальные файлы, SVG/PDF и все #якоря детерминированно без внешних сетевых флаков (lex.uz и синтетических URL из примеров).
+offline = true
+
+# Строгая проверка #якорей (как заголовков GFM на кириллице, так и HTML <a id="N1"></a> в concepts/).
+include_fragments = "full"
+
+no_progress = true
+
+exclude_path = [
+  '(^|/)(\.git|\.agent-shell|\.cache|node_modules|tsp-output)(/|$)',
+]
+
+# Для ссылок вида qaror-loyihasi.pdf#page=20 проверяем наличие самого PDF на диске без предупреждения о бинарном парсинге якоря.
+remap = [
+  '^(.*\.pdf)#page=\d+$ $1',
+]

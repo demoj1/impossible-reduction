@@ -1,0 +1,30 @@
+# Модель «специального аукциона» и задатков
+
+Статус: согласовано проектом (`v1`, [RFC-007](../proposals/RFC-007-special-auction-state-commands-events.md), [ADR-007](../adr/ADR-007-auction-master.md); позиции операторов — `pending`).\
+Связанные документы: [обзор модели](README.md), [TypeSpec-схемы](../integrations/platforms/schemas/auction.tsp) и [статусы](../integrations/platforms/schemas/statuses.tsp), [сквозной путь аукциона](../integrations/platforms/auction-lifecycle.md), [расчётный контур РКП](../integrations/settlements/README.md).
+
+---
+
+## 1. Сущности, ключи и владельцы
+
+| Сущность | TypeSpec-модель | Идентичность / ключ | Владелец оригинала (single writer) | Где хранится проекция / кто читает | Основание и открытые вопросы |
+|---|---|---|---|---|---|
+| Специальный аукцион (объявление, позиции, расписание) | `SpecialAuction`, `AuctionItem`, `AuctionFinancialTerms`, `AuctionSchedule` | `auction_id: AuctionId` (предварительно `<master>:<local_id>`, [Q-007](../questions/Q-007-auction-id.md)) | **Мастер-оператор** (`master_operator`) площадки создания ([ADR-007](../adr/ADR-007-auction-master.md)) | Полное объявление размещается у всех 4 операторов; записи обмена уходят на `special_portal` ([PPT-announcement-full-content](../requirements/preproject/PPT-announcement-full-content.md)) | [NC-008#N5](../../concepts/nc-008-announcement.md#N5)–[NC-008#N9](../../concepts/nc-008-announcement.md#N9); стратегия кеш vs API чтения — [RFC-001](../proposals/RFC-001-auction-state.md), ранние статусы — [Q-014](../questions/Q-014-announcement-states.md) |
+| Обеспечение участия (задаток 3 %, сбор 0,5 %, доп. задаток) | `ReportCollateralStatusPayload`, `CollateralStatus` | `collateral_lock_ref` (UUID операции в РКП оператора стороны) | **Оператор соответствующей стороны** ведёт деньги в своём РКП; **мастер** учитывает подтверждённый порог `covered_min_bid_price` | Оператор участника ↔ мастер аукциона (`special_portal` получает копии событий) | [NC-010#N1](../../concepts/nc-010-fees-collateral.md#N1)–[NC-010#N12](../../concepts/nc-010-fees-collateral.md#N12); момент доп. задатка и досрочная разблокировка — [Q-002](../questions/Q-002-collateral.md), расчёты — [Q-017](../questions/Q-017-interoperator-settlements.md) |
+| Ценовое предложение (ставка) | `PublicBidEntry` (команда `SubmitBidCommand`) | `bid_id` + единый порядковый `sequence_no` внутри аукциона | **Мастер-оператор** сериализует очередь и присваивает `sequence_no` | Все операторы получают новую цену и обезличенный `participation_token`; имена раскрываются только в `completed` | [NC-009#N4](../../concepts/nc-009-bidding.md#N4)–[NC-009#N14](../../concepts/nc-009-bidding.md#N14), [PPT-bidding-single-order](../requirements/preproject/PPT-bidding-single-order.md), [PPT-bidding-participant-identity](../requirements/preproject/PPT-bidding-participant-identity.md); шаг и равные цены — [Q-001](../questions/Q-001-bid-authority.md) |
+| Итог аукциона | `AuctionResult`, `ParticipantOutcome` | Вложен в терминальный снимок `SpecialAuction` (`completed` / `failed`) | **Мастер-оператор** | Рассылается всем операторам и на `special_portal`; диктует `release` или `hold_until_contract_end` по задаткам | [NC-009#N2](../../concepts/nc-009-bidding.md#N2), [NC-009#N8](../../concepts/nc-009-bidding.md#N8)–[NC-009#N10](../../concepts/nc-009-bidding.md#N10), [PPT-bidding-result-per-participant](../requirements/preproject/PPT-bidding-result-per-participant.md) |
+
+---
+
+## 2. Статусы и переходы `AuctionStatus`
+
+| Переход `AuctionStatus` | Инициатор | Кто решает | Условие | Событие и последствия |
+|---|---|---|---|---|
+| `(модерация у мастера) → announced` | `master_operator` после модерации `<= 1` р.д. | `master_operator` | Заказчик из перечня 21, предмет из 83 видов, заблокированы 3 % + 0,5 % заказчика, до `bidding_starts_at >= 2` р.д. ([NC-008#N2](../../concepts/nc-008-announcement.md#N2)–[NC-008#N7](../../concepts/nc-008-announcement.md#N7)) | `auction.announced`: размещение у всех операторов; открыт приём `ReportCollateralStatusCommand`, ставки ещё не принимаются |
+| `announced → bidding` | Таймер `bidding_starts_at` | `master_operator` | Наступило время старта торгов | `auction.bidding_started`: открыт приём `SubmitBidCommand` |
+| `bidding → bidding` (приём ставки) | Поставщик через своего оператора (`SubmitBidCommand`) | `master_operator` | Участник `active` в Short list по коду, цена ниже текущей наименьшей ([Q-001](../questions/Q-001-bid-authority.md)), покрыт задаток 3 % (и доп. задаток при скидке `>= 20 %`, [Q-002](../questions/Q-002-collateral.md)), валидны ЭЦП | `auction.bid_accepted` (обезличенный `participation_token`, новая `current_lowest_price`) + при переторжке `auction.bidding_extended`. Отказ возвращается синхронно только отправителю в `CommandResponse` / `422` |
+| `bidding ↔ paused` | Регламентное окно / предписание | `master_operator` | Внерабочее окно или заморозка по жалобе ([Q-001](../questions/Q-001-bid-authority.md), [Q-019](../questions/Q-019-time-and-deadlines.md)) | `auction.paused` / `auction.resumed` (остаток таймера сохраняется, ставки в `paused` не принимаются) |
+| `bidding → closing` | Таймер `effective_ends_at` | `master_operator` | Истекло эффективное время торгов | `auction.closing_started`: приём ставок атомарно закрыт |
+| `closing → completed` | Финализация книги ставок | `master_operator` | Принятые ставки есть от **`>= 2` уникальных участников** ([NC-009#N2](../../concepts/nc-009-bidding.md#N2)) | `auction.completed`: участники раскрываются; проигравшим — `release` задатков ([NC-010#N8](../../concepts/nc-010-fees-collateral.md#N8)), победителю — `hold_until_contract_end` ([NC-010#N9](../../concepts/nc-010-fees-collateral.md#N9)) |
+| `closing → failed` | Финализация книги ставок | `master_operator` | Ставки подали `0` или `1` участник | `auction.failed`: все заблокированные задатки участников освобождаются |
+| `announced \| bidding \| paused → cancelled` | Решение заказчика / предписание органа | `master_operator` | До подведения итогов ([Q-014](../questions/Q-014-announcement-states.md)) | `auction.cancelled`: все задатки участников освобождаются |

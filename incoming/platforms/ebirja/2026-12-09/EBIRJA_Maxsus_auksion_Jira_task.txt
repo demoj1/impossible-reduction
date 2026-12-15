@@ -1,0 +1,51 @@
+Производный текст из EBIRJA_Maxsus_auksion_Jira_task.docx; при расхождении проверять оригинал.
+
+Jira Task: EBIRJA tizimida “Maxsus auksion” savdo turini joriy etish
+Asos: Vazirlar Mahkamasining “Yirik davlat korxonalari tomonidan ... ‘maxsus auksion’ orqali xarid qilish tartibini joriy etish chora-tadbirlari to‘g‘risida”gi qaror loyihasi.Rejalashtirilgan sana: 2027-yil 1-yanvar.Eslatma: hujjat qaror loyihasi bo‘lib, yakuniy talablar tasdiqlangan tahrirga moslashtiriladi.
+1. Maqsad
+Yirik davlat korxonalari uchun ishlar va xizmatlarni boshlang‘ich narxni pasaytirish tamoyili asosida xarid qilishga mo‘ljallangan alohida “Maxsus auksion” savdo turini ishlab chiqish.
+2. Buyurtmachilar va e’lon
+Qaror loyihasining 1-ilovasidagi 21 ta yirik davlat korxonasi e’lon yaratishi mumkin.
+Xarid predmeti — faqat ishlar va xizmatlar; shartnoma qiymati bo‘yicha cheklov yo‘q.
+E’lon auksion boshlanishidan kamida 2 ish kuni oldin joylashtiriladi.
+E’lon dastlab buyurtmachining komplayens-nazorat tuzilmasiga, keyin operator moderatsiyasiga yuboriladi.
+Majburiy ma’lumotlar: predmet va hajm, klassifikator kodi, bajarish muddati va joyi, texnik topshiriq, boshlang‘ich narx, auksion davri, shartnoma loyihasi.
+3. Ishtirokchilar
+Faqat O‘zbekiston rezidentlari qatnashadi.
+Ishtirokchi Long list ro‘yxatiga kiritilgan bo‘lishi va tegishli klassifikator kodi bo‘yicha Short list saralashidan o‘tishi kerak.
+Ishtirokchi o‘zi tanlagan operator orqali narx taklifini beradi.
+Malaka, litsenziya, ruxsatnoma, mutaxassis va texnika ma’lumotlari tekshiriladi.
+4. HKKP — zakalat va vositachilik yig‘imi
+To‘lov | Buyurtmachi | Ishtirokchi
+Zakalat | 3% | 3%
+Vositachilik yig‘imi | 0,5% | 0,5%
+Qo‘shimcha zakalat | — | Boshlang‘ich narxdan 20% yoki ko‘proq pasaytirilganda
+Foizlar boshlang‘ich narxdan hisoblanadi. Auksion yakunida g‘olib bo‘lmaganlarning zakalati banddan chiqariladi; g‘olibning zakalati shartnoma bajarilguniga yoki bekor qilinguniga qadar bandda qoladi. Zakalat holatlari operatorlar o‘rtasida almashiladi.
+5. Auksion jarayoni
+Ishtirokchi joriy eng past narxdan past taklifni bir necha marta kiritishi mumkin.
+Takliflar operatorlar o‘rtasida real vaqt rejimida uzatiladi.
+Auksion oxirida eng past narx avtomatik g‘olib bo‘ladi; teng narxda asosiy operatorda birinchi qayd etilgan taklif ustun.
+Kamida ikki ishtirokchi narx taklifini bermasa, auksion o‘tkazilmagan hisoblanadi; qayta e’lon qilish imkoniyati beriladi.
+6. Shartnoma va ijro
+G‘olib narxi bo‘yicha elektron shartnoma shakllantiriladi.
+To‘lovlar bajarilgan ishlar yoki xizmatlar va qabul qilish hujjatlari asosida to‘liq yoki bosqichma-bosqich amalga oshiriladi.
+Ijro ma’lumotlari tizimda qayd etiladi.
+Bekor qilishda asos, sababchi taraf va tasdiqlovchi hujjat kiritiladi; ishtirokchi 5 ish kuni ichida izoh bera oladi.
+7. Operatorlararo integratsiya
+E’lonlar, narx takliflari, auksion natijalari, Long list/Short list, zakalat holatlari, shartnomalar, ijro va reyting ma’lumotlari almashiladi.
+Komissiya ovoz berish natijalari yetkaziladi; integratsiya tasdiqlanadigan texnik reglamentga muvofiq ishlab chiqiladi.
+8. Long list, Short list va reyting
+Long list — ishtirokchi, klassifikator, litsenziya, xodim va texnika ma’lumotlari.
+Short list — komissiya qarori asosida qatnashish huquqiga ega ishtirokchilar.
+Oxirgi 24 oylik faoliyat bo‘yicha 100 ball: shartnomalar bajarilishi, muddatga rioya qilish, aybi bilan bekor qilish va g‘oliblikdan keyin shartnoma tuzishdan bosh tortish.
+60–100 ball — komissiyaga kiritiladi; 40–59 — qo‘shimcha ko‘rib chiqiladi; 0–39 — Short listga kiritilmaydi.
+9. Jarayon sxemasi
+E’lon yaratish → Komplayens nazorati → Operator moderatsiyasi↓Barcha operatorlarga e’lon → Auksion → Narx takliflari↓Kamida 2 ta taklif?Yo‘q → O‘tkazilmadi / qayta e’lonHa → Eng past narx → G‘olib → Shartnoma → Ijro → Yakun
+10. Qabul qilish mezonlari
+Savdo turi faqat ruxsat etilgan buyurtmachilar uchun mavjud.
+Short list bo‘yicha ishtirok cheklanadi; e’lon muddatlari tekshiriladi.
+Zakalat, qo‘shimcha zakalat va yig‘imlar hisoblanadi.
+G‘olib avtomatik aniqlanadi, operatorlararo almashinuv ishlaydi.
+Shartnoma, ijro, reyting va ro‘yxatlar yuritiladi; boshqa savdo turlariga salbiy ta’sir bo‘lmaydi.
+11. Izoh
+Talablar qaror loyihasi asosida tayyorlandi. Yakuniy joriy etishdan oldin tasdiqlangan normativ hujjat va operatorlararo texnik reglament bilan solishtirish zarur.
