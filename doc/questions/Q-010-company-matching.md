@@ -29,7 +29,13 @@
 
 ## Предлагаемое решение
 
-Окончательного решения нет. Предлагается сначала собрать наши фактические поля и коды филиалов у всех операторов; совпадение ИНН или названия не считать достаточным основанием автоматического слияния.
+**Частичное решение проекта от 2026-12-15 ([SRC-025](../../incoming/session/2026-12-15-http-errors-branches-bidding-hash.md)):**
+- **Два филиала с одним ИНН считаются разными участниками** — при проверке порога `>= 2` уникальных участников в аукционе ([NC-009#N2](../../concepts/nc-009-bidding.md#N2)), в Long list, в Short list и в расчёте рейтинга `K1–K4`.
+- Канонический ключ участника в схемах — `CanonicalParticipantKey = (inn, branch_key)` ([common.tsp](../integrations/platforms/schemas/common.tsp)), где `branch_key == ""` обозначает головную организацию; поле `branch_key` добавлено в `OrganizationRef`, `ParticipantCodeRatingRow` и параметры фильтрации в [main.tsp](../integrations/platforms/schemas/main.tsp).
+
+**Что остаётся открытым до получения форматов UZEX, EBIRJA и Cooperation:**
+- Собрать фактические поля и коды филиалов всех операторов и согласовать таблицу/правило их сопоставления в единый `branch_key`; совпадение ИНН или названия не считать достаточным основанием автоматического слияния.
+- Подробнее о применении `(inn, branch_key)` в торгах и рейтинге — [bidding-and-collateral-rules.md](../integrations/platforms/bidding-and-collateral-rules.md) и [rating-hash-spec.md](../integrations/platforms/rating-hash-spec.md).
 
 ## Позиции операторов
 
@@ -50,5 +56,7 @@
 ## История версий и позиций
 
 2026-12-15: добавлено свидетельство из [проверки модели v1](../research/exchange-model-v1-review.md) · по [SRC-022](../../incoming/session/2026-12-15-model-review.md): принятые схемы строят ключи на ИНН — строка таблицы рейтинга, число уникальных участников аукциона, допуск ([F11](../research/exchange-model-v1-review.md#F11)). Статус вопроса не менялся.
+
+2026-12-15: зафиксировано частичное решение проекта ([SRC-025](../../incoming/session/2026-12-15-http-errors-branches-bidding-hash.md)) — два филиала с одним ИНН считаются **разными участниками** (`CanonicalParticipantKey = (inn, branch_key)` добавлен в [common.tsp](../integrations/platforms/schemas/common.tsp) и [execution-and-rating.tsp](../integrations/platforms/schemas/execution-and-rating.tsp)). Вопрос остаётся `open` в части сопоставления локальных кодов филиалов разных операторов в единый `branch_key`.
 
 При изменении решения сохранять прежний текст и подтверждения.

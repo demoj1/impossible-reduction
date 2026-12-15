@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/demoj1/impossible-reduction/schemas/v0.4/schemas.json",
-  "title": "Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.5)",
+  "title": "Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.6)",
   "description": "AUTO-GENERATED FROM TypeSpec (doc/integrations/platforms/schemas/main.tsp). DO NOT EDIT BY HAND — run 'make generate'.",
   "definitions": {
     "AnyAuctionCommand": {
@@ -1995,10 +1995,28 @@
         "insufficient_collateral",
         "insufficient_additional_collateral",
         "stale_expected_price",
-        "invalid_participant_signature",
-        "invalid_operator_signature"
+        "invalid_participant_signature"
       ],
-      "description": "Типизированные коды бизнес-отказа при попытке подачи ставки SubmitBidCommand (NC-009#N5, NC-010#N12, Q-001, Q-002)."
+      "description": "Типизированные коды доменного отказа при попытке подачи ставки SubmitBidCommand (возвращаются с HTTP 200 OK в SubmitBidResult { accepted: false }; ошибки подписи оператора и прав доступа возвращаются на HTTP-уровне 401/403; NC-009#N5, NC-010#N12, Q-001, Q-002, SRC-025)."
+    },
+    "CanonicalParticipantKey": {
+      "type": "object",
+      "required": [
+        "inn",
+        "branch_key"
+      ],
+      "properties": {
+        "inn": {
+          "type": "string",
+          "pattern": "^[0-9]{9}$",
+          "description": "ИНН / STIR организации."
+        },
+        "branch_key": {
+          "type": "string",
+          "description": "Канонический ключ филиала в межоператорском обмене (пустая строка \"\" для головной организации). По решению проекта два филиала с одним ИНН считаются разными участниками (Q-010, SRC-025)."
+        }
+      },
+      "description": "Канонический ключ участника в расчёте рейтинга и проверке уникальности на торгах (Q-010, Q-011, SRC-025): пара (inn, branch_key), где branch_key == \"\" для головной организации. Не содержит локальных полей площадки-отправителя."
     },
     "CollateralReleaseAction": {
       "type": "string",
@@ -2037,7 +2055,7 @@
           "additionalProperties": {}
         }
       },
-      "description": "Структурированная ошибка отклонения команды или запроса."
+      "description": "Структурированная ошибка HTTP-уровня (400/401/403/404/409/422/429/5xx). Ожидаемые доменные исходы команд с явным флагом (accepted: false, released: false, received_before_deadline: false) возвращаются с HTTP 200 OK в CommandResponse<TResult>, а не через CommandError (RFC-011, SRC-025)."
     },
     "CommissionAgendaAction": {
       "type": "string",
@@ -3711,6 +3729,7 @@
         "denominator",
         "has_empty_base",
         "percentage",
+        "percentage_bp",
         "points"
       ],
       "properties": {
@@ -3729,12 +3748,22 @@
           "description": "Равно true при denominator == 0 («договоры / победы отсутствуют» — не путать с 0 %; PPT-rating-empty-base-distinct)."
         },
         "percentage": {
-          "description": "Рассчитанный процент показателя; null при denominator == 0 (NC-005#N5, Q-004).",
+          "description": "Рассчитанный процент показателя для отображения (0.00..100.00); null при denominator == 0 (NC-005#N5, Q-004).",
           "type": [
             "number",
             "null"
           ],
           "format": "decimal"
+        },
+        "percentage_bp": {
+          "description": "Детерминированный процент в целых базисных пунктах (0..10000, где 10000 == 100.00 %, полуцелое округление half-up; null при denominator == 0) для канонического SHA-256 без float-дрейфа (Q-004, Q-011, SRC-025).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "minimum": 0,
+          "maximum": 10000
         },
         "points": {
           "type": "integer",
@@ -3743,7 +3772,7 @@
           "maximum": 25
         }
       },
-      "description": "Детализация расчёта одного критерия K1–K4 с явным различением пустой базы (0/0) и 0 процентов (PPT-rating-empty-base-distinct, Q-004)."
+      "description": "Детализация расчёта одного критерия K1–K4 с явным различением пустой базы (0/0) и 0 процентов (PPT-rating-empty-base-distinct, Q-004, Q-011)."
     },
     "CurrencyCode": {
       "type": "string",
@@ -5476,6 +5505,10 @@
           "pattern": "^[0-9]{9}$",
           "description": "ИНН / STIR организации."
         },
+        "branch_key": {
+          "type": "string",
+          "description": "Канонический ключ филиала в межоператорском обмене (\"\" для головной организации; таблица сопоставления локальных кодов площадок согласуется в Q-010, SRC-025)."
+        },
         "source_operator": {
           "allOf": [
             {
@@ -5504,7 +5537,7 @@
           "description": "Признак резидента Республики Узбекистан по данным источника."
         }
       },
-      "description": "Срез организации или филиала в межоператорском обмене; одного ИНН недостаточно при филиалах (Q-010)."
+      "description": "Срез организации или филиала в межоператорском обмене; одного ИНН недостаточно — два филиала с одним ИНН считаются разными участниками (Q-010, SRC-025)."
     },
     "OvertimeReason": {
       "type": "string",
@@ -5526,6 +5559,9 @@
         "inn": {
           "type": "string"
         },
+        "branch_key": {
+          "type": "string"
+        },
         "effective_rating_day": {
           "$ref": "#/definitions/RatingDayId"
         },
@@ -5539,7 +5575,7 @@
           }
         }
       },
-      "description": "Действующие подтверждённые рейтинговые показатели конкретного участника по его кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12)."
+      "description": "Действующие подтверждённые рейтинговые показатели конкретного участника (или филиала при указании branch_key) по его кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12, Q-010)."
     },
     "ParticipantCodeCounters": {
       "type": "object",
@@ -5600,6 +5636,7 @@
     "ParticipantCodeRatingRow": {
       "type": "object",
       "required": [
+        "participant_key",
         "participant",
         "leading_operator",
         "long_list_id",
@@ -5612,8 +5649,21 @@
         "rating_band"
       ],
       "properties": {
+        "participant_key": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/CanonicalParticipantKey"
+            }
+          ],
+          "description": "Канонический ключ участника (inn, branch_key), используемый при сортировке и вычислении table_sha256; два филиала с одним ИНН имеют отдельные строки (Q-010, Q-011, SRC-025)."
+        },
         "participant": {
-          "$ref": "#/definitions/OrganizationRef"
+          "allOf": [
+            {
+              "$ref": "#/definitions/OrganizationRef"
+            }
+          ],
+          "description": "Отображаемый срез организации для ЛК; локальные поля площадки (source_operator, source_company_id, title) исключаются из расчёта table_sha256 (Q-011)."
         },
         "leading_operator": {
           "$ref": "#/definitions/OperatorCode"
@@ -5646,7 +5696,7 @@
           "$ref": "#/definitions/RatingScoreBand"
         }
       },
-      "description": "Строка канонической таблицы результатов рейтинга в разрезе участник × код КТРУ (NC-005#N6-N15, NC-006#N3, PPT-rating-identical-result)."
+      "description": "Строка канонической таблицы результатов рейтинга в разрезе (inn, branch_key, ktru_code) (NC-005#N6-N15, NC-006#N3, PPT-rating-identical-result, Q-010, Q-011)."
     },
     "ParticipantOperatorMetrics": {
       "type": "object",

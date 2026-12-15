@@ -69,7 +69,7 @@ enum AuctionFailureReason {
   fewer_than_two_bidders: "fewer_than_two_bidders",
 }
 
-@doc("Типизированные коды бизнес-отказа при попытке подачи ставки SubmitBidCommand (NC-009#N5, NC-010#N12, Q-001, Q-002).")
+@doc("Типизированные коды доменного отказа при попытке подачи ставки SubmitBidCommand (возвращаются с HTTP 200 OK в SubmitBidResult { accepted: false }; ошибки подписи оператора и прав доступа возвращаются на HTTP-уровне 401/403; NC-009#N5, NC-010#N12, Q-001, Q-002, SRC-025).")
 enum BidRejectionCode {
   auction_not_in_bidding: "auction_not_in_bidding",
   bidding_window_expired: "bidding_window_expired",
@@ -82,7 +82,6 @@ enum BidRejectionCode {
   insufficient_additional_collateral: "insufficient_additional_collateral",
   stale_expected_price: "stale_expected_price",
   invalid_participant_signature: "invalid_participant_signature",
-  invalid_operator_signature: "invalid_operator_signature",
 }
 
 @doc("Формальное описание правил конкретного статуса AuctionStatus: допустимые команды, переходы и видимость участников.")

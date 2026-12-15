@@ -680,9 +680,23 @@ export interface BidItemPrice {
 }
 
 /**
- * Типизированные коды бизнес-отказа при попытке подачи ставки SubmitBidCommand (NC-009#N5, NC-010#N12, Q-001, Q-002).
+ * Типизированные коды доменного отказа при попытке подачи ставки SubmitBidCommand (возвращаются с HTTP 200 OK в SubmitBidResult { accepted: false }; ошибки подписи оператора и прав доступа возвращаются на HTTP-уровне 401/403; NC-009#N5, NC-010#N12, Q-001, Q-002, SRC-025).
  */
-export type BidRejectionCode = "auction_not_in_bidding" | "bidding_window_expired" | "bidder_not_in_shortlist" | "price_not_lower_than_current" | "step_violation" | "equal_price_not_allowed" | "duplicate_consecutive_leader_bid" | "insufficient_collateral" | "insufficient_additional_collateral" | "stale_expected_price" | "invalid_participant_signature" | "invalid_operator_signature";
+export type BidRejectionCode = "auction_not_in_bidding" | "bidding_window_expired" | "bidder_not_in_shortlist" | "price_not_lower_than_current" | "step_violation" | "equal_price_not_allowed" | "duplicate_consecutive_leader_bid" | "insufficient_collateral" | "insufficient_additional_collateral" | "stale_expected_price" | "invalid_participant_signature";
+
+/**
+ * Канонический ключ участника в расчёте рейтинга и проверке уникальности на торгах (Q-010, Q-011, SRC-025): пара (inn, branch_key), где branch_key == "" для головной организации. Не содержит локальных полей площадки-отправителя.
+ */
+export interface CanonicalParticipantKey {
+  /**
+   * ИНН / STIR организации.
+   */
+  inn: string;
+  /**
+   * Канонический ключ филиала в межоператорском обмене (пустая строка "" для головной организации). По решению проекта два филиала с одним ИНН считаются разными участниками (Q-010, SRC-025).
+   */
+  branch_key: string;
+}
 
 /**
  * Требуемое действие оператора участника над заблокированным задатком по итогам завершения аукциона (NC-010#N8, NC-010#N9).
@@ -695,7 +709,7 @@ export type CollateralReleaseAction = "release" | "hold_until_contract_end";
 export type CollateralStatus = "required" | "locked" | "additional_locked" | "released" | "forfeited";
 
 /**
- * Структурированная ошибка отклонения команды или запроса.
+ * Структурированная ошибка HTTP-уровня (400/401/403/404/409/422/429/5xx). Ожидаемые доменные исходы команд с явным флагом (accepted: false, released: false, received_before_deadline: false) возвращаются с HTTP 200 OK в CommandResponse<TResult>, а не через CommandError (RFC-011, SRC-025).
  */
 export interface CommandError {
   code: string;
@@ -1320,7 +1334,7 @@ export interface ContractTerminatedPayload {
 export type ContractTerminationParty = "participant" | "customer" | "force_majeure" | "mutual_agreement";
 
 /**
- * Детализация расчёта одного критерия K1–K4 с явным различением пустой базы (0/0) и 0 процентов (PPT-rating-empty-base-distinct, Q-004).
+ * Детализация расчёта одного критерия K1–K4 с явным различением пустой базы (0/0) и 0 процентов (PPT-rating-empty-base-distinct, Q-004, Q-011).
  */
 export interface CriterionScoreDetail {
   numerator: number;
@@ -1330,9 +1344,13 @@ export interface CriterionScoreDetail {
    */
   has_empty_base: boolean;
   /**
-   * Рассчитанный процент показателя; null при denominator == 0 (NC-005#N5, Q-004).
+   * Рассчитанный процент показателя для отображения (0.00..100.00); null при denominator == 0 (NC-005#N5, Q-004).
    */
   percentage: number | null;
+  /**
+   * Детерминированный процент в целых базисных пунктах (0..10000, где 10000 == 100.00 %, полуцелое округление half-up; null при denominator == 0) для канонического SHA-256 без float-дрейфа (Q-004, Q-011, SRC-025).
+   */
+  percentage_bp: number | null;
   points: number;
 }
 
@@ -1976,13 +1994,17 @@ export interface OperatorSignature {
 }
 
 /**
- * Срез организации или филиала в межоператорском обмене; одного ИНН недостаточно при филиалах (Q-010).
+ * Срез организации или филиала в межоператорском обмене; одного ИНН недостаточно — два филиала с одним ИНН считаются разными участниками (Q-010, SRC-025).
  */
 export interface OrganizationRef {
   /**
    * ИНН / STIR организации.
    */
   inn: string;
+  /**
+   * Канонический ключ филиала в межоператорском обмене ("" для головной организации; таблица сопоставления локальных кодов площадок согласуется в Q-010, SRC-025).
+   */
+  branch_key?: string;
   /**
    * Оператор, передавший запись организации.
    */
@@ -2011,10 +2033,11 @@ export interface OrganizationRef {
 export type OvertimeReason = "anti_sniping_overtime" | "pause_compensation";
 
 /**
- * Действующие подтверждённые рейтинговые показатели конкретного участника по его кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12).
+ * Действующие подтверждённые рейтинговые показатели конкретного участника (или филиала при указании branch_key) по его кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12, Q-010).
  */
 export interface ParticipantActiveRatingResponse {
   inn: string;
+  branch_key?: string;
   effective_rating_day: RatingDayId;
   reconciliation_outcome: RatingReconciliationOutcome;
   rows: ParticipantCodeRatingRow[];
@@ -2041,9 +2064,16 @@ export interface ParticipantCodeCounters {
 }
 
 /**
- * Строка канонической таблицы результатов рейтинга в разрезе участник × код КТРУ (NC-005#N6-N15, NC-006#N3, PPT-rating-identical-result).
+ * Строка канонической таблицы результатов рейтинга в разрезе (inn, branch_key, ktru_code) (NC-005#N6-N15, NC-006#N3, PPT-rating-identical-result, Q-010, Q-011).
  */
 export interface ParticipantCodeRatingRow {
+  /**
+   * Канонический ключ участника (inn, branch_key), используемый при сортировке и вычислении table_sha256; два филиала с одним ИНН имеют отдельные строки (Q-010, Q-011, SRC-025).
+   */
+  participant_key: CanonicalParticipantKey;
+  /**
+   * Отображаемый срез организации для ЛК; локальные поля площадки (source_operator, source_company_id, title) исключаются из расчёта table_sha256 (Q-011).
+   */
   participant: OrganizationRef;
   leading_operator: OperatorCode;
   long_list_id: LongListId;

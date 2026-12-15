@@ -35,7 +35,13 @@
 
 ## Предлагаемое решение
 
-Пока отсутствует (вопрос остаётся `open`). Конкретные причины гарантированного расхождения `SHA-256` таблицы рейтинга без канонизации (размерность `(participant, ktru_code)`, щель округления `69,9 … 70,0`, `0 / 0` в `K3`, гонка отсечки `02:00`) разобраны на примерах в [rating-reconciliation-critique.md](../research/rating-reconciliation-critique.md), а транспортные поля `table_sha256`, `calculation_rules_version` и `result_table_url` заложены в черновике [RFC-009](../proposals/RFC-009-contract-execution-and-nightly-rating.md) ([SRC-019](../../incoming/session/2026-12-14-rating-critique-and-exchange.md)). После выполнения зависимостей подготовить единую спецификацию и набор входных примеров с ожидаемыми хешами, воспроизводимых всеми четырьмя участниками.
+Подготовлен проект канонической спецификации `canonical-rating-v1` для `RatingResultTable` ([rating-hash-spec.md](../integrations/platforms/rating-hash-spec.md), [SRC-025](../../incoming/session/2026-12-15-http-errors-branches-bidding-hash.md)):
+- из входа `SHA-256` строго исключаются локальные поля площадки (`OrganizationRef`, `leading_operator`, `long_list_id`, `owner_signature`, отображаемый `decimal` `percentage`), что устраняет [F30](../research/exchange-model-v1-review.md#F30);
+- канонический ключ строки — `(inn, branch_key, ktru_code)` ([Q-010](Q-010-company-matching.md)), сортировка — побайтовая UTF-8;
+- проценты кодируются целыми базисными пунктами `percentage_bp` (`0..10000` или `null`, целочисленное округление half-up без float);
+- сериализация — RFC 8785 (JCS), UTF-8 без BOM, без пробелов и без завершающего `\n` → `SHA-256` hex lower; приложен верифицированный тестовый вектор (`1110` байт).
+
+Вопрос остаётся `open` до согласования всеми операторами, получения форматов сопоставления `branch_key` ([Q-010](Q-010-company-matching.md)) и закрытия математических правил формулы в [Q-004](Q-004-rating.md). Цепочка хешей событий не вводится ([Q-020](Q-020-event-record-recovery.md)).
 
 ## Позиции операторов
 
@@ -56,3 +62,5 @@
 ## История версий и позиций
 
 2026-12-10: вопрос открыт; по поручению пользователя ответ зависит от полного описания данных аукциона.
+
+2026-12-15: подготовлена спецификация канонической сериализации и `SHA-256` таблицы рейтинга (`canonical-rating-v1`, RFC 8785 / JCS, `percentage_bp`, `(inn, branch_key, ktru_code)`, тестовый вектор) — [rating-hash-spec.md](../integrations/platforms/rating-hash-spec.md) ([SRC-025](../../incoming/session/2026-12-15-http-errors-branches-bidding-hash.md)); в [execution-and-rating.tsp](../integrations/platforms/schemas/execution-and-rating.tsp) добавлены `participant_key` и `percentage_bp`. Статус вопроса остаётся `open` до согласования операторами и закрытия `Q-004` / `Q-010`.

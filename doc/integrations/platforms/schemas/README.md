@@ -1,6 +1,6 @@
 # TypeSpec-схемы межоператорского обмена: «специальный аукцион», предотбор, договоры и ночной рейтинг
 
-Статус: базовый проектный пакет схем `v0.5` (`agreed` проектом, вынесен на подпись участникам в [4 пачках RFC](../../../proposals/signoff-packs.md): [RFC-010](../../../proposals/RFC-010-money-envelopes-and-actors.md), [RFC-011](../../../proposals/RFC-011-idempotency-header-and-state-version.md), [RFC-007](../../../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../../../proposals/RFC-008-prequalification-long-short-list.md), [RFC-009](../../../proposals/RFC-009-contract-execution-and-nightly-rating.md) · по [SRC-017](../../../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md)–[SRC-024](../../../../incoming/session/2026-12-15-q020-q028-decisions.md)).
+Статус: базовый проектный пакет схем `v0.6` (`agreed` проектом, вынесен на подпись участникам в [4 пачках RFC](../../../proposals/signoff-packs.md): [RFC-010](../../../proposals/RFC-010-money-envelopes-and-actors.md), [RFC-011](../../../proposals/RFC-011-idempotency-header-and-state-version.md), [RFC-007](../../../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../../../proposals/RFC-008-prequalification-long-short-list.md), [RFC-009](../../../proposals/RFC-009-contract-execution-and-nightly-rating.md) · по [SRC-017](../../../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md)–[SRC-025](../../../../incoming/session/2026-12-15-http-errors-branches-bidding-hash.md)).
 
 Пакет формализует на TypeSpec весь сквозной межоператорский обмен — **специальный аукцион**, **предварительный отбор поставщиков (Long list, комиссия, Short list)**, **исполнение договоров** и **ежесуточный расчёт/хеш-сверку рейтинга (`02:00 / 04:00 / 06:00`)** — поверх принятых проектом решений:
 - [ADR-006](../../../adr/ADR-006-https-webhooks.md) (`RFC-006`) — прямой HTTPS (синхронные `POST`-команды с заголовком `Idempotency-Key`, `POST`-вебхуки событий по `state_version`, `GET` для чтения);
@@ -34,9 +34,9 @@
 
 | Артефакт | Назначение |
 |---|---|
-| [generated/api-reference.md](generated/api-reference.md) | Полный человекочитаемый справочник всех `41` HTTP-операций, вебхук-событий, `38` перечислений и `212` моделей с кликабельными якорями |
-| [generated/openapi.yaml](generated/openapi.yaml) | Готовая спецификация OpenAPI 3.0 (`v0.5.0`) — сразу для Swagger UI, Postman и генераторов клиентов/серверов (`openapi-generator`, `oapi-codegen`, `orval` и др.) |
-| [generated/schemas.json](generated/schemas.json) | Единый JSON Schema Draft-07 бандл всех `212` моделей для рантайм-валидации и автопроверки всех ```` ```json ```` примеров в `doc/` |
+| [generated/api-reference.md](generated/api-reference.md) | Полный человекочитаемый справочник всех `41` HTTP-операций, вебхук-событий, `38` перечислений и `213` моделей с кликабельными якорями |
+| [generated/openapi.yaml](generated/openapi.yaml) | Готовая спецификация OpenAPI 3.0 (`v0.6.0`) — сразу для Swagger UI, Postman и генераторов клиентов/серверов (`openapi-generator`, `oapi-codegen`, `orval` и др.) |
+| [generated/schemas.json](generated/schemas.json) | Единый JSON Schema Draft-07 бандл всех `213` моделей для рантайм-валидации и автопроверки всех ```` ```json ```` примеров в `doc/` |
 | [generated/types.ts](generated/types.ts) | Строгие TypeScript-интерфейсы, union-типы с JSDoc из `@doc` и типизированный каталог маршрутов `API_OPERATIONS` |
 
 ## Проверка компиляции, автогенерации и ссылок

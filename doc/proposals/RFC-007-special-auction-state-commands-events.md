@@ -8,7 +8,8 @@
 Опирается на принятые решения: [RFC-004](RFC-004-auction-master.md) ([ADR-007](../adr/ADR-007-auction-master.md)), [RFC-005](RFC-005-command-event-read.md) ([ADR-008](../adr/ADR-008-command-event-read.md)), [RFC-006](RFC-006-https-webhooks.md) ([ADR-006](../adr/ADR-006-https-webhooks.md)), [RFC-010](RFC-010-money-envelopes-and-actors.md) ([ADR-009](../adr/ADR-009-money-envelopes-and-actors.md))\
 Уточняет: контур объекта «Закупка / аукцион» из [RFC-003](RFC-003-external-api-by-state.md)\
 Формальные схемы: [TypeSpec-спецификация аукциона](../integrations/platforms/schemas/README.md)\
-Сквозное руководство: [Полный путь аукциона от создания до закрытия](../integrations/platforms/auction-lifecycle.md)
+Сквозное руководство: [Полный путь аукциона от создания до закрытия](../integrations/platforms/auction-lifecycle.md)\
+Правила торгов и обеспечения по норме: [Правила торгов, обеспечения и времени](../integrations/platforms/bidding-and-collateral-rules.md)
 
 ## Основания
 
@@ -66,7 +67,7 @@
 | `SubmitBidCommand` | `auction.submit_bid` | **Только `bidding`** | Оператор участника | 1) Аукцион в `bidding` и `now < effective_ends_at`; 2) участник в Short list ([PPT-short-list-admission-check](../requirements/preproject/PPT-short-list-admission-check.md)); 3) `bid_amount` ниже текущей наименьшей цены ([NC-009#N5](../../concepts/nc-009-bidding.md#N5); нюанс равных цен и шага — [Q-001](../questions/Q-001-bid-authority.md)); 4) подтверждён базовый задаток 3 %, а при `bid_amount <= 0.8 * start_price` — и доп. задаток ([NC-010#N7](../../concepts/nc-010-fees-collateral.md#N7), [NC-010#N11](../../concepts/nc-010-fees-collateral.md#N11), [Q-002](../questions/Q-002-collateral.md)); 5) валидны ЭЦП участника и подпись оператора | Остаётся `bidding`; увеличивает `state_version`, порождает `AuctionBidAcceptedEvent` (и `AuctionBiddingExtendedEvent`, если сработало правило переторжки) |
 | `ReleaseCollateralLockCommand` *(кандидат `?`, [Q-002](../questions/Q-002-collateral.md))* | `auction.release_collateral_lock` | `announced`, `bidding` | Оператор участника | Участник **не** подавал ставок (либо не является лидером — по решению [Q-002](../questions/Q-002-collateral.md) о досрочном выходе из предблокировки по аналогии с `disable_fast_participantion_reduction`) | Статус аукциона не меняется; освобождает учётную запись предблокировки и порождает `AuctionCollateralStatusReportedEvent` (`released`) |
 
-Отказ по бизнес-правилу (`BidRejectionCode` / `CommandError`) возвращается отправителю как результат команды (`status: "rejected"`) и сохраняется за тем же `Idempotency-Key`; в публичное событие для остальных площадок отклонённая попытка ставки не превращается · по [exchange.md](../integrations/platforms/exchange.md).
+Доменный отказ ставки (`SubmitBidResult { accepted: false, rejection_code }`) и отказа досрочного снятия блокировки (`ReleaseCollateralLockResult { released: false }`) возвращается отправителю с `HTTP 200 OK` (`CommandResponse<TResult>`), а нарушение предусловия статуса для `reportCollateralStatus` — с `HTTP 422 Unprocessable Entity` (`CommandError`), и оба сохраняются в `command_results` за тем же `Idempotency-Key` на 30 дней; в публичное событие для остальных площадок отклонённая попытка не превращается · по [error-handling.md](../integrations/platforms/error-handling.md) и [RFC-011](RFC-011-idempotency-header-and-state-version.md).
 
 ## 3. Каталог межоператорских событий (вебхуки `HTTPS POST`)
 

@@ -9,7 +9,8 @@
 Связан с контурами: [RFC-007](RFC-007-special-auction-state-commands-events.md) (разблокировка задатка победителя после завершения/расторжения договора) и [RFC-008](RFC-008-prequalification-long-short-list.md) (подача `rating_score` и `rating_band` в повестку комиссии Short list)\
 Разбор дефектов нормы: [Инженерный и математический разбор дефектов ночной хеш-сверки и методики рейтинга](../research/rating-reconciliation-critique.md)\
 Формальные схемы: [TypeSpec-спецификация обмена](../integrations/platforms/schemas/README.md)\
-Сквозное руководство: [Полный путь сведений об исполнении договоров и ночной сверки рейтинга](../integrations/platforms/rating-and-execution-lifecycle.md)
+Сквозное руководство: [Полный путь сведений об исполнении договоров и ночной сверки рейтинга](../integrations/platforms/rating-and-execution-lifecycle.md)\
+Каноническая сериализация и `SHA-256`: [Спецификация канонической сериализации таблицы рейтинга (`canonical-rating-v1`)](../integrations/platforms/rating-hash-spec.md)
 
 ## Основания
 
@@ -75,8 +76,8 @@
    - Благодаря этому пакет `02:00` однозначно поддерживает и расчёт по общему примеру нормы (`K1` по коду, `K2–K4` общие), и полностью покодовый расчёт, пока [Q-004](../questions/Q-004-rating.md) остаётся открытым.
 2. **Единый манифест входного среза дня `DailyRatingInputManifest` (дефект № 1 и [PPT-reconciliation-common-input](../requirements/preproject/PPT-reconciliation-common-input.md)):**
    - Сразу после отсечки `02:00` `special_portal` рассылает событие `rating.input_manifest_locked`, где по каждому из 4 операторов зафиксирован ровно один `metrics_operation_id` и `package_sha256`: `fresh_today` либо `previous_day_fallback` с флагом `is_late = true` и счётчиком опозданий за месяц ([NC-006#N10](../../concepts/nc-006-rating-reconciliation.md#N10), [NC-006#N11](../../concepts/nc-006-rating-reconciliation.md#N11)). Все 4 оператора считают строго от этого манифеста.
-3. **Строка таблицы `(participant, ktru_code)` и явный `has_empty_base` (дефекты № 4 и № 6):**
-   - Каждая строка `ParticipantCodeRatingRow` идентифицируется парой `(participant.inn, ktru_code)` и содержит детализацию `k1..k4: CriterionScoreDetail` (`numerator`, `denominator`, `has_empty_base`, `percentage: decimal | null`, `points`) + `total_score` (`0..100`) и `rating_band` (`score_60_plus | score_40_59 | below_40`).
+3. **Строка таблицы `(inn, branch_key, ktru_code)` и явный `has_empty_base` (дефекты № 4 и № 6, [Q-010](../questions/Q-010-company-matching.md)):**
+   - Каждая строка `ParticipantCodeRatingRow` идентифицируется каноническим ключом `(participant_key.inn, participant_key.branch_key, ktru_code)` (два филиала с одним ИНН — отдельные строки, [SRC-025](../../incoming/session/2026-12-15-http-errors-branches-bidding-hash.md)) и содержит детализацию `k1..k4: CriterionScoreDetail` (`numerator`, `denominator`, `has_empty_base`, `percentage`, целое `percentage_bp` без float, `points`) + `total_score` (`0..100`) и `rating_band` (`score_60_plus | score_40_59 | below_40`). Правила детерминированного расчёта `table_sha256` с исключением локальных полей площадки — в [rating-hash-spec.md](../integrations/platforms/rating-hash-spec.md).
 4. **Передача `table_sha256` вместе с `result_table_url` и `calculation_rules_version` (дефект № 2):**
    - В команде `SubmitRatingChecksumCommand` (`submitRatingChecksum` в [main.tsp](../integrations/platforms/schemas/main.tsp)) до `04:00` оператор передаёт `table_sha256` и неизменяемый `result_table_url` (операция `getDailyRatingTable`), чтобы `special_portal` мог забрать и проверить по `SHA-256` реальную таблицу большинства при исходе `3 : 1` и раздать её всем к `06:00`.
 

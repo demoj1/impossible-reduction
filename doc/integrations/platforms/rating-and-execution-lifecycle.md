@@ -264,7 +264,7 @@ sequenceDiagram
 
 ## 4. Ночь, шаг 3 (до `04:00`): отправка контрольной суммы и ссылки на таблицу
 
-Каждый оператор считает по 4 пакетам манифеста каноническую таблицу строк `(participant, ktru_code)` и отправляет на `special_portal` команду `submitRatingChecksum` (`SubmitRatingChecksumCommand` для `ratingDay = 2027-02-09`, HTTP-путь см. в [schemas/main.tsp](schemas/main.tsp)):
+Каждый оператор считает по 4 пакетам манифеста каноническую таблицу строк `(inn, branch_key, ktru_code)`, вычисляет `table_sha256` строго по [спецификации канонического хеша `canonical-rating-v1`](rating-hash-spec.md) и отправляет на `special_portal` команду `submitRatingChecksum` (`SubmitRatingChecksumCommand` для `ratingDay = 2027-02-09`, HTTP-путь см. в [schemas/main.tsp](schemas/main.tsp)):
 
 Заголовок HTTP: `Idempotency-Key: cmd-hb-checksum-2027-02-09`
 

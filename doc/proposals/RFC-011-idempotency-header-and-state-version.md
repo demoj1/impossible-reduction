@@ -20,7 +20,7 @@
 
 - Все межоператорские команды (`submitBid`, `reportCollateralStatus`, `reportLongListIssue`, `submitRatingChecksum` и др. в [main.tsp](../integrations/platforms/schemas/main.tsp)) — это короткие транзакции в БД (~50 мс). Поэтому **никаких `202 Accepted`, никаких статусов `accepted/processing` и никакого отдельного эндпоинта поллинга операций**.
 - Ключ идемпотентности передаётся **только в HTTP-заголовке `Idempotency-Key`** (в JSON-теле не дублируется — один источник истины).
-- Обработчик держит одну таблицу `command_results(idempotency_key PK, body_sha256, status_code, response_json, created_at)` и в **одной БД-транзакции** выполняет команду и сохраняет её ответ (`200 OK` с `CommandResponse<TResult>` или бизнес-отказ `422`).
+- Обработчик держит одну таблицу `command_results(idempotency_key PK, body_sha256, status_code, response_json, created_at)` и в **одной БД-транзакции** выполняет команду и сохраняет её ответ (`200 OK` с `CommandResponse<TResult>` — включая структурированные доменные исходы вроде `accepted: false`, `released: false`, `received_before_deadline: false` — либо `422 Unprocessable Entity` с `CommandError` при нарушении предусловия/срока). Ошибки `400 / 401 / 403 / 404 / 409 / 429 / 5xx` в `command_results` не пишутся ([справочник обработки ошибок](../integrations/platforms/error-handling.md)).
 - При повторе `POST` с тем же `Idempotency-Key`:
   - `body_sha256` совпал → возвращаем сохранённый `status_code` и `response_json` (`200` или `422`), повторного эффекта нет;
   - `body_sha256` отличается → возвращаем `409 Conflict` (баг отправителя).
@@ -77,9 +77,9 @@
 
 | Исход `HTTPS POST` | Что делает отправитель |
 |---|---|
-| `200 OK` | Доставлено / исполнено; снимаем задачу из `outbox` |
-| Таймаут, обрыв сети, `429`, `5xx` | **Ретраим** с экспоненциальным backoff (до 24 ч; для ставок — пока торги открыты), **тем же телом и тем же `Idempotency-Key`** (для команд). Никогда не генерируем новый ключ без проверки состояния через `GET` |
-| `400`, `401`, `403`, `422` | **Не ретраим** — окончательный отказ (ошибка запроса, подписи или бизнес-правила) |
+| `200 OK` | Доставлено / исполнено (в том числе структурированный доменный отказ `accepted: false` / `released: false`); снимаем задачу из `outbox` |
+| Таймаут, обрыв сети, `429` (учесть `Retry-After`), `5xx` | **Ретраим** с экспоненциальным backoff (до 24 ч; для ставок — пока торги открыты), **тем же телом и тем же `Idempotency-Key`** (для команд). Никогда не генерируем новый ключ без проверки состояния через `GET` |
+| `400`, `401`, `403`, `404`, `422` | **Не ретраим** — окончательный отказ (ошибка схемы, подписи оператора, прав доступа, отсутствующей сущности или предусловия состояния) |
 | `409 Conflict` | **Не ретраим** — баг отправителя (повторный `Idempotency-Key` с другим телом) |
 
 ---
@@ -112,3 +112,4 @@
 
 - `v1` (2026-12-14): принято решением проекта ([SRC-021](../../incoming/session/2026-12-14-idempotency-header-and-state-version.md)), отражено в [common.tsp](../integrations/platforms/schemas/common.tsp), [main.tsp](../integrations/platforms/schemas/main.tsp) и всех сквозных гайдах.
 - Дополнение 2026-12-15 ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md), [Q-020](../questions/Q-020-event-record-recovery.md), [Q-021](../questions/Q-021-delivery-guarantees-edition.md)): уточнено наличие `event_id` на событиях, составной ключ потока `(entity_type, entity_id, sender)` и дозапрос пропущенных записей `since_version`; [RFC-005](RFC-005-command-event-read.md) и [RFC-006](RFC-006-https-webhooks.md) обновлены до `v2`.
+- Дополнение 2026-12-15 ([SRC-025](../../incoming/session/2026-12-15-http-errors-branches-bidding-hash.md)): жёстко разведены `200 OK` (`CommandResponse` со структурированным исходом `accepted: false` / `released: false` / `received_before_deadline: false`) и `422 Unprocessable Entity` (`CommandError` при нарушении предусловия/срока); во все 41 операции [main.tsp](../integrations/platforms/schemas/main.tsp) добавлены явные ответы `400`, `401`, `403`, `429` (закрытие [F43](../research/exchange-model-v1-review.md#F43)).

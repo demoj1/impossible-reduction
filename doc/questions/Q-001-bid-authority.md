@@ -52,6 +52,8 @@
 
 2026-12-15: добавлено свидетельство из [проверки модели v1](../research/exchange-model-v1-review.md) · по [SRC-022](../../incoming/session/2026-12-15-model-review.md): недоступность мастера во время торгов не описана ([F8](../research/exchange-model-v1-review.md#F8)); пауза и продление торгов взяты из движка одной площадки ([F14](../research/exchange-model-v1-review.md#F14)); обезличивание участников проницаемо ([F20](../research/exchange-model-v1-review.md#F20)); время ставки определяют только часы мастера ([F46](../research/exchange-model-v1-review.md#F46)). База цены с НДС вынесена в [Q-027](Q-027-price-base-with-vat.md), равные условия — в [Q-023](Q-023-equal-conditions-in-bidding.md). Статус вопроса не менялся.
 
+2026-12-15: подготовлена нормативная сводка правил приёма ставок, равных цен, шага и переторжки — [bidding-and-collateral-rules.md](../integrations/platforms/bidding-and-collateral-rules.md) ([SRC-025](../../incoming/session/2026-12-15-http-errors-branches-bidding-hash.md)): показано, что серийная очередь мастера одновременно исполняет [NC-009#N5](../../concepts/nc-009-bidding.md#N5) и [NC-009#N9](../../concepts/nc-009-bidding.md#N9); размер шага, повторная ставка текущего лидера и обязательность 10-минутной переторжки для спецаукциона остаются открытыми параметрами `Q-001`. Статус вопроса не менялся.
+
 При изменении решения сохранять прежний текст и подтверждения.
 
 ## Связанные пункты разбора

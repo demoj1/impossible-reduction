@@ -3,9 +3,9 @@
 
 openapi: 3.0.0
 info:
-  title: Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.5)
-  version: 0.5.0
-  description: Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006..ADR-009, RFC-004..RFC-011, Q-006, Q-020..Q-030).
+  title: Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.6)
+  version: 0.6.0
+  description: Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006..ADR-009, RFC-004..RFC-011, Q-006, Q-010, Q-020..Q-030, SRC-025).
 tags:
   - name: Auction Read
   - name: Auction Commands
@@ -61,6 +61,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpecialAuctionListResponse'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Auction Read
   /v1/auctions/statuses:
@@ -77,6 +106,35 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AuctionStatusDescriptor'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Auction Read
   /v1/auctions/{auctionId}:
@@ -96,8 +154,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SpecialAuction'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -121,8 +208,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuctionBidListResponse'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -132,7 +248,7 @@ paths:
   /v1/auctions/{auctionId}/commands/bids:
     post:
       operationId: MasterAuctionCommandApi_submitBid
-      description: Синхронно передать ценовое предложение участника мастеру аукциона (только в статусе bidding; повтор POST с тем же Idempotency-Key возвращает сохранённый ответ).
+      description: 'Синхронно передать ценовое предложение участника мастеру аукциона (только в статусе bidding; доменные отказы торгов возвращаются с 200 OK в SubmitBidResult { accepted: false }; повтор POST с тем же Idempotency-Key возвращает сохранённый ответ).'
       parameters:
         - name: auctionId
           in: path
@@ -164,6 +280,30 @@ paths:
                   result:
                     $ref: '#/components/schemas/SubmitBidResult'
                 description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '409':
           description: The request conflicts with the current state of the server.
           content:
@@ -172,6 +312,17 @@ paths:
                 $ref: '#/components/schemas/CommandError'
         '422':
           description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -219,6 +370,30 @@ paths:
                   result:
                     $ref: '#/components/schemas/ReportCollateralStatusResult'
                 description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '409':
           description: The request conflicts with the current state of the server.
           content:
@@ -227,6 +402,17 @@ paths:
                 $ref: '#/components/schemas/CommandError'
         '422':
           description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -274,6 +460,30 @@ paths:
                   result:
                     $ref: '#/components/schemas/ReleaseCollateralLockResult'
                 description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '409':
           description: The request conflicts with the current state of the server.
           content:
@@ -282,6 +492,17 @@ paths:
                 $ref: '#/components/schemas/CommandError'
         '422':
           description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -346,8 +567,37 @@ paths:
                     items:
                       $ref: '#/components/schemas/AnyAuctionEvent'
                 description: Страница подписанных записей событий потока для дозапроса пропущенных версий через HTTPS GET ?since_version=N (Q-020, RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -394,6 +644,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CommissionSessionListResponse'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Commission Read
   /v1/commission/sessions/{sessionId}:
@@ -413,8 +692,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CommissionSessionDetail'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -456,6 +764,30 @@ paths:
                   result:
                     $ref: '#/components/schemas/SubmitCommissionOperatorNoteResult'
                 description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '409':
           description: The request conflicts with the current state of the server.
           content:
@@ -464,6 +796,17 @@ paths:
                 $ref: '#/components/schemas/CommandError'
         '422':
           description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -479,7 +822,7 @@ paths:
   /v1/contracts:
     get:
       operationId: OperatorContractExecutionReadApi_listContracts
-      description: Реестр договоров и сведений об их исполнении у оператора договора для отображения в ЛК любого оператора и трассировки рейтинга (NC-006#N12, NC-011#N3-N15, PPT-rating-fact-traceability).
+      description: Реестр договоров и сведений об их исполнении у оператора договора для отображения в ЛК любого оператора и трассировки рейтинга (NC-006#N12, NC-011#N3-N15, PPT-rating-fact-traceability, Q-010).
       parameters:
         - name: status
           in: query
@@ -488,6 +831,12 @@ paths:
             $ref: '#/components/schemas/ContractExecutionStatus'
           explode: false
         - name: participant_inn
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
+        - name: branch_key
           in: query
           required: false
           schema:
@@ -528,6 +877,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ContractListResponse'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Contracts Read
   /v1/contracts/refusals/{refusalId}:
@@ -547,8 +925,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WinnerContractRefusalRecord'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -569,6 +976,35 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ContractStatusDescriptor'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Contracts Read
   /v1/contracts/{contractId}:
@@ -588,8 +1024,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ContractRecord'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -631,6 +1096,30 @@ paths:
                   result:
                     $ref: '#/components/schemas/ReportExecutionRecordErrorResult'
                 description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '409':
           description: The request conflicts with the current state of the server.
           content:
@@ -639,6 +1128,17 @@ paths:
                 $ref: '#/components/schemas/CommandError'
         '422':
           description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -686,6 +1186,30 @@ paths:
                   result:
                     $ref: '#/components/schemas/SubmitTerminationExplanationResult'
                 description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '409':
           description: The request conflicts with the current state of the server.
           content:
@@ -694,6 +1218,17 @@ paths:
                 $ref: '#/components/schemas/CommandError'
         '422':
           description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -758,8 +1293,37 @@ paths:
                     items:
                       $ref: '#/components/schemas/AnyContractExecutionEvent'
                 description: Страница подписанных записей событий потока для дозапроса пропущенных версий через HTTPS GET ?since_version=N (Q-020, RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -769,7 +1333,7 @@ paths:
   /v1/long-list:
     get:
       operationId: LeadingOperatorLongListReadApi_listLongListRecords
-      description: Каталог записей Long list ведущего оператора (обычное чтение HTTPS GET, ADR-008, RFC-008).
+      description: Каталог записей Long list ведущего оператора (обычное чтение HTTPS GET, ADR-008, RFC-008, Q-010).
       parameters:
         - name: participant_status
           in: query
@@ -784,6 +1348,12 @@ paths:
             $ref: '#/components/schemas/KtruCode'
           explode: false
         - name: inn
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
+        - name: branch_key
           in: query
           required: false
           schema:
@@ -812,6 +1382,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LongListListResponse'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Long List Read
   /v1/long-list/statuses:
@@ -828,6 +1427,35 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/LongListStatusDescriptor'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Long List Read
   /v1/long-list/{longListId}:
@@ -847,8 +1475,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LongListRecord'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -890,6 +1547,30 @@ paths:
                   result:
                     $ref: '#/components/schemas/ReportLongListIssueResult'
                 description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '409':
           description: The request conflicts with the current state of the server.
           content:
@@ -898,6 +1579,17 @@ paths:
                 $ref: '#/components/schemas/CommandError'
         '422':
           description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -945,6 +1637,30 @@ paths:
                   result:
                     $ref: '#/components/schemas/RequestLeadingOperatorTransferResult'
                 description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '409':
           description: The request conflicts with the current state of the server.
           content:
@@ -953,6 +1669,17 @@ paths:
                 $ref: '#/components/schemas/CommandError'
         '422':
           description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1017,8 +1744,37 @@ paths:
                     items:
                       $ref: '#/components/schemas/AnyPrequalificationEvent'
                 description: Страница подписанных записей событий потока для дозапроса пропущенных версий через HTTPS GET ?since_version=N (Q-020, RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1042,8 +1798,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LongListHistoryResponse'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1085,6 +1870,30 @@ paths:
                   result:
                     $ref: '#/components/schemas/SubmitRatingChecksumResult'
                 description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '409':
           description: The request conflicts with the current state of the server.
           content:
@@ -1093,6 +1902,17 @@ paths:
                 $ref: '#/components/schemas/CommandError'
         '422':
           description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1157,8 +1977,37 @@ paths:
                     items:
                       $ref: '#/components/schemas/AnyRatingEvent'
                 description: Страница подписанных записей событий потока для дозапроса пропущенных версий через HTTPS GET ?since_version=N (Q-020, RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1182,8 +2031,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DailyRatingInputManifest'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1212,8 +2090,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DailyOperatorMetricsPackage'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1237,8 +2144,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RatingReconciliationReport'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1262,8 +2198,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RatingResultTable'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1273,13 +2238,19 @@ paths:
   /v1/rating/participants/{inn}:
     get:
       operationId: NightlyRatingReadApi_getParticipantActiveRatings
-      description: Действующие рейтинговые показатели участника по кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12).
+      description: Действующие рейтинговые показатели участника (или конкретного филиала по branch_key) по кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12, Q-010).
       parameters:
         - name: inn
           in: path
           required: true
           schema:
             type: string
+        - name: branch_key
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
       responses:
         '200':
           description: The request has succeeded.
@@ -1287,8 +2258,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ParticipantActiveRatingResponse'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1298,7 +2298,7 @@ paths:
   /v1/short-list:
     get:
       operationId: SpecialPortalShortListReadApi_listShortListAdmissions
-      description: Реестр записей допуска Short list на специальном информационном портале в разрезе участник × код КТРУ (NC-007#N4, Q-006, Q-013).
+      description: Реестр записей допуска Short list на специальном информационном портале в разрезе (участник/филиал) × код КТРУ (NC-007#N4, Q-006, Q-010, Q-013).
       parameters:
         - name: status
           in: query
@@ -1313,6 +2313,12 @@ paths:
             $ref: '#/components/schemas/KtruCode'
           explode: false
         - name: inn
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
+        - name: branch_key
           in: query
           required: false
           schema:
@@ -1347,6 +2353,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ShortListAdmissionListResponse'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Short List Read
   /v1/short-list/commands/appeals:
@@ -1379,6 +2414,30 @@ paths:
                   result:
                     $ref: '#/components/schemas/SubmitShortListAppealResult'
                 description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '409':
           description: The request conflicts with the current state of the server.
           content:
@@ -1387,6 +2446,17 @@ paths:
                 $ref: '#/components/schemas/CommandError'
         '422':
           description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1434,6 +2504,30 @@ paths:
                   result:
                     $ref: '#/components/schemas/ReportLongListIssueResult'
                 description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '409':
           description: The request conflicts with the current state of the server.
           content:
@@ -1442,6 +2536,17 @@ paths:
                 $ref: '#/components/schemas/CommandError'
         '422':
           description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1468,6 +2573,35 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ShortListStatusDescriptor'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Short List Read
   /v1/short-list/{admissionId}:
@@ -1487,8 +2621,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ShortListAdmission'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
         '404':
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -1507,6 +2670,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookAck'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Event Webhooks
       requestBody:
@@ -1527,6 +2719,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookAck'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Event Webhooks
       requestBody:
@@ -1547,6 +2768,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookAck'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Event Webhooks
       requestBody:
@@ -1567,6 +2817,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookAck'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '403':
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '429':
+          description: Client error
+          headers:
+            Retry-After:
+              required: false
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
       tags:
         - Event Webhooks
       requestBody:
@@ -2939,8 +4218,21 @@ components:
         - insufficient_additional_collateral
         - stale_expected_price
         - invalid_participant_signature
-        - invalid_operator_signature
-      description: Типизированные коды бизнес-отказа при попытке подачи ставки SubmitBidCommand (NC-009#N5, NC-010#N12, Q-001, Q-002).
+      description: 'Типизированные коды доменного отказа при попытке подачи ставки SubmitBidCommand (возвращаются с HTTP 200 OK в SubmitBidResult { accepted: false }; ошибки подписи оператора и прав доступа возвращаются на HTTP-уровне 401/403; NC-009#N5, NC-010#N12, Q-001, Q-002, SRC-025).'
+    CanonicalParticipantKey:
+      type: object
+      required:
+        - inn
+        - branch_key
+      properties:
+        inn:
+          type: string
+          pattern: ^[0-9]{9}$
+          description: ИНН / STIR организации.
+        branch_key:
+          type: string
+          description: Канонический ключ филиала в межоператорском обмене (пустая строка "" для головной организации). По решению проекта два филиала с одним ИНН считаются разными участниками (Q-010, SRC-025).
+      description: 'Канонический ключ участника в расчёте рейтинга и проверке уникальности на торгах (Q-010, Q-011, SRC-025): пара (inn, branch_key), где branch_key == "" для головной организации. Не содержит локальных полей площадки-отправителя.'
     CollateralReleaseAction:
       type: string
       enum:
@@ -2969,7 +4261,7 @@ components:
         details:
           type: object
           additionalProperties: {}
-      description: Структурированная ошибка отклонения команды или запроса.
+      description: 'Структурированная ошибка HTTP-уровня (400/401/403/404/409/422/429/5xx). Ожидаемые доменные исходы команд с явным флагом (accepted: false, released: false, received_before_deadline: false) возвращаются с HTTP 200 OK в CommandResponse<TResult>, а не через CommandError (RFC-011, SRC-025).'
     CommissionAgendaAction:
       type: string
       enum:
@@ -4162,6 +5454,7 @@ components:
         - denominator
         - has_empty_base
         - percentage
+        - percentage_bp
         - points
       properties:
         numerator:
@@ -4179,13 +5472,20 @@ components:
           type: number
           format: decimal
           nullable: true
-          description: Рассчитанный процент показателя; null при denominator == 0 (NC-005#N5, Q-004).
+          description: Рассчитанный процент показателя для отображения (0.00..100.00); null при denominator == 0 (NC-005#N5, Q-004).
+        percentage_bp:
+          type: integer
+          format: int32
+          nullable: true
+          minimum: 0
+          maximum: 10000
+          description: Детерминированный процент в целых базисных пунктах (0..10000, где 10000 == 100.00 %, полуцелое округление half-up; null при denominator == 0) для канонического SHA-256 без float-дрейфа (Q-004, Q-011, SRC-025).
         points:
           type: integer
           format: int32
           minimum: 0
           maximum: 25
-      description: Детализация расчёта одного критерия K1–K4 с явным различением пустой базы (0/0) и 0 процентов (PPT-rating-empty-base-distinct, Q-004).
+      description: Детализация расчёта одного критерия K1–K4 с явным различением пустой базы (0/0) и 0 процентов (PPT-rating-empty-base-distinct, Q-004, Q-011).
     CurrencyCode:
       type: string
       enum:
@@ -5408,6 +6708,9 @@ components:
           type: string
           pattern: ^[0-9]{9}$
           description: ИНН / STIR организации.
+        branch_key:
+          type: string
+          description: Канонический ключ филиала в межоператорском обмене ("" для головной организации; таблица сопоставления локальных кодов площадок согласуется в Q-010, SRC-025).
         source_operator:
           allOf:
             - $ref: '#/components/schemas/OperatorCode'
@@ -5426,7 +6729,7 @@ components:
         is_resident:
           type: boolean
           description: Признак резидента Республики Узбекистан по данным источника.
-      description: Срез организации или филиала в межоператорском обмене; одного ИНН недостаточно при филиалах (Q-010).
+      description: Срез организации или филиала в межоператорском обмене; одного ИНН недостаточно — два филиала с одним ИНН считаются разными участниками (Q-010, SRC-025).
     OvertimeReason:
       type: string
       enum:
@@ -5443,6 +6746,8 @@ components:
       properties:
         inn:
           type: string
+        branch_key:
+          type: string
         effective_rating_day:
           $ref: '#/components/schemas/RatingDayId'
         reconciliation_outcome:
@@ -5451,7 +6756,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ParticipantCodeRatingRow'
-      description: Действующие подтверждённые рейтинговые показатели конкретного участника по его кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12).
+      description: Действующие подтверждённые рейтинговые показатели конкретного участника (или филиала при указании branch_key) по его кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12, Q-010).
     ParticipantCodeCounters:
       type: object
       required:
@@ -5500,6 +6805,7 @@ components:
     ParticipantCodeRatingRow:
       type: object
       required:
+        - participant_key
         - participant
         - leading_operator
         - long_list_id
@@ -5511,8 +6817,14 @@ components:
         - total_score
         - rating_band
       properties:
+        participant_key:
+          allOf:
+            - $ref: '#/components/schemas/CanonicalParticipantKey'
+          description: Канонический ключ участника (inn, branch_key), используемый при сортировке и вычислении table_sha256; два филиала с одним ИНН имеют отдельные строки (Q-010, Q-011, SRC-025).
         participant:
-          $ref: '#/components/schemas/OrganizationRef'
+          allOf:
+            - $ref: '#/components/schemas/OrganizationRef'
+          description: Отображаемый срез организации для ЛК; локальные поля площадки (source_operator, source_company_id, title) исключаются из расчёта table_sha256 (Q-011).
         leading_operator:
           $ref: '#/components/schemas/OperatorCode'
         long_list_id:
@@ -5534,7 +6846,7 @@ components:
           maximum: 100
         rating_band:
           $ref: '#/components/schemas/RatingScoreBand'
-      description: Строка канонической таблицы результатов рейтинга в разрезе участник × код КТРУ (NC-005#N6-N15, NC-006#N3, PPT-rating-identical-result).
+      description: Строка канонической таблицы результатов рейтинга в разрезе (inn, branch_key, ktru_code) (NC-005#N6-N15, NC-006#N3, PPT-rating-identical-result, Q-010, Q-011).
     ParticipantOperatorMetrics:
       type: object
       required:

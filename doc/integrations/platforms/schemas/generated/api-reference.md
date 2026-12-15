@@ -1,12 +1,12 @@
 <!-- AUTO-GENERATED FROM TypeSpec (doc/integrations/platforms/schemas/main.tsp). DO NOT EDIT BY HAND. Run: make generate -->
 
-# Справочник API: Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.5)
+# Справочник API: Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.6)
 
-> **Автогенерируемый справочник** (версия `0.5.0`). Единственный источник истины — TypeSpec в [main.tsp](../main.tsp). Не редактируй вручную: правь `*.tsp` и запускай `make generate`.
+> **Автогенерируемый справочник** (версия `0.6.0`). Единственный источник истины — TypeSpec в [main.tsp](../main.tsp). Не редактируй вручную: правь `*.tsp` и запускай `make generate`.
 >
 > Готовые машинные артефакты рядом: [openapi.yaml](openapi.yaml) · [schemas.json](schemas.json) · [types.ts](types.ts) · [обзор пакета](../README.md).
 
-Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006..ADR-009, RFC-004..RFC-011, Q-006, Q-020..Q-030).
+Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006..ADR-009, RFC-004..RFC-011, Q-006, Q-010, Q-020..Q-030, SRC-025).
 
 ## Оглавление
 
@@ -14,54 +14,54 @@
 - [2. Подробное описание операций по контурам](#2-подробное-описание-операций-по-контурам)
 - [3. Каталог вебхук-событий](#3-каталог-вебхук-событий)
 - [4. Перечисления — статусы, коды отказов и роли (38)](#4-перечисления-статусы-коды-отказов-и-роли)
-- [5. Все модели данных (212)](#5-все-модели-данных)
+- [5. Все модели данных (213)](#5-все-модели-данных)
 
 <a id="1-сводная-таблица-http-операций"></a>
 ## 1. Сводная таблица HTTP-операций
 
 | Контур | Операция | Метод и путь | Заголовок | Тело запроса | Коды ответа |
 |---|---|---|---|---|---|
-| Auction Read | [`listAuctions`](#op-listauctions) | `GET /v1/auctions` | — | — | `200` |
-| Auction Read | [`listAuctionStatuses`](#op-listauctionstatuses) | `GET /v1/auctions/statuses` | — | — | `200` |
-| Auction Read | [`getAuction`](#op-getauction) | `GET /v1/auctions/{auctionId}` | — | — | `200`, `404` |
-| Auction Read | [`listAuctionBids`](#op-listauctionbids) | `GET /v1/auctions/{auctionId}/bids` | — | — | `200`, `404` |
-| Auction Commands | [`submitBid`](#op-submitbid) | `POST /v1/auctions/{auctionId}/commands/bids` | `Idempotency-Key` | [SubmitBidCommand](#model-submitbidcommand) | `200`, `409`, `422` |
-| Auction Commands | [`reportCollateralStatus`](#op-reportcollateralstatus) | `POST /v1/auctions/{auctionId}/commands/collateral` | `Idempotency-Key` | [ReportCollateralStatusCommand](#model-reportcollateralstatuscommand) | `200`, `409`, `422` |
-| Auction Commands | [`releaseCollateralLock`](#op-releasecollaterallock) | `POST /v1/auctions/{auctionId}/commands/collateral-release` | `Idempotency-Key` | [ReleaseCollateralLockCommand](#model-releasecollaterallockcommand) | `200`, `409`, `422` |
-| Auction Read | [`listAuctionEvents`](#op-listauctionevents) | `GET /v1/auctions/{auctionId}/events` | — | — | `200`, `404` |
-| Commission Read | [`listCommissionSessions`](#op-listcommissionsessions) | `GET /v1/commission/sessions` | — | — | `200` |
-| Commission Read | [`getCommissionSession`](#op-getcommissionsession) | `GET /v1/commission/sessions/{sessionId}` | — | — | `200`, `404` |
-| Commission Commands | [`submitCommissionOperatorNote`](#op-submitcommissionoperatornote) | `POST /v1/commission/sessions/{sessionId}/commands/operator-notes` | `Idempotency-Key` | [SubmitCommissionOperatorNoteCommand](#model-submitcommissionoperatornotecommand) | `200`, `409`, `422` |
-| Contracts Read | [`listContracts`](#op-listcontracts) | `GET /v1/contracts` | — | — | `200` |
-| Contracts Read | [`getWinnerContractRefusal`](#op-getwinnercontractrefusal) | `GET /v1/contracts/refusals/{refusalId}` | — | — | `200`, `404` |
-| Contracts Read | [`listContractStatuses`](#op-listcontractstatuses) | `GET /v1/contracts/statuses` | — | — | `200` |
-| Contracts Read | [`getContract`](#op-getcontract) | `GET /v1/contracts/{contractId}` | — | — | `200`, `404` |
-| Contracts Commands | [`reportExecutionRecordError`](#op-reportexecutionrecorderror) | `POST /v1/contracts/{contractId}/commands/error-appeals` | `Idempotency-Key` | [ReportExecutionRecordErrorCommand](#model-reportexecutionrecorderrorcommand) | `200`, `409`, `422` |
-| Contracts Commands | [`submitTerminationExplanation`](#op-submitterminationexplanation) | `POST /v1/contracts/{contractId}/commands/termination-explanation` | `Idempotency-Key` | [SubmitTerminationExplanationCommand](#model-submitterminationexplanationcommand) | `200`, `409`, `422` |
-| Contracts Read | [`listContractEvents`](#op-listcontractevents) | `GET /v1/contracts/{contractId}/events` | — | — | `200`, `404` |
-| Long List Read | [`listLongListRecords`](#op-listlonglistrecords) | `GET /v1/long-list` | — | — | `200` |
-| Long List Read | [`listLongListStatuses`](#op-listlongliststatuses) | `GET /v1/long-list/statuses` | — | — | `200` |
-| Long List Read | [`getLongListRecord`](#op-getlonglistrecord) | `GET /v1/long-list/{longListId}` | — | — | `200`, `404` |
-| Long List Commands | [`reportLongListIssue`](#op-reportlonglistissue) | `POST /v1/long-list/{longListId}/commands/issues` | `Idempotency-Key` | [ReportLongListIssueCommand](#model-reportlonglistissuecommand) | `200`, `409`, `422` |
-| Long List Commands | [`requestLeadingOperatorTransfer`](#op-requestleadingoperatortransfer) | `POST /v1/long-list/{longListId}/commands/transfer` | `Idempotency-Key` | [RequestLeadingOperatorTransferCommand](#model-requestleadingoperatortransfercommand) | `200`, `409`, `422` |
-| Long List Read | [`listLongListEvents`](#op-listlonglistevents) | `GET /v1/long-list/{longListId}/events` | — | — | `200`, `404` |
-| Long List Read | [`getLongListHistory`](#op-getlonglisthistory) | `GET /v1/long-list/{longListId}/history` | — | — | `200`, `404` |
-| Rating Commands | [`submitRatingChecksum`](#op-submitratingchecksum) | `POST /v1/rating/days/{ratingDay}/commands/checksums` | `Idempotency-Key` | [SubmitRatingChecksumCommand](#model-submitratingchecksumcommand) | `200`, `409`, `422` |
-| Rating Read | [`listRatingEvents`](#op-listratingevents) | `GET /v1/rating/days/{ratingDay}/events` | — | — | `200`, `404` |
-| Rating Read | [`getDailyRatingManifest`](#op-getdailyratingmanifest) | `GET /v1/rating/days/{ratingDay}/manifest` | — | — | `200`, `404` |
-| Rating Read | [`getOperatorDailyMetrics`](#op-getoperatordailymetrics) | `GET /v1/rating/days/{ratingDay}/operator-metrics/{operatorCode}` | — | — | `200`, `404` |
-| Rating Read | [`getDailyRatingReconciliation`](#op-getdailyratingreconciliation) | `GET /v1/rating/days/{ratingDay}/reconciliation` | — | — | `200`, `404` |
-| Rating Read | [`getDailyRatingTable`](#op-getdailyratingtable) | `GET /v1/rating/days/{ratingDay}/table` | — | — | `200`, `404` |
-| Rating Read | [`getParticipantActiveRatings`](#op-getparticipantactiveratings) | `GET /v1/rating/participants/{inn}` | — | — | `200`, `404` |
-| Short List Read | [`listShortListAdmissions`](#op-listshortlistadmissions) | `GET /v1/short-list` | — | — | `200` |
-| Short List Commands | [`submitShortListAppeal`](#op-submitshortlistappeal) | `POST /v1/short-list/commands/appeals` | `Idempotency-Key` | [SubmitShortListAppealCommand](#model-submitshortlistappealcommand) | `200`, `409`, `422` |
-| Short List Commands | [`registerLongListIssueAtPortal`](#op-registerlonglistissueatportal) | `POST /v1/short-list/commands/long-list/{longListId}/issues` | `Idempotency-Key` | [ReportLongListIssueCommand](#model-reportlonglistissuecommand) | `200`, `409`, `422` |
-| Short List Read | [`listShortListStatuses`](#op-listshortliststatuses) | `GET /v1/short-list/statuses` | — | — | `200` |
-| Short List Read | [`getShortListAdmission`](#op-getshortlistadmission) | `GET /v1/short-list/{admissionId}` | — | — | `200`, `404` |
-| Event Webhooks | [`receiveAuctionEvent`](#op-receiveauctionevent) | `POST /v1/webhooks/auction-events` | — | [AnyAuctionEvent](#model-anyauctionevent) | `200` |
-| Event Webhooks | [`receiveExecutionEvent`](#op-receiveexecutionevent) | `POST /v1/webhooks/execution-events` | — | [AnyContractExecutionEvent](#model-anycontractexecutionevent) | `200` |
-| Event Webhooks | [`receivePrequalificationEvent`](#op-receiveprequalificationevent) | `POST /v1/webhooks/prequalification-events` | — | [AnyPrequalificationEvent](#model-anyprequalificationevent) | `200` |
-| Event Webhooks | [`receiveRatingEvent`](#op-receiveratingevent) | `POST /v1/webhooks/rating-events` | — | [AnyRatingEvent](#model-anyratingevent) | `200` |
+| Auction Read | [`listAuctions`](#op-listauctions) | `GET /v1/auctions` | — | — | `200`, `400`, `401`, `403`, `429` |
+| Auction Read | [`listAuctionStatuses`](#op-listauctionstatuses) | `GET /v1/auctions/statuses` | — | — | `200`, `400`, `401`, `403`, `429` |
+| Auction Read | [`getAuction`](#op-getauction) | `GET /v1/auctions/{auctionId}` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Auction Read | [`listAuctionBids`](#op-listauctionbids) | `GET /v1/auctions/{auctionId}/bids` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Auction Commands | [`submitBid`](#op-submitbid) | `POST /v1/auctions/{auctionId}/commands/bids` | `Idempotency-Key` | [SubmitBidCommand](#model-submitbidcommand) | `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| Auction Commands | [`reportCollateralStatus`](#op-reportcollateralstatus) | `POST /v1/auctions/{auctionId}/commands/collateral` | `Idempotency-Key` | [ReportCollateralStatusCommand](#model-reportcollateralstatuscommand) | `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| Auction Commands | [`releaseCollateralLock`](#op-releasecollaterallock) | `POST /v1/auctions/{auctionId}/commands/collateral-release` | `Idempotency-Key` | [ReleaseCollateralLockCommand](#model-releasecollaterallockcommand) | `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| Auction Read | [`listAuctionEvents`](#op-listauctionevents) | `GET /v1/auctions/{auctionId}/events` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Commission Read | [`listCommissionSessions`](#op-listcommissionsessions) | `GET /v1/commission/sessions` | — | — | `200`, `400`, `401`, `403`, `429` |
+| Commission Read | [`getCommissionSession`](#op-getcommissionsession) | `GET /v1/commission/sessions/{sessionId}` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Commission Commands | [`submitCommissionOperatorNote`](#op-submitcommissionoperatornote) | `POST /v1/commission/sessions/{sessionId}/commands/operator-notes` | `Idempotency-Key` | [SubmitCommissionOperatorNoteCommand](#model-submitcommissionoperatornotecommand) | `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| Contracts Read | [`listContracts`](#op-listcontracts) | `GET /v1/contracts` | — | — | `200`, `400`, `401`, `403`, `429` |
+| Contracts Read | [`getWinnerContractRefusal`](#op-getwinnercontractrefusal) | `GET /v1/contracts/refusals/{refusalId}` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Contracts Read | [`listContractStatuses`](#op-listcontractstatuses) | `GET /v1/contracts/statuses` | — | — | `200`, `400`, `401`, `403`, `429` |
+| Contracts Read | [`getContract`](#op-getcontract) | `GET /v1/contracts/{contractId}` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Contracts Commands | [`reportExecutionRecordError`](#op-reportexecutionrecorderror) | `POST /v1/contracts/{contractId}/commands/error-appeals` | `Idempotency-Key` | [ReportExecutionRecordErrorCommand](#model-reportexecutionrecorderrorcommand) | `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| Contracts Commands | [`submitTerminationExplanation`](#op-submitterminationexplanation) | `POST /v1/contracts/{contractId}/commands/termination-explanation` | `Idempotency-Key` | [SubmitTerminationExplanationCommand](#model-submitterminationexplanationcommand) | `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| Contracts Read | [`listContractEvents`](#op-listcontractevents) | `GET /v1/contracts/{contractId}/events` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Long List Read | [`listLongListRecords`](#op-listlonglistrecords) | `GET /v1/long-list` | — | — | `200`, `400`, `401`, `403`, `429` |
+| Long List Read | [`listLongListStatuses`](#op-listlongliststatuses) | `GET /v1/long-list/statuses` | — | — | `200`, `400`, `401`, `403`, `429` |
+| Long List Read | [`getLongListRecord`](#op-getlonglistrecord) | `GET /v1/long-list/{longListId}` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Long List Commands | [`reportLongListIssue`](#op-reportlonglistissue) | `POST /v1/long-list/{longListId}/commands/issues` | `Idempotency-Key` | [ReportLongListIssueCommand](#model-reportlonglistissuecommand) | `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| Long List Commands | [`requestLeadingOperatorTransfer`](#op-requestleadingoperatortransfer) | `POST /v1/long-list/{longListId}/commands/transfer` | `Idempotency-Key` | [RequestLeadingOperatorTransferCommand](#model-requestleadingoperatortransfercommand) | `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| Long List Read | [`listLongListEvents`](#op-listlonglistevents) | `GET /v1/long-list/{longListId}/events` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Long List Read | [`getLongListHistory`](#op-getlonglisthistory) | `GET /v1/long-list/{longListId}/history` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Rating Commands | [`submitRatingChecksum`](#op-submitratingchecksum) | `POST /v1/rating/days/{ratingDay}/commands/checksums` | `Idempotency-Key` | [SubmitRatingChecksumCommand](#model-submitratingchecksumcommand) | `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| Rating Read | [`listRatingEvents`](#op-listratingevents) | `GET /v1/rating/days/{ratingDay}/events` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Rating Read | [`getDailyRatingManifest`](#op-getdailyratingmanifest) | `GET /v1/rating/days/{ratingDay}/manifest` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Rating Read | [`getOperatorDailyMetrics`](#op-getoperatordailymetrics) | `GET /v1/rating/days/{ratingDay}/operator-metrics/{operatorCode}` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Rating Read | [`getDailyRatingReconciliation`](#op-getdailyratingreconciliation) | `GET /v1/rating/days/{ratingDay}/reconciliation` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Rating Read | [`getDailyRatingTable`](#op-getdailyratingtable) | `GET /v1/rating/days/{ratingDay}/table` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Rating Read | [`getParticipantActiveRatings`](#op-getparticipantactiveratings) | `GET /v1/rating/participants/{inn}` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Short List Read | [`listShortListAdmissions`](#op-listshortlistadmissions) | `GET /v1/short-list` | — | — | `200`, `400`, `401`, `403`, `429` |
+| Short List Commands | [`submitShortListAppeal`](#op-submitshortlistappeal) | `POST /v1/short-list/commands/appeals` | `Idempotency-Key` | [SubmitShortListAppealCommand](#model-submitshortlistappealcommand) | `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| Short List Commands | [`registerLongListIssueAtPortal`](#op-registerlonglistissueatportal) | `POST /v1/short-list/commands/long-list/{longListId}/issues` | `Idempotency-Key` | [ReportLongListIssueCommand](#model-reportlonglistissuecommand) | `200`, `400`, `401`, `403`, `404`, `409`, `422`, `429` |
+| Short List Read | [`listShortListStatuses`](#op-listshortliststatuses) | `GET /v1/short-list/statuses` | — | — | `200`, `400`, `401`, `403`, `429` |
+| Short List Read | [`getShortListAdmission`](#op-getshortlistadmission) | `GET /v1/short-list/{admissionId}` | — | — | `200`, `400`, `401`, `403`, `404`, `429` |
+| Event Webhooks | [`receiveAuctionEvent`](#op-receiveauctionevent) | `POST /v1/webhooks/auction-events` | — | [AnyAuctionEvent](#model-anyauctionevent) | `200`, `400`, `401`, `403`, `429` |
+| Event Webhooks | [`receiveExecutionEvent`](#op-receiveexecutionevent) | `POST /v1/webhooks/execution-events` | — | [AnyContractExecutionEvent](#model-anycontractexecutionevent) | `200`, `400`, `401`, `403`, `429` |
+| Event Webhooks | [`receivePrequalificationEvent`](#op-receiveprequalificationevent) | `POST /v1/webhooks/prequalification-events` | — | [AnyPrequalificationEvent](#model-anyprequalificationevent) | `200`, `400`, `401`, `403`, `429` |
+| Event Webhooks | [`receiveRatingEvent`](#op-receiveratingevent) | `POST /v1/webhooks/rating-events` | — | [AnyRatingEvent](#model-anyratingevent) | `200`, `400`, `401`, `403`, `429` |
 
 <a id="2-подробное-описание-операций-по-контурам"></a>
 ## 2. Подробное описание операций по контурам
@@ -81,6 +81,10 @@
   - `offset` (*query*, опциональный): `integer (int32)`
 - **Ответы:**
   - `200`: [SpecialAuctionListResponse](#model-specialauctionlistresponse)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-listauctionstatuses"></a>
 #### `listAuctionStatuses` — `GET /v1/auctions/statuses`
@@ -90,6 +94,10 @@
 - **Интерфейс:** `MasterAuctionReadApi` (`operationId: MasterAuctionReadApi_listAuctionStatuses`)
 - **Ответы:**
   - `200`: Array\<[AuctionStatusDescriptor](#model-auctionstatusdescriptor)\>
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getauction"></a>
 #### `getAuction` — `GET /v1/auctions/{auctionId}`
@@ -101,7 +109,11 @@
   - `auctionId` (*path*, обязательный): [AuctionId](#model-auctionid)
 - **Ответы:**
   - `200`: [SpecialAuction](#model-specialauction)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-listauctionbids"></a>
 #### `listAuctionBids` — `GET /v1/auctions/{auctionId}/bids`
@@ -113,7 +125,11 @@
   - `auctionId` (*path*, обязательный): [AuctionId](#model-auctionid)
 - **Ответы:**
   - `200`: [AuctionBidListResponse](#model-auctionbidlistresponse)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-listauctionevents"></a>
 #### `listAuctionEvents` — `GET /v1/auctions/{auctionId}/events`
@@ -127,14 +143,18 @@
   - `limit` (*query*, опциональный): `integer (int32)`
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Auction Commands
 
 <a id="op-submitbid"></a>
 #### `submitBid` — `POST /v1/auctions/{auctionId}/commands/bids`
 
-Синхронно передать ценовое предложение участника мастеру аукциона (только в статусе bidding; повтор POST с тем же Idempotency-Key возвращает сохранённый ответ).
+Синхронно передать ценовое предложение участника мастеру аукциона (только в статусе bidding; доменные отказы торгов возвращаются с 200 OK в SubmitBidResult { accepted: false }; повтор POST с тем же Idempotency-Key возвращает сохранённый ответ).
 
 - **Интерфейс:** `MasterAuctionCommandApi` (`operationId: MasterAuctionCommandApi_submitBid`)
 - **Параметры:**
@@ -143,8 +163,13 @@
 - **Тело запроса (`application/json`):** [SubmitBidCommand](#model-submitbidcommand)
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `404`: [CommandError](#model-commanderror)
   - `409`: [CommandError](#model-commanderror)
   - `422`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-reportcollateralstatus"></a>
 #### `reportCollateralStatus` — `POST /v1/auctions/{auctionId}/commands/collateral`
@@ -158,8 +183,13 @@
 - **Тело запроса (`application/json`):** [ReportCollateralStatusCommand](#model-reportcollateralstatuscommand)
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `404`: [CommandError](#model-commanderror)
   - `409`: [CommandError](#model-commanderror)
   - `422`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-releasecollaterallock"></a>
 #### `releaseCollateralLock` — `POST /v1/auctions/{auctionId}/commands/collateral-release`
@@ -173,25 +203,35 @@
 - **Тело запроса (`application/json`):** [ReleaseCollateralLockCommand](#model-releasecollaterallockcommand)
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `404`: [CommandError](#model-commanderror)
   - `409`: [CommandError](#model-commanderror)
   - `422`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Long List Read
 
 <a id="op-listlonglistrecords"></a>
 #### `listLongListRecords` — `GET /v1/long-list`
 
-Каталог записей Long list ведущего оператора (обычное чтение HTTPS GET, ADR-008, RFC-008).
+Каталог записей Long list ведущего оператора (обычное чтение HTTPS GET, ADR-008, RFC-008, Q-010).
 
 - **Интерфейс:** `LeadingOperatorLongListReadApi` (`operationId: LeadingOperatorLongListReadApi_listLongListRecords`)
 - **Параметры:**
   - `participant_status` (*query*, опциональный): [LongListStatus](#model-longliststatus)
   - `ktru_code` (*query*, опциональный): [KtruCode](#model-ktrucode)
   - `inn` (*query*, опциональный): `string`
+  - `branch_key` (*query*, опциональный): `string`
   - `limit` (*query*, опциональный): `integer (int32)`
   - `offset` (*query*, опциональный): `integer (int32)`
 - **Ответы:**
   - `200`: [LongListListResponse](#model-longlistlistresponse)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-listlongliststatuses"></a>
 #### `listLongListStatuses` — `GET /v1/long-list/statuses`
@@ -201,6 +241,10 @@
 - **Интерфейс:** `LeadingOperatorLongListReadApi` (`operationId: LeadingOperatorLongListReadApi_listLongListStatuses`)
 - **Ответы:**
   - `200`: Array\<[LongListStatusDescriptor](#model-longliststatusdescriptor)\>
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getlonglistrecord"></a>
 #### `getLongListRecord` — `GET /v1/long-list/{longListId}`
@@ -212,7 +256,11 @@
   - `longListId` (*path*, обязательный): [LongListId](#model-longlistid)
 - **Ответы:**
   - `200`: [LongListRecord](#model-longlistrecord)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-listlonglistevents"></a>
 #### `listLongListEvents` — `GET /v1/long-list/{longListId}/events`
@@ -226,7 +274,11 @@
   - `limit` (*query*, опциональный): `integer (int32)`
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getlonglisthistory"></a>
 #### `getLongListHistory` — `GET /v1/long-list/{longListId}/history`
@@ -238,7 +290,11 @@
   - `longListId` (*path*, обязательный): [LongListId](#model-longlistid)
 - **Ответы:**
   - `200`: [LongListHistoryResponse](#model-longlisthistoryresponse)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Long List Commands
 
@@ -254,8 +310,13 @@
 - **Тело запроса (`application/json`):** [ReportLongListIssueCommand](#model-reportlonglistissuecommand)
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `404`: [CommandError](#model-commanderror)
   - `409`: [CommandError](#model-commanderror)
   - `422`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-requestleadingoperatortransfer"></a>
 #### `requestLeadingOperatorTransfer` — `POST /v1/long-list/{longListId}/commands/transfer`
@@ -269,8 +330,13 @@
 - **Тело запроса (`application/json`):** [RequestLeadingOperatorTransferCommand](#model-requestleadingoperatortransfercommand)
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `404`: [CommandError](#model-commanderror)
   - `409`: [CommandError](#model-commanderror)
   - `422`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Commission Read
 
@@ -287,6 +353,10 @@
   - `offset` (*query*, опциональный): `integer (int32)`
 - **Ответы:**
   - `200`: [CommissionSessionListResponse](#model-commissionsessionlistresponse)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getcommissionsession"></a>
 #### `getCommissionSession` — `GET /v1/commission/sessions/{sessionId}`
@@ -298,7 +368,11 @@
   - `sessionId` (*path*, обязательный): [CommissionSessionId](#model-commissionsessionid)
 - **Ответы:**
   - `200`: [CommissionSessionDetail](#model-commissionsessiondetail)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Commission Commands
 
@@ -314,26 +388,36 @@
 - **Тело запроса (`application/json`):** [SubmitCommissionOperatorNoteCommand](#model-submitcommissionoperatornotecommand)
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `404`: [CommandError](#model-commanderror)
   - `409`: [CommandError](#model-commanderror)
   - `422`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Short List Read
 
 <a id="op-listshortlistadmissions"></a>
 #### `listShortListAdmissions` — `GET /v1/short-list`
 
-Реестр записей допуска Short list на специальном информационном портале в разрезе участник × код КТРУ (NC-007#N4, Q-006, Q-013).
+Реестр записей допуска Short list на специальном информационном портале в разрезе (участник/филиал) × код КТРУ (NC-007#N4, Q-006, Q-010, Q-013).
 
 - **Интерфейс:** `SpecialPortalShortListReadApi` (`operationId: SpecialPortalShortListReadApi_listShortListAdmissions`)
 - **Параметры:**
   - `status` (*query*, опциональный): [ShortListStatus](#model-shortliststatus)
   - `ktru_code` (*query*, опциональный): [KtruCode](#model-ktrucode)
   - `inn` (*query*, опциональный): `string`
+  - `branch_key` (*query*, опциональный): `string`
   - `leading_operator` (*query*, опциональный): [OperatorCode](#model-operatorcode)
   - `limit` (*query*, опциональный): `integer (int32)`
   - `offset` (*query*, опциональный): `integer (int32)`
 - **Ответы:**
   - `200`: [ShortListAdmissionListResponse](#model-shortlistadmissionlistresponse)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-listshortliststatuses"></a>
 #### `listShortListStatuses` — `GET /v1/short-list/statuses`
@@ -343,6 +427,10 @@
 - **Интерфейс:** `SpecialPortalShortListReadApi` (`operationId: SpecialPortalShortListReadApi_listShortListStatuses`)
 - **Ответы:**
   - `200`: Array\<[ShortListStatusDescriptor](#model-shortliststatusdescriptor)\>
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getshortlistadmission"></a>
 #### `getShortListAdmission` — `GET /v1/short-list/{admissionId}`
@@ -354,7 +442,11 @@
   - `admissionId` (*path*, обязательный): [ShortListAdmissionId](#model-shortlistadmissionid)
 - **Ответы:**
   - `200`: [ShortListAdmission](#model-shortlistadmission)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Short List Commands
 
@@ -369,8 +461,13 @@
 - **Тело запроса (`application/json`):** [SubmitShortListAppealCommand](#model-submitshortlistappealcommand)
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `404`: [CommandError](#model-commanderror)
   - `409`: [CommandError](#model-commanderror)
   - `422`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-registerlonglistissueatportal"></a>
 #### `registerLongListIssueAtPortal` — `POST /v1/short-list/commands/long-list/{longListId}/issues`
@@ -384,26 +481,36 @@
 - **Тело запроса (`application/json`):** [ReportLongListIssueCommand](#model-reportlonglistissuecommand)
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `404`: [CommandError](#model-commanderror)
   - `409`: [CommandError](#model-commanderror)
   - `422`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Contracts Read
 
 <a id="op-listcontracts"></a>
 #### `listContracts` — `GET /v1/contracts`
 
-Реестр договоров и сведений об их исполнении у оператора договора для отображения в ЛК любого оператора и трассировки рейтинга (NC-006#N12, NC-011#N3-N15, PPT-rating-fact-traceability).
+Реестр договоров и сведений об их исполнении у оператора договора для отображения в ЛК любого оператора и трассировки рейтинга (NC-006#N12, NC-011#N3-N15, PPT-rating-fact-traceability, Q-010).
 
 - **Интерфейс:** `OperatorContractExecutionReadApi` (`operationId: OperatorContractExecutionReadApi_listContracts`)
 - **Параметры:**
   - `status` (*query*, опциональный): [ContractExecutionStatus](#model-contractexecutionstatus)
   - `participant_inn` (*query*, опциональный): `string`
+  - `branch_key` (*query*, опциональный): `string`
   - `ktru_code` (*query*, опциональный): [KtruCode](#model-ktrucode)
   - `is_disputed` (*query*, опциональный): `boolean`
   - `limit` (*query*, опциональный): `integer (int32)`
   - `offset` (*query*, опциональный): `integer (int32)`
 - **Ответы:**
   - `200`: [ContractListResponse](#model-contractlistresponse)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getwinnercontractrefusal"></a>
 #### `getWinnerContractRefusal` — `GET /v1/contracts/refusals/{refusalId}`
@@ -415,7 +522,11 @@
   - `refusalId` (*path*, обязательный): `string`
 - **Ответы:**
   - `200`: [WinnerContractRefusalRecord](#model-winnercontractrefusalrecord)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-listcontractstatuses"></a>
 #### `listContractStatuses` — `GET /v1/contracts/statuses`
@@ -425,6 +536,10 @@
 - **Интерфейс:** `OperatorContractExecutionReadApi` (`operationId: OperatorContractExecutionReadApi_listContractStatuses`)
 - **Ответы:**
   - `200`: Array\<[ContractStatusDescriptor](#model-contractstatusdescriptor)\>
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getcontract"></a>
 #### `getContract` — `GET /v1/contracts/{contractId}`
@@ -436,7 +551,11 @@
   - `contractId` (*path*, обязательный): [ContractId](#model-contractid)
 - **Ответы:**
   - `200`: [ContractRecord](#model-contractrecord)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-listcontractevents"></a>
 #### `listContractEvents` — `GET /v1/contracts/{contractId}/events`
@@ -450,7 +569,11 @@
   - `limit` (*query*, опциональный): `integer (int32)`
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Contracts Commands
 
@@ -466,8 +589,13 @@
 - **Тело запроса (`application/json`):** [ReportExecutionRecordErrorCommand](#model-reportexecutionrecorderrorcommand)
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `404`: [CommandError](#model-commanderror)
   - `409`: [CommandError](#model-commanderror)
   - `422`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-submitterminationexplanation"></a>
 #### `submitTerminationExplanation` — `POST /v1/contracts/{contractId}/commands/termination-explanation`
@@ -481,8 +609,13 @@
 - **Тело запроса (`application/json`):** [SubmitTerminationExplanationCommand](#model-submitterminationexplanationcommand)
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `404`: [CommandError](#model-commanderror)
   - `409`: [CommandError](#model-commanderror)
   - `422`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Rating Read
 
@@ -498,7 +631,11 @@
   - `limit` (*query*, опциональный): `integer (int32)`
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getdailyratingmanifest"></a>
 #### `getDailyRatingManifest` — `GET /v1/rating/days/{ratingDay}/manifest`
@@ -510,7 +647,11 @@
   - `ratingDay` (*path*, обязательный): [RatingDayId](#model-ratingdayid)
 - **Ответы:**
   - `200`: [DailyRatingInputManifest](#model-dailyratinginputmanifest)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getoperatordailymetrics"></a>
 #### `getOperatorDailyMetrics` — `GET /v1/rating/days/{ratingDay}/operator-metrics/{operatorCode}`
@@ -523,7 +664,11 @@
   - `operatorCode` (*path*, обязательный): [OperatorCode](#model-operatorcode)
 - **Ответы:**
   - `200`: [DailyOperatorMetricsPackage](#model-dailyoperatormetricspackage)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getdailyratingreconciliation"></a>
 #### `getDailyRatingReconciliation` — `GET /v1/rating/days/{ratingDay}/reconciliation`
@@ -535,7 +680,11 @@
   - `ratingDay` (*path*, обязательный): [RatingDayId](#model-ratingdayid)
 - **Ответы:**
   - `200`: [RatingReconciliationReport](#model-ratingreconciliationreport)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getdailyratingtable"></a>
 #### `getDailyRatingTable` — `GET /v1/rating/days/{ratingDay}/table`
@@ -547,19 +696,28 @@
   - `ratingDay` (*path*, обязательный): [RatingDayId](#model-ratingdayid)
 - **Ответы:**
   - `200`: [RatingResultTable](#model-ratingresulttable)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-getparticipantactiveratings"></a>
 #### `getParticipantActiveRatings` — `GET /v1/rating/participants/{inn}`
 
-Действующие рейтинговые показатели участника по кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12).
+Действующие рейтинговые показатели участника (или конкретного филиала по branch_key) по кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12, Q-010).
 
 - **Интерфейс:** `NightlyRatingReadApi` (`operationId: NightlyRatingReadApi_getParticipantActiveRatings`)
 - **Параметры:**
   - `inn` (*path*, обязательный): `string`
+  - `branch_key` (*query*, опциональный): `string`
 - **Ответы:**
   - `200`: [ParticipantActiveRatingResponse](#model-participantactiveratingresponse)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
   - `404`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Rating Commands
 
@@ -575,8 +733,13 @@
 - **Тело запроса (`application/json`):** [SubmitRatingChecksumCommand](#model-submitratingchecksumcommand)
 - **Ответы:**
   - `200`: `object`
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `404`: [CommandError](#model-commanderror)
   - `409`: [CommandError](#model-commanderror)
   - `422`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 ### Event Webhooks
 
@@ -589,6 +752,10 @@
 - **Тело запроса (`application/json`):** [AnyAuctionEvent](#model-anyauctionevent)
 - **Ответы:**
   - `200`: [WebhookAck](#model-webhookack)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-receiveexecutionevent"></a>
 #### `receiveExecutionEvent` — `POST /v1/webhooks/execution-events`
@@ -599,6 +766,10 @@
 - **Тело запроса (`application/json`):** [AnyContractExecutionEvent](#model-anycontractexecutionevent)
 - **Ответы:**
   - `200`: [WebhookAck](#model-webhookack)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-receiveprequalificationevent"></a>
 #### `receivePrequalificationEvent` — `POST /v1/webhooks/prequalification-events`
@@ -609,6 +780,10 @@
 - **Тело запроса (`application/json`):** [AnyPrequalificationEvent](#model-anyprequalificationevent)
 - **Ответы:**
   - `200`: [WebhookAck](#model-webhookack)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="op-receiveratingevent"></a>
 #### `receiveRatingEvent` — `POST /v1/webhooks/rating-events`
@@ -619,6 +794,10 @@
 - **Тело запроса (`application/json`):** [AnyRatingEvent](#model-anyratingevent)
 - **Ответы:**
   - `200`: [WebhookAck](#model-webhookack)
+  - `400`: [CommandError](#model-commanderror)
+  - `401`: [CommandError](#model-commanderror)
+  - `403`: [CommandError](#model-commanderror)
+  - `429`: [CommandError](#model-commanderror)
 
 <a id="3-каталог-вебхук-событий"></a>
 ## 3. Каталог вебхук-событий
@@ -694,7 +873,7 @@
 | [AuctionEventType](#model-auctioneventtype) | `auction.announced`, `auction.announcement_updated`, `auction.collateral_status_updated`, `auction.bidding_started`, `auction.bid_accepted`, `auction.bidding_extended`, `auction.paused`, `auction.resumed`, `auction.closing_started`, `auction.completed`, `auction.failed`, `auction.cancelled` | Полный перечень типов межоператорских событий специального аукциона. |
 | [AuctionFailureReason](#model-auctionfailurereason) | `no_bids`, `fewer_than_two_bidders` | Основание признания специального аукциона несостоявшимся (NC-009#N2). |
 | [AuctionStatus](#model-auctionstatus) | `announced`, `bidding`, `paused`, `closing`, `completed`, `failed`, `cancelled` | Межоператорский статус жизненного цикла специального аукциона (RFC-007). |
-| [BidRejectionCode](#model-bidrejectioncode) | `auction_not_in_bidding`, `bidding_window_expired`, `bidder_not_in_shortlist`, `price_not_lower_than_current`, `step_violation`, `equal_price_not_allowed`, `duplicate_consecutive_leader_bid`, `insufficient_collateral`, `insufficient_additional_collateral`, `stale_expected_price`, `invalid_participant_signature`, `invalid_operator_signature` | Типизированные коды бизнес-отказа при попытке подачи ставки SubmitBidCommand (NC-009#N5, NC-010#N12, Q-001, Q-002). |
+| [BidRejectionCode](#model-bidrejectioncode) | `auction_not_in_bidding`, `bidding_window_expired`, `bidder_not_in_shortlist`, `price_not_lower_than_current`, `step_violation`, `equal_price_not_allowed`, `duplicate_consecutive_leader_bid`, `insufficient_collateral`, `insufficient_additional_collateral`, `stale_expected_price`, `invalid_participant_signature` | Типизированные коды доменного отказа при попытке подачи ставки SubmitBidCommand (возвращаются с HTTP 200 OK в SubmitBidResult { accepted: false }; ошибки подписи оператора и прав доступа возвращаются на HTTP-уровне 401/403; NC-009#N5, NC-010#N12, Q-001, Q-002, SRC-025). |
 | [CollateralReleaseAction](#model-collateralreleaseaction) | `release`, `hold_until_contract_end` | Требуемое действие оператора участника над заблокированным задатком по итогам завершения аукциона (NC-010#N8, NC-010#N9). |
 | [CollateralStatus](#model-collateralstatus) | `required`, `locked`, `additional_locked`, `released`, `forfeited` | Состояние обеспечения (задатка 3 %, сбора 0,5 % и доп. задатка) в межоператорском обмене (NC-010#N5-N10, Q-002). |
 | [CommissionAgendaAction](#model-commissionagendaaction) | `inclusion`, `exclusion`, `semiannual_review` | Предмет рассмотрения пункта повестки комиссии по паре участник × код КТРУ (NC-007#N3, NC-007#N17). |
@@ -1368,9 +1547,19 @@
 <a id="model-bidrejectioncode"></a>
 ### `BidRejectionCode`
 
-Типизированные коды бизнес-отказа при попытке подачи ставки SubmitBidCommand (NC-009#N5, NC-010#N12, Q-001, Q-002).
+Типизированные коды доменного отказа при попытке подачи ставки SubmitBidCommand (возвращаются с HTTP 200 OK в SubmitBidResult { accepted: false }; ошибки подписи оператора и прав доступа возвращаются на HTTP-уровне 401/403; NC-009#N5, NC-010#N12, Q-001, Q-002, SRC-025).
 
-**Перечисление (`string`):** `"auction_not_in_bidding"` · `"bidding_window_expired"` · `"bidder_not_in_shortlist"` · `"price_not_lower_than_current"` · `"step_violation"` · `"equal_price_not_allowed"` · `"duplicate_consecutive_leader_bid"` · `"insufficient_collateral"` · `"insufficient_additional_collateral"` · `"stale_expected_price"` · `"invalid_participant_signature"` · `"invalid_operator_signature"`
+**Перечисление (`string`):** `"auction_not_in_bidding"` · `"bidding_window_expired"` · `"bidder_not_in_shortlist"` · `"price_not_lower_than_current"` · `"step_violation"` · `"equal_price_not_allowed"` · `"duplicate_consecutive_leader_bid"` · `"insufficient_collateral"` · `"insufficient_additional_collateral"` · `"stale_expected_price"` · `"invalid_participant_signature"`
+
+<a id="model-canonicalparticipantkey"></a>
+### `CanonicalParticipantKey`
+
+Канонический ключ участника в расчёте рейтинга и проверке уникальности на торгах (Q-010, Q-011, SRC-025): пара (inn, branch_key), где branch_key == "" для головной организации. Не содержит локальных полей площадки-отправителя.
+
+| Поле | Тип | Обяз. | Описание |
+|---|---|---|---|
+| `inn` | `string` | да | ИНН / STIR организации. |
+| `branch_key` | `string` | да | Канонический ключ филиала в межоператорском обмене (пустая строка "" для головной организации). По решению проекта два филиала с одним ИНН считаются разными участниками (Q-010, SRC-025). |
 
 <a id="model-collateralreleaseaction"></a>
 ### `CollateralReleaseAction`
@@ -1389,7 +1578,7 @@
 <a id="model-commanderror"></a>
 ### `CommandError`
 
-Структурированная ошибка отклонения команды или запроса.
+Структурированная ошибка HTTP-уровня (400/401/403/404/409/422/429/5xx). Ожидаемые доменные исходы команд с явным флагом (accepted: false, released: false, received_before_deadline: false) возвращаются с HTTP 200 OK в CommandResponse<TResult>, а не через CommandError (RFC-011, SRC-025).
 
 | Поле | Тип | Обяз. | Описание |
 |---|---|---|---|
@@ -1977,14 +2166,15 @@
 <a id="model-criterionscoredetail"></a>
 ### `CriterionScoreDetail`
 
-Детализация расчёта одного критерия K1–K4 с явным различением пустой базы (0/0) и 0 процентов (PPT-rating-empty-base-distinct, Q-004).
+Детализация расчёта одного критерия K1–K4 с явным различением пустой базы (0/0) и 0 процентов (PPT-rating-empty-base-distinct, Q-004, Q-011).
 
 | Поле | Тип | Обяз. | Описание |
 |---|---|---|---|
 | `numerator` | `integer (int32)` | да | (>= 0) |
 | `denominator` | `integer (int32)` | да | (>= 0) |
 | `has_empty_base` | `boolean` | да | Равно true при denominator == 0 («договоры / победы отсутствуют» — не путать с 0 %; PPT-rating-empty-base-distinct). |
-| `percentage` | `number (decimal)` \| `null` | да | Рассчитанный процент показателя; null при denominator == 0 (NC-005#N5, Q-004). |
+| `percentage` | `number (decimal)` \| `null` | да | Рассчитанный процент показателя для отображения (0.00..100.00); null при denominator == 0 (NC-005#N5, Q-004). |
+| `percentage_bp` | `integer (int32)` \| `null` | да | Детерминированный процент в целых базисных пунктах (0..10000, где 10000 == 100.00 %, полуцелое округление half-up; null при denominator == 0) для канонического SHA-256 без float-дрейфа (Q-004, Q-011, SRC-025). (>= 0, <= 10000) |
 | `points` | `integer (int32)` | да | (>= 0, <= 25) |
 
 <a id="model-currencycode"></a>
@@ -2601,11 +2791,12 @@
 <a id="model-organizationref"></a>
 ### `OrganizationRef`
 
-Срез организации или филиала в межоператорском обмене; одного ИНН недостаточно при филиалах (Q-010).
+Срез организации или филиала в межоператорском обмене; одного ИНН недостаточно — два филиала с одним ИНН считаются разными участниками (Q-010, SRC-025).
 
 | Поле | Тип | Обяз. | Описание |
 |---|---|---|---|
 | `inn` | `string` | да | ИНН / STIR организации. |
+| `branch_key` | `string` | нет | Канонический ключ филиала в межоператорском обмене ("" для головной организации; таблица сопоставления локальных кодов площадок согласуется в Q-010, SRC-025). |
 | `source_operator` | [OperatorCode](#model-operatorcode) | да | Оператор, передавший запись организации. |
 | `source_company_id` | `string` | да | Локальный идентификатор записи у оператора-источника. |
 | `branches` | Record\<string, `string`\> | да | Карта филиальных кодов записи в пространствах кодов, например xt-code, gnk-code, isugf-code. |
@@ -2622,11 +2813,12 @@
 <a id="model-participantactiveratingresponse"></a>
 ### `ParticipantActiveRatingResponse`
 
-Действующие подтверждённые рейтинговые показатели конкретного участника по его кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12).
+Действующие подтверждённые рейтинговые показатели конкретного участника (или филиала при указании branch_key) по его кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12, Q-010).
 
 | Поле | Тип | Обяз. | Описание |
 |---|---|---|---|
 | `inn` | `string` | да | — |
+| `branch_key` | `string` | нет | — |
 | `effective_rating_day` | [RatingDayId](#model-ratingdayid) | да | — |
 | `reconciliation_outcome` | [RatingReconciliationOutcome](#model-ratingreconciliationoutcome) | да | — |
 | `rows` | Array\<[ParticipantCodeRatingRow](#model-participantcoderatingrow)\> | да | — |
@@ -2650,11 +2842,12 @@
 <a id="model-participantcoderatingrow"></a>
 ### `ParticipantCodeRatingRow`
 
-Строка канонической таблицы результатов рейтинга в разрезе участник × код КТРУ (NC-005#N6-N15, NC-006#N3, PPT-rating-identical-result).
+Строка канонической таблицы результатов рейтинга в разрезе (inn, branch_key, ktru_code) (NC-005#N6-N15, NC-006#N3, PPT-rating-identical-result, Q-010, Q-011).
 
 | Поле | Тип | Обяз. | Описание |
 |---|---|---|---|
-| `participant` | [OrganizationRef](#model-organizationref) | да | — |
+| `participant_key` | [CanonicalParticipantKey](#model-canonicalparticipantkey) | да | Канонический ключ участника (inn, branch_key), используемый при сортировке и вычислении table_sha256; два филиала с одним ИНН имеют отдельные строки (Q-010, Q-011, SRC-025). |
+| `participant` | [OrganizationRef](#model-organizationref) | да | Отображаемый срез организации для ЛК; локальные поля площадки (source_operator, source_company_id, title) исключаются из расчёта table_sha256 (Q-011). |
 | `leading_operator` | [OperatorCode](#model-operatorcode) | да | — |
 | `long_list_id` | [LongListId](#model-longlistid) | да | — |
 | `ktru_code` | [KtruCode](#model-ktrucode) | да | — |

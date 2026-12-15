@@ -218,7 +218,7 @@ model DailyRatingInputManifest {
   portal_signature?: PortalSignature;
 }
 
-@doc("Детализация расчёта одного критерия K1–K4 с явным различением пустой базы (0/0) и 0 процентов (PPT-rating-empty-base-distinct, Q-004).")
+@doc("Детализация расчёта одного критерия K1–K4 с явным различением пустой базы (0/0) и 0 процентов (PPT-rating-empty-base-distinct, Q-004, Q-011).")
 model CriterionScoreDetail {
   @minValue(0)
   numerator: int32;
@@ -229,17 +229,27 @@ model CriterionScoreDetail {
   @doc("Равно true при denominator == 0 («договоры / победы отсутствуют» — не путать с 0 %; PPT-rating-empty-base-distinct).")
   has_empty_base: boolean;
 
-  @doc("Рассчитанный процент показателя; null при denominator == 0 (NC-005#N5, Q-004).")
+  @doc("Рассчитанный процент показателя для отображения (0.00..100.00); null при denominator == 0 (NC-005#N5, Q-004).")
   percentage: decimal | null;
+
+  @doc("Детерминированный процент в целых базисных пунктах (0..10000, где 10000 == 100.00 %, полуцелое округление half-up; null при denominator == 0) для канонического SHA-256 без float-дрейфа (Q-004, Q-011, SRC-025).")
+  @minValue(0)
+  @maxValue(10000)
+  percentage_bp: int32 | null;
 
   @minValue(0)
   @maxValue(25)
   points: int32;
 }
 
-@doc("Строка канонической таблицы результатов рейтинга в разрезе участник × код КТРУ (NC-005#N6-N15, NC-006#N3, PPT-rating-identical-result).")
+@doc("Строка канонической таблицы результатов рейтинга в разрезе (inn, branch_key, ktru_code) (NC-005#N6-N15, NC-006#N3, PPT-rating-identical-result, Q-010, Q-011).")
 model ParticipantCodeRatingRow {
+  @doc("Канонический ключ участника (inn, branch_key), используемый при сортировке и вычислении table_sha256; два филиала с одним ИНН имеют отдельные строки (Q-010, Q-011, SRC-025).")
+  participant_key: CanonicalParticipantKey;
+
+  @doc("Отображаемый срез организации для ЛК; локальные поля площадки (source_operator, source_company_id, title) исключаются из расчёта table_sha256 (Q-011).")
   participant: OrganizationRef;
+
   leading_operator: OperatorCode;
   long_list_id: LongListId;
   ktru_code: KtruCode;
@@ -304,9 +314,10 @@ model RatingReconciliationReport {
   portal_signature?: PortalSignature;
 }
 
-@doc("Действующие подтверждённые рейтинговые показатели конкретного участника по его кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12).")
+@doc("Действующие подтверждённые рейтинговые показатели конкретного участника (или филиала при указании branch_key) по его кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12, Q-010).")
 model ParticipantActiveRatingResponse {
   inn: string;
+  branch_key?: string;
   effective_rating_day: RatingDayId;
   reconciliation_outcome: RatingReconciliationOutcome;
   rows: ParticipantCodeRatingRow[];
