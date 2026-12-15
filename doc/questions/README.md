@@ -57,7 +57,7 @@
 | [Q-026 — Оператор участника в аукционе и ведущий оператор](Q-026-participant-operator-vs-leading.md) | open |
 | [Q-027 — Какая сумма считается ценой: с НДС или без](Q-027-price-base-with-vat.md) | open |
 | [Q-028 — Что в принятой модели v1 решение, а что заготовка](Q-028-agreed-scope.md) | open |
-| [Q-029 — Чем подтверждены интеграции, названные проверенными](Q-029-integration-evidence.md) | open |
-| [Q-030 — Перечень оснований проверки участника в записи Long list](Q-030-article-36-grounds.md) | open |
+| [Q-029 — Чем подтверждены интеграции, названные проверенными](Q-029-integration-evidence.md) | **closed** — вариант 2 (2026-12-15, SRC-023) |
+| [Q-030 — Перечень оснований проверки участника в записи Long list](Q-030-article-36-grounds.md) | **closed** — вариант 1 (2026-12-15, SRC-023) |
 
-Решением проекта принят [Q-006](Q-006-admission-owner.md) (`agreed`, входит в [Пачку 2 на подпись операторам](../proposals/signoff-packs.md)); остальные 29 вопросов открыты (`open`). Вопросы Q-020–Q-030 открыты 2026-12-15 по [проверке модели v1](../research/exchange-model-v1-review.md) · по [SRC-022](../../incoming/session/2026-12-15-model-review.md). Операторы к работе пока не подключались: все позиции операторов — `pending`.
+Решением проекта принят [Q-006](Q-006-admission-owner.md) (`agreed`, входит в [Пачку 2 на подпись операторам](../proposals/signoff-packs.md)), закрыты [Q-029](Q-029-integration-evidence.md) и [Q-030](Q-030-article-36-grounds.md) (`closed`, [SRC-023](../../incoming/session/2026-12-15-cleanup-and-q029-q030.md)); остальные 27 вопросов открыты (`open`). Вопросы Q-020–Q-030 открыты 2026-12-15 по [проверке модели v1](../research/exchange-model-v1-review.md) · по [SRC-022](../../incoming/session/2026-12-15-model-review.md). Операторы к работе пока не подключались: все позиции операторов — `pending`.

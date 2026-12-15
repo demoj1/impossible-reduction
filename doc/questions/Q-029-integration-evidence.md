@@ -1,6 +1,6 @@
 # Q-029: Чем подтверждены интеграции, названные проверенными 2026-12-14
 
-Статус: open\
+Статус: closed\
 Создан: 2026-12-15\
 Кому адресован: Hayotbirja (автор карточек — Дмитрий Дубина)
 
@@ -27,15 +27,15 @@
 
 ## Предлагаемое решение
 
-Точный текст решения пока не подготовлен.
+Версия v1 (вариант 2): убрать из публичных карточек [doc/integrations/](../integrations/README.md) сведения о внутреннем состоянии интеграций отдельной площадки и пометки «подтверждено на проде/тесте», оставив только требования общего обмена и открытые вопросы, и вернуть разделы «Основания» во все карточки. Сведения о состоянии интеграций конкретной площадки ведутся в её собственной базе знаний ([AGENTS.md](../../AGENTS.md)).
 
 ## Решение проекта
 
-Не принято.
+Принято проектом — Дмитрий Дубина, 2026-12-15 ([SRC-023](../../incoming/session/2026-12-15-cleanup-and-q029-q030.md)): вариант 2.
 
 ## Позиции операторов
 
-Версия решения: v1 (текст ещё не подготовлен).
+Версия решения: v1.
 [Операторы](../participants.md) подключаются по мере работы; строка pending решению не мешает.
 
 | Оператор | Представитель | Позиция | Версия | Дата | Основание / замечание |
@@ -47,8 +47,11 @@
 
 ## Применение решения
 
-Пока не выполнено. Для closed нужны решение проекта и ссылки на обновлённые документы.
+Выполнено 2026-12-15:
+- Очищены и переведены к формату требований общего обмена со ссылками «Основания»: [doc/integrations/README.md](../integrations/README.md), [tax](../integrations/tax/README.md), [bankruptcy](../integrations/bankruptcy/README.md), [court-enforcement](../integrations/court-enforcement/README.md), [dishonest-suppliers](../integrations/dishonest-suppliers/README.md), [licenses](../integrations/licenses/README.md), [signature](../integrations/signature/README.md), [settlements](../integrations/settlements/README.md), [classifier](../integrations/classifier/README.md), [organizations](../integrations/organizations/README.md).
+- Обновлён [README.md](../../README.md) и [doc/model/prequalification.md](../model/prequalification.md).
 
 ## История версий и позиций
 
 - 2026-12-15: вопрос открыт по проверке модели v1 ([SRC-022](../../incoming/session/2026-12-15-model-review.md)).
+- 2026-12-15: принято решение проекта (v1, вариант 2) и применено в карточках интеграций — статус `closed` ([SRC-023](../../incoming/session/2026-12-15-cleanup-and-q029-q030.md)).

@@ -1,6 +1,6 @@
 # Q-030: Перечень оснований проверки участника в общей записи Long list
 
-Статус: open\
+Статус: closed\
 Создан: 2026-12-15\
 Кому адресован: проект (архитектурное решение — Дмитрий Дубина, [SRC-012](../../incoming/session/2026-12-10-normative-base-scope.md)); нормативная база — Олег; операторы — по мере подключения
 
@@ -31,15 +31,15 @@
 
 ## Предлагаемое решение
 
-Точный текст решения пока не подготовлен.
+Версия v1 (вариант 1): в общей схеме обмена `Article36Ground` оставить строго четыре основания нормы (`tax_debt`, `bankruptcy`, `dishonest_executor_registry`, `unfulfilled_court_decisions`) по [NC-004#N5](../../concepts/nc-004-long-list.md#N5). Сводное значение `tax_or_court_debt`, отражавшее особенность шлюза одной площадки, удалить из общей схемы; при получении сводного ответа оператор сам раскладывает его на основания нормы либо отмечает сработавшие основания.
 
 ## Решение проекта
 
-Не принято.
+Принято проектом — Дмитрий Дубина, 2026-12-15 ([SRC-023](../../incoming/session/2026-12-15-cleanup-and-q029-q030.md)): вариант 1.
 
 ## Позиции операторов
 
-Версия решения: v1 (текст ещё не подготовлен).
+Версия решения: v1.
 [Операторы](../participants.md) подключаются по мере работы; строка pending решению не мешает.
 
 | Оператор | Представитель | Позиция | Версия | Дата | Основание / замечание |
@@ -51,8 +51,12 @@
 
 ## Применение решения
 
-Пока не выполнено. Для closed нужны решение проекта и ссылки на обновлённые документы.
+Выполнено 2026-12-15:
+- Из [prequalification-statuses.tsp](../integrations/platforms/schemas/prequalification-statuses.tsp) удалено значение `tax_or_court_debt`, оставлены четыре основания нормы.
+- Пересобраны автогенерируемые артефакты [generated/](../integrations/platforms/schemas/README.md) (`openapi.yaml`, `schemas.json`, `types.ts`, `api-reference.md`).
+- Обновлены [doc/model/prequalification.md](../model/prequalification.md), [doc/integrations/tax/README.md](../integrations/tax/README.md), [doc/integrations/court-enforcement/README.md](../integrations/court-enforcement/README.md) и [doc/integrations/README.md](../integrations/README.md).
 
 ## История версий и позиций
 
 - 2026-12-15: вопрос открыт по проверке модели v1 ([SRC-022](../../incoming/session/2026-12-15-model-review.md)).
+- 2026-12-15: принято решение проекта (v1, вариант 1) и применено в TypeSpec-схемах и документации — статус `closed` ([SRC-023](../../incoming/session/2026-12-15-cleanup-and-q029-q030.md)).
