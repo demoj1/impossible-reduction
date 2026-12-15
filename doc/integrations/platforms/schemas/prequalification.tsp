@@ -58,7 +58,7 @@ model LeadingOperatorHistoryEntry {
   operator: OperatorCode;
   assigned_at: utcDateTime;
   ended_at?: utcDateTime;
-  transfer_operation_id?: IdempotencyKey;
+  transfer_operation_id?: EventId;
 }
 
 @doc("Запись предварительного списка (Long list), ведомая ведущим оператором и реплицируемая всем операторам и на спецпортал (NC-004#N8-N15, RFC-008).")
@@ -89,15 +89,18 @@ model LongListRecord {
 
   @minItems(1)
   leading_operator_history: LeadingOperatorHistoryEntry[];
+
+  @doc("ЭЦП текущего ведущего оператора; обязательна в ответе GET-снимка (Q-020, PPT-exchange-creator-signature).")
+  owner_signature?: OperatorSignature;
 }
 
-@doc("Зарегистрированное сообщение другого оператора о неверных сведениях в записи Long list (NC-004#N13, NC-004#N14, PPT-long-list-error-report).")
+@doc("Зарегистрированное сообщение другого оператора о неверных сведениях в записи Long list; направляется одновременно ведущему оператору и на спецпортал, срок 3 р.д. считается от записи на портале (NC-004#N13, NC-004#N14, Q-025).")
 model LongListIssueRecord {
   issue_id: string;
   long_list_id: LongListId;
   issue_operation_id: IdempotencyKey;
   reporter_operator: OperatorCode;
-  target_operation_id: IdempotencyKey;
+  target_operation_id: EventId;
 
   @minValue(1)
   target_state_version: int64;
@@ -108,25 +111,25 @@ model LongListIssueRecord {
   status: LongListIssueStatus;
   reported_at: utcDateTime;
 
-  @doc("Нормативный срок ответа или исправления ведущим оператором — 3 рабочих дня (NC-004#N14).")
+  @doc("Нормативный срок ответа или исправления ведущим оператором — 3 рабочих дня от регистрации на спецпортале (NC-004#N14, Q-025).")
   response_due_at: utcDateTime;
 
   resolved_at?: utcDateTime;
-  resolution_operation_id?: IdempotencyKey;
-  correction_operation_id?: IdempotencyKey;
+  resolution_operation_id?: EventId;
+  correction_operation_id?: EventId;
   explanation?: string;
 }
 
-@doc("Элемент полной неизменяемой истории записи Long list для аудита и передачи при смене ведущего оператора (NC-004#N15, PPT-long-list-record-history).")
+@doc("Элемент полной неизменяемой истории записи Long list для аудита и передачи при смене ведущего оператора (NC-004#N15, PPT-long-list-record-history, Q-020).")
 model LongListHistoryEntry {
   @minValue(1)
   state_version: int64;
 
-  operation_id: IdempotencyKey;
+  event_id: EventId;
   event_type: string;
   recorded_by_operator: OperatorCode;
   recorded_at: utcDateTime;
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   snapshot: LongListRecord;
 }
@@ -217,10 +220,13 @@ model CommissionSessionSummary {
   agenda_items: CommissionAgendaItem[];
 }
 
-@doc("Детальный снимок сессии комиссии вместе с опубликованными решениями (GET /v1/commission/sessions/{sessionId}).")
+@doc("Детальный снимок сессии комиссии вместе с опубликованными решениями (Q-020).")
 model CommissionSessionDetail {
   ...CommissionSessionSummary;
   decisions: CommissionDecisionRecord[];
+
+  @doc("ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).")
+  portal_signature?: PortalSignature;
 }
 
 @doc("Страница списка сессий комиссии на специальном портале (GET /v1/commission/sessions).")
@@ -251,6 +257,9 @@ model ShortListAdmission {
   updated_at: utcDateTime;
   valid_until_review_at?: utcDateTime;
   status_reason?: string;
+
+  @doc("ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).")
+  portal_signature?: PortalSignature;
 }
 
 @doc("Страница реестра записей допуска Short list (GET /v1/short-list).")

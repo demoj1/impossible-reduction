@@ -1,6 +1,6 @@
 # Q-021: Какая редакция гарантий доставки действует — RFC-005 и RFC-006 или RFC-011
 
-Статус: open\
+Статус: closed\
 Создан: 2026-12-15\
 Кому адресован: проект (архитектурное решение — Дмитрий Дубина, [SRC-012](../../incoming/session/2026-12-10-normative-base-scope.md)); операторы — по мере подключения
 
@@ -30,16 +30,16 @@
 
 ## Предлагаемое решение
 
-Точный текст решения пока не подготовлен.
+Версия v1 (вариант 1): выпустить `v2` для [RFC-005](../proposals/RFC-005-command-event-read.md) и [RFC-006](../proposals/RFC-006-https-webhooks.md), обновить [ADR-006](../adr/ADR-006-https-webhooks.md), [ADR-008](../adr/ADR-008-command-event-read.md) и [signoff-packs.md](../proposals/signoff-packs.md) под единую модель доставки [RFC-011](../proposals/RFC-011-idempotency-header-and-state-version.md) + [Q-020](Q-020-event-record-recovery.md).
 
 ## Решение проекта
 
-Не принято.
+Принято проектом — Дмитрий Дубина, 2026-12-15 ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)): вариант 1.
 
 ## Позиции операторов
 
-Версия решения: v1 (текст ещё не подготовлен).
-[Операторы](../participants.md) подключаются по мере работы; строка pending решению не мешает.
+Версия решения: v1.
+[Участники](../participants.md) подключаются по мере работы; строка pending решению не мешает.
 
 | Оператор | Представитель | Позиция | Версия | Дата | Основание / замечание |
 |---|---|---|---|---|---|
@@ -50,8 +50,9 @@
 
 ## Применение решения
 
-Пока не выполнено. Для closed нужны решение проекта и ссылки на обновлённые документы.
+Выполнено 2026-12-15: выпущены `v2` [RFC-005](../proposals/RFC-005-command-event-read.md) и [RFC-006](../proposals/RFC-006-https-webhooks.md), обновлены [ADR-006](../adr/ADR-006-https-webhooks.md), [ADR-008](../adr/ADR-008-command-event-read.md), [doc/proposals/README.md](../proposals/README.md), [signoff-packs.md](../proposals/signoff-packs.md) и [exchange.md](../integrations/platforms/exchange.md).
 
 ## История версий и позиций
 
 - 2026-12-15: вопрос открыт по проверке модели v1 ([SRC-022](../../incoming/session/2026-12-15-model-review.md)).
+- 2026-12-15: принято решение проекта (v1, вариант 1) и применено — статус `closed` ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)).

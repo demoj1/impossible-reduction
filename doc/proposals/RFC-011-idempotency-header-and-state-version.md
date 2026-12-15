@@ -26,14 +26,14 @@
   - `body_sha256` отличается → возвращаем `409 Conflict` (баг отправителя).
 - **Сроки с запасом без сложной математики:** отправитель ретраит максимум **24 часа** (для ставок — пока идут торги), получатель хранит `command_results` **30 дней**. Пересечение TTL и окна ретраев исключено.
 
-### Правило 2. Вебхуки (`OperatorEventWebhookApi` в [main.tsp](../integrations/platforms/schemas/main.tsp)) — только `state_version`, без `Idempotency-Key`
+### Правило 2. Вебхуки (`OperatorEventWebhookApi` в [main.tsp](../integrations/platforms/schemas/main.tsp)) — `event_id` + `(entity_type, entity_id, sender, state_version)`, без `Idempotency-Key`
 
-- Каждый вебхук приносит событие сущности с её владельческим счётчиком `(entity_id, state_version)` (`1, 2, 3, ...`).
+- Каждый вебхук приносит подписанную запись события с глобально уникальным **`event_id`** (для ссылок `replaces_operation_id` / `target_operation_id` / `metrics_operation_id` и 5-летнего аудита, [Q-020](../questions/Q-020-event-record-recovery.md)) и монотонным счётчиком **`state_version`** (`1, 2, 3, ...`) внутри составного ключа потока **`(entity_type, entity_id, sender)`**. Составной ключ с `sender` исключает коллизию, когда 4 оператора публикуют пакеты за одну дату `rating_day` с `state_version = 1`.
 - **`Idempotency-Key` на вебхуках не передаётся**, отдельная таблица ключей и TTL получателю вебхука **не нужны**.
-- Вся логика получателя вебхука — три ветки по `state_version` (ответ всегда синхронный `200 OK` с `WebhookAck`):
-  1. `event.state_version <= local.state_version` → **игнорируем** (это либо дубль `==`, либо запоздавший ретрай `<`), возвращаем `200 OK` (`stale_ignored`), чтобы отправитель снял задачу с ретраев.
-  2. `event.state_version == local.state_version + 1` → применяем событие, обновляем `local.state_version`, возвращаем `200 OK` (`applied`).
-  3. `event.state_version > local.state_version + 1` → обнаружен пропуск промежуточного события → делаем `GET` свежего снимка у владельца, догоняем состояние и возвращаем `200 OK` (`resync_triggered`).
+- Вся логика получателя вебхука — три ветки по `state_version` внутри потока `(entity_type, entity_id, sender)` (ответ всегда синхронный `200 OK` с `WebhookAck`):
+  1. `event.state_version <= local.state_version` → **игнорируем** (дубль `==` или запоздавший ретрай `<`), возвращаем `200 OK` (`stale_ignored`), чтобы отправитель снял задачу с ретраев.
+  2. `event.state_version == local.state_version + 1` → применяем событие, сохраняем подписанную запись по `event_id`, обновляем `local.state_version`, возвращаем `200 OK` (`applied`).
+  3. `event.state_version > local.state_version + 1` → обнаружен пропуск промежуточных записей → запускаем **дозапрос пропущенных подписанных записей** через `HTTPS GET ...?since_version=<local.state_version>` (`listAuctionEvents`, `listLongListEvents`, `listContractEvents`, `listRatingEvents`), чтобы не терять подписанные записи и ссылки исправлений, и возвращаем `200 OK` (`resync_triggered`). `GET`-снимки сущностей (с подписью владельца) используются для первичного старта и быстрой сверки.
 
 ---
 
@@ -88,7 +88,7 @@
 
 - Удалены `OperationStatus` (`accepted | processing | succeeded | rejected`), `OperationRecord` и коды `202 Accepted` — все команды и вебхуки отвечают синхронно `200 OK` (или ошибкой `4xx`).
 - Удалён отдельный эндпоинт чтения статуса операции по ключу (`OperationStatusReadApi`) — при непонятном исходе достаточно повторить исходный `POST` с тем же `Idempotency-Key`.
-- Удалён `Idempotency-Key` с входящих вебхуков — для вебхуков достаточно пары `(entity_id, state_version)`.
+- Удалён `Idempotency-Key` с входящих вебхуков — для дедупликации и порядка вебхуков используется составной ключ потока `(entity_type, entity_id, sender)` + `state_version`, а для ссылок на конкретную запись и аудита — `event_id` ([Q-020](../questions/Q-020-event-record-recovery.md)).
 
 ---
 
@@ -106,7 +106,9 @@
 | EBIRJA | Не назначен | pending | — | — | Вынесено на подпись в Пачке 2 |
 | Hayotbirja | Не назначен | pending | — | — | Вынесено на подпись в Пачке 2 |
 | Cooperation | Не назначен | pending | — | — | Вынесено на подпись в Пачке 2 |
+| Special Portal | Не назначен | pending | — | — | Добавлен по Q-022 |
 
 ## История версий
 
 - `v1` (2026-12-14): принято решением проекта ([SRC-021](../../incoming/session/2026-12-14-idempotency-header-and-state-version.md)), отражено в [common.tsp](../integrations/platforms/schemas/common.tsp), [main.tsp](../integrations/platforms/schemas/main.tsp) и всех сквозных гайдах.
+- Дополнение 2026-12-15 ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md), [Q-020](../questions/Q-020-event-record-recovery.md), [Q-021](../questions/Q-021-delivery-guarantees-edition.md)): уточнено наличие `event_id` на событиях, составной ключ потока `(entity_type, entity_id, sender)` и дозапрос пропущенных записей `since_version`; [RFC-005](RFC-005-command-event-read.md) и [RFC-006](RFC-006-https-webhooks.md) обновлены до `v2`.

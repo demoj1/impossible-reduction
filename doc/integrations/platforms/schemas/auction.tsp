@@ -35,10 +35,10 @@ model AuctionFinancialTerms {
   base_collateral_percent: decimal = 3.0;
   anti_dumping_discount_percent: decimal = 20.0;
 
-  @doc("Пороговая сумма (80 % от start_price), при достижении или снижении ниже которой требуется дополнительный задаток (NC-010#N7).")
+  @doc("Пороговая сумма (80 % от start_price.with_nds), при достижении или снижении ниже которой требуется дополнительный задаток (NC-010#N7, Q-027).")
   anti_dumping_trigger_price: Money;
 
-  @doc("Опциональный минимальный шаг снижения цены, если он будет установлен регламентом (NC-009#N11, Q-001).")
+  @doc("[ЗАГОТОВКА до Q-001] Опциональный минимальный шаг снижения цены, если он будет установлен регламентом (NC-009#N11, Q-001, Q-028).")
   min_step_amount?: Money;
 }
 
@@ -164,6 +164,10 @@ model SpecialAuction {
 
   result?: AuctionResult;
   cancellation?: AuctionCancellationInfo;
+
+  @doc("[ЗАГОТОВКА до Q-005] Ссылка на прежний несостоявшийся аукцион при повторном/продлённом раунде (Q-024, Q-028).")
+  previous_auction_id?: AuctionId;
+
   master_signature: OperatorSignature;
   updated_at: utcDateTime;
 }

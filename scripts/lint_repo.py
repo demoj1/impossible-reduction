@@ -10,7 +10,7 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 
 SKIP_DIRS = {".git", ".agent-shell", ".cache", "node_modules", "tsp-output"}
-ROOT_META_FILES = {"AGENTS.md", "README.md", ".gitignore", "Makefile", "lychee.toml"}
+ROOT_META_FILES = {"AGENTS.md", "README.md", ".gitignore", "Makefile", "lychee.toml", ".gitleaks.toml"}
 
 
 def iter_repo_files(root: pathlib.Path, suffix: str | None = None) -> list[pathlib.Path]:

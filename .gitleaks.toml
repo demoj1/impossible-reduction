@@ -1,0 +1,59 @@
+title = "Distribution Trade System — public repo security & leakage policy"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Исключения: локальные кэши, зависимости, бинарные первоисточники, синтетические Idempotency-Key примеров и сам файл политики"
+paths = [
+  '''^\.gitleaks\.toml$''',
+  '''^\.agent-shell/''',
+  '''^\.cache/''',
+  '''node_modules/''',
+  '''tsp-output/''',
+  '''^doc/integrations/platforms/schemas/package-lock\.json$''',
+  '''^incoming/regulation/''',
+]
+regexTarget = "line"
+regexes = [
+  '''Idempotency-Key:\s*cmd-[a-z0-9-]+''',
+]
+
+[[rules]]
+id = "platform-internal-services"
+description = "Запрет публикации имён внутренних сервисов, модулей и движков площадок в публичном репозитории (AGENTS.md)"
+regex = '''(?i)\b(ms_pp|ms_company|ms_dict|ms_integration|ms_contract|ms_claim|MsCompany|MsDict|Gateway\.PProcessor|AIClient|purchase_channel|UZReduction|UZLocalReduction|GetCatalog|RPCHandler)\b'''
+tags = ["internal-leak", "platform"]
+
+[[rules]]
+id = "platform-internal-hosts-and-queues"
+description = "Запрет публикации внутренних хостов, очередей брокера и локальных путей монорепозитория (AGENTS.md)"
+regex = '''(?i)(xt-xarid\.uz|xt_digest|xt\.digest|enkt\.request|:tpro/)'''
+tags = ["internal-leak", "infra"]
+
+[[rules]]
+id = "platform-internal-db-sql"
+description = "Запрет публикации схем таблиц БД, индексов и SQL-запросов площадок (AGENTS.md)"
+regex = '''(?i)\b(public\.companies|ref_enkt_[a-z0-9_]+|information_schema|pg_indexes|CREATE\s+(UNIQUE\s+)?INDEX)\b'''
+tags = ["internal-leak", "sql"]
+
+[[rules]]
+id = "developer-local-paths"
+description = "Запрет локальных путей рабочей машины разработчика"
+regex = '''(/home/[a-zA-Z0-9._-]+/|/Users/[a-zA-Z0-9._-]+/|C:\\Users\\)'''
+tags = ["privacy", "local-path"]
+
+[[rules]]
+id = "private-ipv4-address"
+description = "Запрет публикации внутренних приватных IPv4-адресов"
+regex = '''\b(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})\b'''
+tags = ["internal-leak", "network"]
+
+[[rules]]
+id = "real-pinfl-candidate"
+description = "Запрет публикации 14-значных ПИНФЛ, кроме заведомо вымышленного 00000000000000"
+regex = '''"signer_pinfl"\s*:\s*"([0-9]{14})"'''
+tags = ["pii", "pinfl"]
+
+  [[rules.allowlists]]
+  regexes = ['''0{14}''']

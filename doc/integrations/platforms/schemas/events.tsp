@@ -93,6 +93,9 @@ model AuctionBidAcceptedPayload {
   accepted_bids_count: int32;
 
   effective_ends_at: utcDateTime;
+
+  @doc("Если принятие этой ставки вызвало переторжку, здесь фиксируется прежний effective_ends_at (1 команда = 1 событие без конфликта state_version; Q-001, Q-020).")
+  extended_from_ends_at?: utcDateTime;
 }
 
 @doc("Событие: мастер принял ценовое предложение и обновил текущую наименьшую цену аукциона.")
@@ -111,7 +114,7 @@ model AuctionBiddingExtendedPayload {
   reason: OvertimeReason;
 }
 
-@doc("Событие: мастер сдвинул effective_ends_at из-за ставки на последних минутах или компенсации паузы.")
+@doc("[ЗАГОТОВКА до Q-001/Q-019] Событие: мастер сдвинул effective_ends_at отдельным переходом (например при компенсации паузы) с собственным инкрементом state_version (Q-028).")
 model AuctionBiddingExtendedEvent is EventEnvelope<
   "auction.bidding_extended",
   AuctionBiddingExtendedPayload

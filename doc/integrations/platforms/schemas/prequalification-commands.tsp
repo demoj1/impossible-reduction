@@ -4,12 +4,12 @@ import "./prequalification.tsp";
 
 namespace SpecialAuctionExchange;
 
-@doc("Данные команды другого оператора о выявленных неверных сведениях в записи Long list (NC-004#N13, PPT-long-list-error-report).")
+@doc("Данные команды другого оператора о выявленных неверных сведениях в записи Long list; направляется одновременно ведущему оператору и на спецпортал, срок 3 р.д. отсчитывается от регистрации на портале (NC-004#N13, Q-025).")
 model ReportLongListIssuePayload {
   long_list_id: LongListId;
 
-  @doc("Ключ идемпотентности оспариваемой версии записи Long list (PPT-long-list-error-report).")
-  target_operation_id: IdempotencyKey;
+  @doc("Идентификатор event_id оспариваемой версии записи Long list (PPT-long-list-error-report, Q-020).")
+  target_operation_id: EventId;
 
   @minValue(1)
   target_state_version: int64;
@@ -19,7 +19,7 @@ model ReportLongListIssuePayload {
   evidence_documents?: DocumentRef[];
 }
 
-@doc("Команда оператора ведущему оператору записи Long list о выявленных неверных сведениях (HTTPS POST).")
+@doc("Команда оператора ведущему оператору и специальному порталу о выявленных неверных сведениях в записи Long list (HTTPS POST, Q-025).")
 model ReportLongListIssueCommand is CommandEnvelope<
   "long_list.report_issue",
   ReportLongListIssuePayload,
@@ -27,16 +27,16 @@ model ReportLongListIssueCommand is CommandEnvelope<
   LongListId
 >;
 
-@doc("Результат приёма сообщения об ошибке ведущим оператором (срок ответа — 3 рабочих дня; NC-004#N14).")
+@doc("Результат приёма сообщения об ошибке (срок ответа ведущего оператора — 3 рабочих дня от регистрации на спецпортале; NC-004#N14, Q-025).")
 model ReportLongListIssueResult {
   issue_id: string;
   long_list_id: LongListId;
   status: LongListIssueStatus.open;
   response_due_at: utcDateTime;
-  recorded_at_leading_operator: utcDateTime;
+  recorded_at: utcDateTime;
 }
 
-@doc("Данные команды нового выбранного оператора текущему ведущему оператору на передачу записи Long list с полной историей (NC-004#N15, PPT-long-list-record-history, Q-009).")
+@doc("Данные команды нового выбранного оператора текущему ведущему оператору на передачу записи Long list с полной историей; запрещено при наличии активного заблокированного задатка участника в торгах (NC-004#N15, Q-009, Q-026).")
 model RequestLeadingOperatorTransferPayload {
   long_list_id: LongListId;
   participant: OrganizationRef;
@@ -109,7 +109,7 @@ model SubmitCommissionOperatorNoteResult {
   recorded_at_portal: utcDateTime;
 }
 
-@doc("Данные команды подачи возражения участника на решение комиссии через его оператора (кандидат Q-005 — порядок прил. 7 отсутствует; NC-007#N33).")
+@doc("[ЗАГОТОВКА до Q-005] Данные команды подачи возражения участника на решение комиссии через его оператора — порядок прил. 7 отсутствует (NC-007#N33, Q-005, Q-028).")
 model SubmitShortListAppealPayload {
   decision_id: string;
   admission_id?: ShortListAdmissionId;
@@ -121,7 +121,7 @@ model SubmitShortListAppealPayload {
   participant_signature: ParticipantSignature;
 }
 
-@doc("Команда оператора специальному порталу на регистрацию возражения участника по решению комиссии (кандидат Q-005, NC-007#N33).")
+@doc("[ЗАГОТОВКА до Q-005] Команда оператора специальному порталу на регистрацию возражения участника по решению комиссии (Q-005, Q-028, NC-007#N33).")
 model SubmitShortListAppealCommand is CommandEnvelope<
   "short_list.submit_appeal",
   SubmitShortListAppealPayload,
@@ -129,7 +129,7 @@ model SubmitShortListAppealCommand is CommandEnvelope<
   ShortListAdmissionId
 >;
 
-@doc("Результат регистрации возражения участника на специальном портале (кандидат Q-005).")
+@doc("[ЗАГОТОВКА до Q-005] Результат регистрации возражения участника на специальном портале (Q-005, Q-028).")
 model SubmitShortListAppealResult {
   appeal_id: string;
   decision_id: string;

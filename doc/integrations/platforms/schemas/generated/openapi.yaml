@@ -3,9 +3,9 @@
 
 openapi: 3.0.0
 info:
-  title: Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.4)
-  version: 0.4.0
-  description: Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006, ADR-007, ADR-008, RFC-007..RFC-011, Q-006).
+  title: Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.5)
+  version: 0.5.0
+  description: Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006..ADR-009, RFC-004..RFC-011, Q-006, Q-020..Q-030).
 tags:
   - name: Auction Read
   - name: Auction Commands
@@ -242,7 +242,7 @@ paths:
   /v1/auctions/{auctionId}/commands/collateral-release:
     post:
       operationId: MasterAuctionCommandApi_releaseCollateralLock
-      description: Синхронно освободить предварительную блокировку задатка участника без лидерства (кандидат Q-002; статусы announced, bidding).
+      description: '[ЗАГОТОВКА до Q-002] Синхронно освободить предварительную блокировку задатка участника без лидерства (статусы announced, bidding; Q-002, Q-028).'
       parameters:
         - name: auctionId
           in: path
@@ -294,6 +294,66 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ReleaseCollateralLockCommand'
+  /v1/auctions/{auctionId}/events:
+    get:
+      operationId: MasterAuctionReadApi_listAuctionEvents
+      description: Дозапрос пропущенных подписанных записей событий аукциона после указанной версии state_version (Q-020, RFC-011).
+      parameters:
+        - name: auctionId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/AuctionId'
+        - name: since_version
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 0
+          explode: false
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 100
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - entity_type
+                  - entity_id
+                  - latest_state_version
+                  - items
+                properties:
+                  entity_type:
+                    type: string
+                  entity_id:
+                    type: string
+                  latest_state_version:
+                    type: integer
+                    format: int64
+                    minimum: 0
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AnyAuctionEvent'
+                description: Страница подписанных записей событий потока для дозапроса пропущенных версий через HTTPS GET ?since_version=N (Q-020, RFC-011).
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+      tags:
+        - Auction Read
   /v1/commission/sessions:
     get:
       operationId: SpecialPortalCommissionReadApi_listCommissionSessions
@@ -470,6 +530,31 @@ paths:
                 $ref: '#/components/schemas/ContractListResponse'
       tags:
         - Contracts Read
+  /v1/contracts/refusals/{refusalId}:
+    get:
+      operationId: OperatorContractExecutionReadApi_getWinnerContractRefusal
+      description: Снимок записи об отказе победителя от заключения договора (NC-011#N6, Q-020, Q-024).
+      parameters:
+        - name: refusalId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WinnerContractRefusalRecord'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+      tags:
+        - Contracts Read
   /v1/contracts/statuses:
     get:
       operationId: OperatorContractExecutionReadApi_listContractStatuses
@@ -489,7 +574,7 @@ paths:
   /v1/contracts/{contractId}:
     get:
       operationId: OperatorContractExecutionReadApi_getContract
-      description: Актуальный снимок карточки договора и его исполнения по идентификатору (PPT-execution-contract-id-unique).
+      description: Актуальный снимок карточки договора и его исполнения по идентификатору с подписью владельца (PPT-execution-contract-id-unique, Q-020).
       parameters:
         - name: contractId
           in: path
@@ -621,6 +706,66 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SubmitTerminationExplanationCommand'
+  /v1/contracts/{contractId}/events:
+    get:
+      operationId: OperatorContractExecutionReadApi_listContractEvents
+      description: Дозапрос пропущенных подписанных записей событий договора после указанной версии state_version (Q-020, RFC-011).
+      parameters:
+        - name: contractId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/ContractId'
+        - name: since_version
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 0
+          explode: false
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 100
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - entity_type
+                  - entity_id
+                  - latest_state_version
+                  - items
+                properties:
+                  entity_type:
+                    type: string
+                  entity_id:
+                    type: string
+                  latest_state_version:
+                    type: integer
+                    format: int64
+                    minimum: 0
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AnyContractExecutionEvent'
+                description: Страница подписанных записей событий потока для дозапроса пропущенных версий через HTTPS GET ?since_version=N (Q-020, RFC-011).
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+      tags:
+        - Contracts Read
   /v1/long-list:
     get:
       operationId: LeadingOperatorLongListReadApi_listLongListRecords
@@ -820,6 +965,66 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/RequestLeadingOperatorTransferCommand'
+  /v1/long-list/{longListId}/events:
+    get:
+      operationId: LeadingOperatorLongListReadApi_listLongListEvents
+      description: Дозапрос пропущенных подписанных записей событий Long list после указанной версии state_version (Q-020, RFC-011).
+      parameters:
+        - name: longListId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/LongListId'
+        - name: since_version
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 0
+          explode: false
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 100
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - entity_type
+                  - entity_id
+                  - latest_state_version
+                  - items
+                properties:
+                  entity_type:
+                    type: string
+                  entity_id:
+                    type: string
+                  latest_state_version:
+                    type: integer
+                    format: int64
+                    minimum: 0
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AnyPrequalificationEvent'
+                description: Страница подписанных записей событий потока для дозапроса пропущенных версий через HTTPS GET ?since_version=N (Q-020, RFC-011).
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+      tags:
+        - Long List Read
   /v1/long-list/{longListId}/history:
     get:
       operationId: LeadingOperatorLongListReadApi_getLongListHistory
@@ -900,6 +1105,66 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SubmitRatingChecksumCommand'
+  /v1/rating/days/{ratingDay}/events:
+    get:
+      operationId: NightlyRatingReadApi_listRatingEvents
+      description: Дозапрос пропущенных подписанных записей событий суточного цикла рейтинга после указанной версии state_version (Q-020, RFC-011).
+      parameters:
+        - name: ratingDay
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/RatingDayId'
+        - name: since_version
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            default: 0
+          explode: false
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 100
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - entity_type
+                  - entity_id
+                  - latest_state_version
+                  - items
+                properties:
+                  entity_type:
+                    type: string
+                  entity_id:
+                    type: string
+                  latest_state_version:
+                    type: integer
+                    format: int64
+                    minimum: 0
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AnyRatingEvent'
+                description: Страница подписанных записей событий потока для дозапроса пропущенных версий через HTTPS GET ?since_version=N (Q-020, RFC-011).
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+      tags:
+        - Rating Read
   /v1/rating/days/{ratingDay}/manifest:
     get:
       operationId: NightlyRatingReadApi_getDailyRatingManifest
@@ -1087,7 +1352,7 @@ paths:
   /v1/short-list/commands/appeals:
     post:
       operationId: SpecialPortalShortListCommandApi_submitShortListAppeal
-      description: Подать через оператора подписанное участником возражение на решение комиссии (кандидат Q-005 — прил. 7 отсутствует; NC-007#N33).
+      description: '[ЗАГОТОВКА до Q-005] Подать через оператора подписанное участником возражение на решение комиссии — порядок прил. 7 отсутствует (NC-007#N33, Q-005, Q-028).'
       parameters:
         - name: Idempotency-Key
           in: header
@@ -1134,6 +1399,61 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SubmitShortListAppealCommand'
+  /v1/short-list/commands/long-list/{longListId}/issues:
+    post:
+      operationId: SpecialPortalShortListCommandApi_registerLongListIssueAtPortal
+      description: Зарегистрировать на специальном портале сообщение другого оператора о неверных сведениях в записи Long list — направляется напрямую ведущему оператору и порталу, срок 3 р.д. отсчитывается от записи на портале (NC-004#N13, Q-025).
+      parameters:
+        - name: longListId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/LongListId'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/IdempotencyKey'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - idempotency_key
+                  - processed_at
+                  - result
+                properties:
+                  idempotency_key:
+                    $ref: '#/components/schemas/IdempotencyKey'
+                  processed_at:
+                    type: string
+                    format: date-time
+                  result:
+                    $ref: '#/components/schemas/ReportLongListIssueResult'
+                description: Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+        '422':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandError'
+      tags:
+        - Short List Commands
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportLongListIssueCommand'
   /v1/short-list/statuses:
     get:
       operationId: SpecialPortalShortListReadApi_listShortListStatuses
@@ -1178,7 +1498,7 @@ paths:
   /v1/webhooks/auction-events:
     post:
       operationId: OperatorEventWebhookApi_receiveAuctionEvent
-      description: Входящий HTTPS-вебхук событий аукциона; дедупликация, порядок и обнаружение пропусков выполняются по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-011).
+      description: Входящий HTTPS-вебхук событий аукциона; дедупликация, порядок и обнаружение пропусков выполняются по составному ключу потока (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-011, Q-020).
       parameters: []
       responses:
         '200':
@@ -1198,7 +1518,7 @@ paths:
   /v1/webhooks/execution-events:
     post:
       operationId: OperatorEventWebhookApi_receiveExecutionEvent
-      description: Входящий HTTPS-вебхук событий исполнения договоров; дедупликация и порядок — по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-009, RFC-011).
+      description: Входящий HTTPS-вебхук событий исполнения договоров; дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-009, RFC-011, Q-020).
       parameters: []
       responses:
         '200':
@@ -1218,7 +1538,7 @@ paths:
   /v1/webhooks/prequalification-events:
     post:
       operationId: OperatorEventWebhookApi_receivePrequalificationEvent
-      description: Входящий HTTPS-вебхук событий предотбора (Long list, комиссия, Short list); дедупликация и порядок — по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-008, RFC-011).
+      description: Входящий HTTPS-вебхук событий предотбора (Long list, комиссия, Short list); дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-008, RFC-011, Q-020).
       parameters: []
       responses:
         '200':
@@ -1238,7 +1558,7 @@ paths:
   /v1/webhooks/rating-events:
     post:
       operationId: OperatorEventWebhookApi_receiveRatingEvent
-      description: Входящий HTTPS-вебхук ночного цикла рейтинга (02:00, манифест, сверка 06:00); дедупликация и порядок — по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-009, RFC-011).
+      description: Входящий HTTPS-вебхук ночного цикла рейтинга (02:00, манифест, сверка 06:00); дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key — устраняет коллизию пакетов 4 операторов за одну дату (ADR-006, RFC-009, RFC-011, Q-020).
       parameters: []
       responses:
         '200':
@@ -1354,6 +1674,7 @@ components:
     AuctionAnnouncedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -1365,6 +1686,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -1389,7 +1714,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -1397,8 +1722,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -1415,6 +1740,7 @@ components:
     AuctionAnnouncementUpdatedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -1426,6 +1752,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -1450,7 +1780,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -1458,8 +1788,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -1479,6 +1809,7 @@ components:
     AuctionBidAcceptedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -1490,6 +1821,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -1514,7 +1849,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -1522,8 +1857,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -1563,6 +1898,10 @@ components:
         effective_ends_at:
           type: string
           format: date-time
+        extended_from_ends_at:
+          type: string
+          format: date-time
+          description: Если принятие этой ставки вызвало переторжку, здесь фиксируется прежний effective_ends_at (1 команда = 1 событие без конфликта state_version; Q-001, Q-020).
       description: Полезная нагрузка события принятия новой ставки мастером (bidding -> bidding; PPT-bidding-current-price-shared, NC-009#N14).
     AuctionBidListResponse:
       type: object
@@ -1587,6 +1926,7 @@ components:
     AuctionBiddingExtendedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -1598,6 +1938,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -1622,7 +1966,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -1630,13 +1974,13 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
           $ref: '#/components/schemas/AuctionBiddingExtendedPayload'
-      description: 'Событие: мастер сдвинул effective_ends_at из-за ставки на последних минутах или компенсации паузы.'
+      description: '[ЗАГОТОВКА до Q-001/Q-019] Событие: мастер сдвинул effective_ends_at отдельным переходом (например при компенсации паузы) с собственным инкрементом state_version (Q-028).'
     AuctionBiddingExtendedPayload:
       type: object
       required:
@@ -1666,6 +2010,7 @@ components:
     AuctionBiddingStartedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -1677,6 +2022,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -1701,7 +2050,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -1709,8 +2058,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -1764,6 +2113,7 @@ components:
     AuctionCancelledEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -1775,6 +2125,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -1799,7 +2153,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -1807,8 +2161,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -1833,6 +2187,7 @@ components:
     AuctionClosingStartedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -1844,6 +2199,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -1868,7 +2227,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -1876,8 +2235,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -1913,6 +2272,7 @@ components:
     AuctionCollateralStatusReportedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -1924,6 +2284,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -1948,7 +2312,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -1956,8 +2320,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -2002,6 +2366,7 @@ components:
     AuctionCompletedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -2013,6 +2378,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -2037,7 +2406,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -2045,8 +2414,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -2087,6 +2456,7 @@ components:
     AuctionFailedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -2098,6 +2468,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -2122,7 +2496,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -2130,8 +2504,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -2190,11 +2564,11 @@ components:
         anti_dumping_trigger_price:
           allOf:
             - $ref: '#/components/schemas/Money'
-          description: Пороговая сумма (80 % от start_price), при достижении или снижении ниже которой требуется дополнительный задаток (NC-010#N7).
+          description: Пороговая сумма (80 % от start_price.with_nds), при достижении или снижении ниже которой требуется дополнительный задаток (NC-010#N7, Q-027).
         min_step_amount:
           allOf:
             - $ref: '#/components/schemas/Money'
-          description: Опциональный минимальный шаг снижения цены, если он будет установлен регламентом (NC-009#N11, Q-001).
+          description: '[ЗАГОТОВКА до Q-001] Опциональный минимальный шаг снижения цены, если он будет установлен регламентом (NC-009#N11, Q-001, Q-028).'
       description: 'Финансовые условия аукциона: стартовая цена, нормативы сбора и задатка, порог антидемпинга (NC-010#N1, N5-N7, N11).'
     AuctionId:
       type: string
@@ -2246,6 +2620,7 @@ components:
     AuctionPausedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -2257,6 +2632,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -2281,7 +2660,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -2289,8 +2668,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -2372,6 +2751,7 @@ components:
     AuctionResumedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -2383,6 +2763,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -2407,7 +2791,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -2415,8 +2799,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -2637,6 +3021,7 @@ components:
     CommissionDecisionPublishedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -2648,6 +3033,10 @@ components:
         - portal_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события спецпортала (Q-020).
         kind:
           type: string
           enum:
@@ -2674,7 +3063,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -2682,8 +3071,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         portal_signature:
           $ref: '#/components/schemas/PortalSignature'
         payload:
@@ -2808,7 +3197,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CommissionDecisionRecord'
-      description: Детальный снимок сессии комиссии вместе с опубликованными решениями (GET /v1/commission/sessions/{sessionId}).
+        portal_signature:
+          allOf:
+            - $ref: '#/components/schemas/PortalSignature'
+          description: ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).
+      description: Детальный снимок сессии комиссии вместе с опубликованными решениями (Q-020).
     CommissionSessionId:
       type: string
       minLength: 3
@@ -2844,6 +3237,7 @@ components:
     CommissionSessionOpenedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -2855,6 +3249,10 @@ components:
         - portal_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события спецпортала (Q-020).
         kind:
           type: string
           enum:
@@ -2881,7 +3279,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -2889,8 +3287,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         portal_signature:
           $ref: '#/components/schemas/PortalSignature'
         payload:
@@ -2995,6 +3393,7 @@ components:
     ContractCompletedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -3006,6 +3405,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -3030,7 +3433,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -3038,8 +3441,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -3069,6 +3472,7 @@ components:
     ContractConcludedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -3080,6 +3484,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -3104,7 +3512,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -3112,8 +3520,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -3130,6 +3538,7 @@ components:
     ContractDisputeMarkedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -3141,6 +3550,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -3165,7 +3578,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -3173,8 +3586,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -3210,6 +3623,7 @@ components:
     ContractDisputeResolvedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -3221,6 +3635,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -3245,7 +3663,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -3253,8 +3671,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -3441,10 +3859,15 @@ components:
         is_historical_24m:
           type: boolean
           description: Признак исторического договора за прошлые 24 месяца до вступления постановления в силу (NC-011#N15, Q-004).
+        owner_signature:
+          allOf:
+            - $ref: '#/components/schemas/OperatorSignature'
+          description: ЭЦП оператора договора; обязательна в ответе GET-снимка (Q-020).
       description: Карточка договора и сведений о его исполнении в межоператорском обмене (NC-011#N3-N15, PPT-execution-contract-id-unique, PPT-execution-dispute-flag).
     ContractStageCompletedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -3456,6 +3879,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -3480,7 +3907,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -3488,8 +3915,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -3559,6 +3986,7 @@ components:
     ContractTermExtendedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -3570,6 +3998,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -3594,7 +4026,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -3602,8 +4034,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -3623,6 +4055,7 @@ components:
     ContractTerminatedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -3634,6 +4067,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -3658,7 +4095,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -3666,8 +4103,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -3768,6 +4205,10 @@ components:
           $ref: '#/components/schemas/RatingDayId'
         source_operator:
           $ref: '#/components/schemas/OperatorCode'
+        state_version:
+          type: integer
+          format: int64
+          minimum: 1
         window_24m_from:
           type: string
           format: date-time
@@ -3781,10 +4222,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ParticipantOperatorMetrics'
+        operator_signature:
+          allOf:
+            - $ref: '#/components/schemas/OperatorSignature'
+          description: ЭЦП оператора-отправителя; обязательна в ответе GET-снимка (Q-020).
       description: Суточный пакет сводных показателей оператора за последние 24 месяца, передаваемый до 02:00 (NC-006#N2, PPT-reconciliation-previous-day-kept).
     DailyOperatorMetricsPublishedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -3796,6 +4242,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -3820,7 +4270,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -3828,8 +4278,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -3853,6 +4303,10 @@ components:
       properties:
         rating_day:
           $ref: '#/components/schemas/RatingDayId'
+        state_version:
+          type: integer
+          format: int64
+          minimum: 1
         cutoff_at:
           type: string
           format: date-time
@@ -3865,10 +4319,15 @@ components:
             $ref: '#/components/schemas/OperatorInputSelection'
           minItems: 4
           maxItems: 4
-      description: Единый манифест входного среза дня из 4 пакетов операторов, исключающий расхождение хешей из-за сетевой гонки в 02:00 (PPT-reconciliation-common-input).
+        portal_signature:
+          allOf:
+            - $ref: '#/components/schemas/PortalSignature'
+          description: ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).
+      description: '[ПРЕДЛОЖЕНИЕ СПЕЦПОРТАЛУ, Q-022] Единый манифест входного среза дня из 4 пакетов операторов, исключающий расхождение хешей из-за сетевой гонки в 02:00 (PPT-reconciliation-common-input). Fallback без манифеста — жёсткий cutoff 02:00 по подписанным пакетам.'
     DailyRatingInputManifestLockedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -3880,6 +4339,10 @@ components:
         - portal_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события спецпортала (Q-020).
         kind:
           type: string
           enum:
@@ -3906,7 +4369,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -3914,8 +4377,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         portal_signature:
           $ref: '#/components/schemas/PortalSignature'
         payload:
@@ -3962,6 +4425,10 @@ components:
           format: uri
           description: HTTPS-ссылка для чтения файла у владельца объекта.
       description: Метаданные и контрольная сумма документа объявления или проекта договора.
+    EventId:
+      type: string
+      minLength: 8
+      description: Глобально уникальный идентификатор подписанной записи события в межоператорском обмене, используемый в ссылках replaces_operation_id / target_operation_id / metrics_operation_id (Q-020, PPT-exchange-correction-link).
     ExchangeActorCode:
       type: string
       enum:
@@ -3980,6 +4447,7 @@ components:
     ExecutionRecordErrorResolvedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -3991,6 +4459,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -4015,7 +4487,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -4023,8 +4495,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -4049,7 +4521,7 @@ components:
         resolution_status:
           $ref: '#/components/schemas/ExecutionErrorAppealStatus'
         correction_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
         explanation:
           type: string
         resolved_at:
@@ -4079,7 +4551,7 @@ components:
           type: string
           format: date-time
         transfer_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
       description: Запись истории владения участником в Long list при назначении и смене ведущего оператора (NC-004#N15, PPT-long-list-record-history).
     LongListCodeQualification:
       type: object
@@ -4146,7 +4618,7 @@ components:
       type: object
       required:
         - state_version
-        - operation_id
+        - event_id
         - event_type
         - recorded_by_operator
         - recorded_at
@@ -4157,8 +4629,8 @@ components:
           type: integer
           format: int64
           minimum: 1
-        operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+        event_id:
+          $ref: '#/components/schemas/EventId'
         event_type:
           type: string
         recorded_by_operator:
@@ -4167,12 +4639,12 @@ components:
           type: string
           format: date-time
         replaces_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         snapshot:
           $ref: '#/components/schemas/LongListRecord'
-      description: Элемент полной неизменяемой истории записи Long list для аудита и передачи при смене ведущего оператора (NC-004#N15, PPT-long-list-record-history).
+      description: Элемент полной неизменяемой истории записи Long list для аудита и передачи при смене ведущего оператора (NC-004#N15, PPT-long-list-record-history, Q-020).
     LongListHistoryResponse:
       type: object
       required:
@@ -4225,7 +4697,7 @@ components:
         reporter_operator:
           $ref: '#/components/schemas/OperatorCode'
         target_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
         target_state_version:
           type: integer
           format: int64
@@ -4246,20 +4718,21 @@ components:
         response_due_at:
           type: string
           format: date-time
-          description: Нормативный срок ответа или исправления ведущим оператором — 3 рабочих дня (NC-004#N14).
+          description: Нормативный срок ответа или исправления ведущим оператором — 3 рабочих дня от регистрации на спецпортале (NC-004#N14, Q-025).
         resolved_at:
           type: string
           format: date-time
         resolution_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
         correction_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
         explanation:
           type: string
-      description: Зарегистрированное сообщение другого оператора о неверных сведениях в записи Long list (NC-004#N13, NC-004#N14, PPT-long-list-error-report).
+      description: Зарегистрированное сообщение другого оператора о неверных сведениях в записи Long list; направляется одновременно ведущему оператору и на спецпортал, срок 3 р.д. считается от записи на портале (NC-004#N13, NC-004#N14, Q-025).
     LongListIssueReportedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -4271,6 +4744,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -4295,7 +4772,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -4303,8 +4780,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -4321,6 +4798,7 @@ components:
     LongListIssueResolvedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -4332,6 +4810,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -4356,7 +4838,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -4364,8 +4846,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -4398,7 +4880,7 @@ components:
               enum:
                 - rejected_with_explanation
         correction_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
         explanation:
           type: string
         resolved_at:
@@ -4415,6 +4897,7 @@ components:
     LongListLeadingOperatorTransferredEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -4426,6 +4909,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -4450,7 +4937,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -4458,8 +4945,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -4571,10 +5058,15 @@ components:
           items:
             $ref: '#/components/schemas/LeadingOperatorHistoryEntry'
           minItems: 1
+        owner_signature:
+          allOf:
+            - $ref: '#/components/schemas/OperatorSignature'
+          description: ЭЦП текущего ведущего оператора; обязательна в ответе GET-снимка (Q-020, PPT-exchange-creator-signature).
       description: Запись предварительного списка (Long list), ведомая ведущим оператором и реплицируемая всем операторам и на спецпортал (NC-004#N8-N15, RFC-008).
     LongListRecordPublishedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -4586,6 +5078,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -4610,7 +5106,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -4618,8 +5114,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -4636,6 +5132,7 @@ components:
     LongListRecordUpdatedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -4647,6 +5144,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -4671,7 +5172,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -4679,8 +5180,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -4707,6 +5208,7 @@ components:
     LongListStatusChangedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -4718,6 +5220,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -4742,7 +5248,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -4750,8 +5256,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
@@ -4862,7 +5368,7 @@ components:
         selected_rating_day:
           $ref: '#/components/schemas/RatingDayId'
         metrics_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
         package_sha256:
           type: string
           pattern: ^[0-9a-f]{64}$
@@ -4873,7 +5379,7 @@ components:
           format: int32
           minimum: 0
           description: Накопленное число опозданий оператора за текущий месяц; свыше 3 учитывается Агентством (NC-006#N11).
-      description: Выбор входного пакета конкретного оператора в едином манифесте расчёта дня после отсечки 02:00 (NC-006#N10, NC-006#N11, PPT-reconciliation-common-input).
+      description: Выбор входного пакета конкретного оператора в едином манифесте расчёта дня после отсечки 02:00 (NC-006#N10, NC-006#N11, PPT-reconciliation-common-input, Q-020).
     OperatorSignature:
       type: object
       required:
@@ -5215,7 +5721,7 @@ components:
           format: decimal
           nullable: true
           description: Ставка НДС в процентах (например 12 или 0); null — если без НДС.
-      description: 'Ценовая сумма с разбивкой НДС в тийинах; инвариант: with_nds == without_nds + (nds_amount ?? 0) (SRC-017).'
+      description: 'Ценовая сумма с разбивкой НДС в тийинах; инвариант: with_nds == without_nds + (nds_amount ?? 0). Все ценовые правила спецаукциона (сравнение ставок, скидка >= 20 %, задаток 3 %, сбор 0,5 %, порог покрытия) считаются по with_nds (SRC-017, Q-027).'
     PublicBidEntry:
       type: object
       required:
@@ -5281,6 +5787,7 @@ components:
     RatingReconciliationCompletedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -5292,6 +5799,10 @@ components:
         - portal_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события спецпортала (Q-020).
         kind:
           type: string
           enum:
@@ -5318,7 +5829,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -5326,8 +5837,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         portal_signature:
           $ref: '#/components/schemas/PortalSignature'
         payload:
@@ -5364,6 +5875,10 @@ components:
       properties:
         rating_day:
           $ref: '#/components/schemas/RatingDayId'
+        state_version:
+          type: integer
+          format: int64
+          minimum: 1
         outcome:
           $ref: '#/components/schemas/RatingReconciliationOutcome'
         effective_rating_day:
@@ -5399,7 +5914,11 @@ components:
         publish_at:
           type: string
           format: date-time
-      description: Итоговый протокол сверки контрольных сумм таблиц рейтинга специальным порталом к 05:00–06:00 (NC-006#N5-N9, PPT-reconciliation-outcome-known).
+        portal_signature:
+          allOf:
+            - $ref: '#/components/schemas/PortalSignature'
+          description: ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).
+      description: Итоговый протокол сверки контрольных сумм таблиц рейтинга специальным порталом к 05:00–06:00 (NC-006#N5-N9, PPT-reconciliation-outcome-known, Q-020).
     RatingResultTable:
       type: object
       required:
@@ -5412,7 +5931,7 @@ components:
         rating_day:
           $ref: '#/components/schemas/RatingDayId'
         manifest_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
         calculation_rules_version:
           type: string
           description: Идентификатор версии правил округления, полуинтервалов и канонизации хеша (открыты в Q-004, Q-011).
@@ -5423,7 +5942,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ParticipantCodeRatingRow'
-      description: Каноническая таблица результатов расчёта рейтинга за сутки, от которой берётся контрольная сумма SHA-256 (NC-006#N3, NC-006#N4, Q-011).
+        owner_signature:
+          allOf:
+            - $ref: '#/components/schemas/OperatorSignature'
+          description: ЭЦП владельца таблицы; обязательна в ответе GET-снимка (Q-020).
+      description: Каноническая таблица результатов расчёта рейтинга за сутки, от которой берётся контрольная сумма SHA-256 (NC-006#N3, NC-006#N4, Q-011, Q-020).
     RatingScoreBand:
       type: string
       enum:
@@ -5473,26 +5996,23 @@ components:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
           $ref: '#/components/schemas/ReleaseCollateralLockPayload'
-      description: Команда оператора участника мастеру на освобождение ранее заявленной предблокировки задатка (кандидат Q-002).
+      description: '[ЗАГОТОВКА до Q-002] Команда ведущего оператора участника мастеру на освобождение ранее заявленной предблокировки задатка (Q-002, Q-028).'
     ReleaseCollateralLockPayload:
       type: object
       required:
         - auction_id
         - participant
-        - participant_operator
         - collateral_lock_ref
       properties:
         auction_id:
           $ref: '#/components/schemas/AuctionId'
         participant:
           $ref: '#/components/schemas/OrganizationRef'
-        participant_operator:
-          $ref: '#/components/schemas/OperatorCode'
         collateral_lock_ref:
           type: string
         reason:
           type: string
-      description: Данные команды снятия предварительной блокировки задатка участника, не участвующего в лидерстве (доступна в announced, bidding; кандидат Q-002).
+      description: '[ЗАГОТОВКА до Q-002] Данные команды снятия предварительной блокировки задатка участника, не участвующего в лидерстве (доступна в announced, bidding; Q-002, Q-026, Q-028).'
     ReleaseCollateralLockResult:
       type: object
       required:
@@ -5561,7 +6081,6 @@ components:
       required:
         - auction_id
         - participant
-        - participant_operator
         - shortlist_admission_ref
         - collateral_lock_ref
         - collateral_status
@@ -5574,8 +6093,6 @@ components:
           $ref: '#/components/schemas/AuctionId'
         participant:
           $ref: '#/components/schemas/OrganizationRef'
-        participant_operator:
-          $ref: '#/components/schemas/OperatorCode'
         shortlist_admission_ref:
           $ref: '#/components/schemas/ShortListAdmissionId'
         collateral_lock_ref:
@@ -5597,11 +6114,11 @@ components:
         covered_min_bid_price:
           allOf:
             - $ref: '#/components/schemas/Money'
-          description: Минимальный порог цены ставки, который покрывает заблокированный базовый и дополнительный задаток (NC-010#N7, N11).
+          description: Минимальный порог цены ставки с НДС (bid_amount.with_nds), который покрывает заблокированный базовый и дополнительный задаток (NC-010#N7, N11, Q-027).
         locked_at:
           type: string
           format: date-time
-      description: Данные команды подтверждения блокировки задатка и сбора участника в РКП его оператора (доступна в announced, bidding; NC-010#N6, N10, Q-002).
+      description: Данные команды подтверждения блокировки задатка и сбора участника в РКП его ведущего оператора (sender обязан совпадать с leading_operator участника в Long list; NC-010#N6, N10, Q-026, Q-027).
     ReportCollateralStatusResult:
       type: object
       required:
@@ -5679,7 +6196,7 @@ components:
         contract_id:
           $ref: '#/components/schemas/ContractId'
         target_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
         participant:
           $ref: '#/components/schemas/OrganizationRef'
         claim_text:
@@ -5755,7 +6272,7 @@ components:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
           $ref: '#/components/schemas/ReportLongListIssuePayload'
-      description: Команда оператора ведущему оператору записи Long list о выявленных неверных сведениях (HTTPS POST).
+      description: Команда оператора ведущему оператору и специальному порталу о выявленных неверных сведениях в записи Long list (HTTPS POST, Q-025).
     ReportLongListIssuePayload:
       type: object
       required:
@@ -5768,8 +6285,8 @@ components:
           $ref: '#/components/schemas/LongListId'
         target_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ключ идемпотентности оспариваемой версии записи Long list (PPT-long-list-error-report).
+            - $ref: '#/components/schemas/EventId'
+          description: Идентификатор event_id оспариваемой версии записи Long list (PPT-long-list-error-report, Q-020).
         target_state_version:
           type: integer
           format: int64
@@ -5782,7 +6299,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DocumentRef'
-      description: Данные команды другого оператора о выявленных неверных сведениях в записи Long list (NC-004#N13, PPT-long-list-error-report).
+      description: Данные команды другого оператора о выявленных неверных сведениях в записи Long list; направляется одновременно ведущему оператору и на спецпортал, срок 3 р.д. отсчитывается от регистрации на портале (NC-004#N13, Q-025).
     ReportLongListIssueResult:
       type: object
       required:
@@ -5790,7 +6307,7 @@ components:
         - long_list_id
         - status
         - response_due_at
-        - recorded_at_leading_operator
+        - recorded_at
       properties:
         issue_id:
           type: string
@@ -5803,10 +6320,10 @@ components:
         response_due_at:
           type: string
           format: date-time
-        recorded_at_leading_operator:
+        recorded_at:
           type: string
           format: date-time
-      description: Результат приёма сообщения об ошибке ведущим оператором (срок ответа — 3 рабочих дня; NC-004#N14).
+      description: Результат приёма сообщения об ошибке (срок ответа ведущего оператора — 3 рабочих дня от регистрации на спецпортале; NC-004#N14, Q-025).
     RequestLeadingOperatorTransferCommand:
       type: object
       required:
@@ -5877,7 +6394,7 @@ components:
           allOf:
             - $ref: '#/components/schemas/ParticipantSignature'
           description: ЭЦП уполномоченного лица участника, подтверждающая самостоятельный выбор нового ведущего оператора (NC-004#N2, NC-004#N15).
-      description: Данные команды нового выбранного оператора текущему ведущему оператору на передачу записи Long list с полной историей (NC-004#N15, PPT-long-list-record-history, Q-009).
+      description: Данные команды нового выбранного оператора текущему ведущему оператору на передачу записи Long list с полной историей; запрещено при наличии активного заблокированного задатка участника в торгах (NC-004#N15, Q-009, Q-026).
     RequestLeadingOperatorTransferResult:
       type: object
       required:
@@ -5961,6 +6478,10 @@ components:
           format: date-time
         status_reason:
           type: string
+        portal_signature:
+          allOf:
+            - $ref: '#/components/schemas/PortalSignature'
+          description: ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).
       description: Запись допуска участника в отобранном списке (Short list) на специальном портале в разрезе участник × код КТРУ (NC-007#N1, NC-007#N4, Q-006, Q-013).
     ShortListAdmissionId:
       type: string
@@ -5991,6 +6512,7 @@ components:
     ShortListAdmissionUpdatedEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -6002,6 +6524,10 @@ components:
         - portal_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события спецпортала (Q-020).
         kind:
           type: string
           enum:
@@ -6028,7 +6554,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -6036,8 +6562,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         portal_signature:
           $ref: '#/components/schemas/PortalSignature'
         payload:
@@ -6168,6 +6694,10 @@ components:
           $ref: '#/components/schemas/AuctionResult'
         cancellation:
           $ref: '#/components/schemas/AuctionCancellationInfo'
+        previous_auction_id:
+          allOf:
+            - $ref: '#/components/schemas/AuctionId'
+          description: '[ЗАГОТОВКА до Q-005] Ссылка на прежний несостоявшийся аукцион при повторном/продлённом раунде (Q-024, Q-028).'
         master_signature:
           $ref: '#/components/schemas/OperatorSignature'
         updated_at:
@@ -6294,7 +6824,6 @@ components:
       required:
         - auction_id
         - participant
-        - participant_operator
         - shortlist_admission_ref
         - collateral_lock_ref
         - bid_amount
@@ -6307,19 +6836,17 @@ components:
           allOf:
             - $ref: '#/components/schemas/OrganizationRef'
           description: Идентичность участника для различения одного и двух участников мастером (PPT-bidding-participant-identity).
-        participant_operator:
-          $ref: '#/components/schemas/OperatorCode'
         shortlist_admission_ref:
           allOf:
             - $ref: '#/components/schemas/ShortListAdmissionId'
           description: Ссылка на действующую запись допуска участника в Short list по коду закупки (PPT-short-list-admission-check, Q-013, RFC-008).
         collateral_lock_ref:
           type: string
-          description: Ссылка на активную блокировку задатка (и доп. задатка при скидке >= 20 %) у оператора участника (NC-010#N6, N7, Q-002).
+          description: Ссылка на активную блокировку задатка (и доп. задатка при скидке >= 20 % от start_price.with_nds) у ведущего оператора участника (NC-010#N6, N7, Q-027).
         bid_amount:
           allOf:
             - $ref: '#/components/schemas/PriceMoney'
-          description: Общая предложенная цена по аукциону с разбивкой НДС участника, ниже прежней цены участника и текущей наименьшей цены (NC-009#N4, N5, Q-001).
+          description: Общая предложенная цена по аукциону с разбивкой НДС участника; сравнение и пороги считаются по with_nds (NC-009#N4, N5, Q-027).
         item_prices:
           type: array
           items:
@@ -6333,7 +6860,7 @@ components:
           format: date-time
         participant_signature:
           $ref: '#/components/schemas/ParticipantSignature'
-      description: Данные команды подачи ценового предложения участника через его оператора мастеру (доступна только в статусе bidding; NC-009#N4-N6).
+      description: Данные команды подачи ценового предложения участника через его ведущего оператора мастеру (только в статусе bidding; sender обязан совпадать с leading_operator участника; сравнение по bid_amount.with_nds; NC-009#N4-N6, Q-026, Q-027).
     SubmitBidResult:
       type: object
       required:
@@ -6506,7 +7033,7 @@ components:
         rating_day:
           $ref: '#/components/schemas/RatingDayId'
         manifest_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
         calculation_rules_version:
           type: string
         row_count:
@@ -6587,7 +7114,7 @@ components:
           $ref: '#/components/schemas/OperatorSignature'
         payload:
           $ref: '#/components/schemas/SubmitShortListAppealPayload'
-      description: Команда оператора специальному порталу на регистрацию возражения участника по решению комиссии (кандидат Q-005, NC-007#N33).
+      description: '[ЗАГОТОВКА до Q-005] Команда оператора специальному порталу на регистрацию возражения участника по решению комиссии (Q-005, Q-028, NC-007#N33).'
     SubmitShortListAppealPayload:
       type: object
       required:
@@ -6617,7 +7144,7 @@ components:
           format: date-time
         participant_signature:
           $ref: '#/components/schemas/ParticipantSignature'
-      description: Данные команды подачи возражения участника на решение комиссии через его оператора (кандидат Q-005 — порядок прил. 7 отсутствует; NC-007#N33).
+      description: '[ЗАГОТОВКА до Q-005] Данные команды подачи возражения участника на решение комиссии через его оператора — порядок прил. 7 отсутствует (NC-007#N33, Q-005, Q-028).'
     SubmitShortListAppealResult:
       type: object
       required:
@@ -6635,7 +7162,7 @@ components:
         recorded_at_portal:
           type: string
           format: date-time
-      description: Результат регистрации возражения участника на специальном портале (кандидат Q-005).
+      description: '[ЗАГОТОВКА до Q-005] Результат регистрации возражения участника на специальном портале (Q-005, Q-028).'
     SubmitTerminationExplanationCommand:
       type: object
       required:
@@ -6693,7 +7220,7 @@ components:
         contract_id:
           $ref: '#/components/schemas/ContractId'
         termination_operation_id:
-          $ref: '#/components/schemas/IdempotencyKey'
+          $ref: '#/components/schemas/EventId'
         participant:
           $ref: '#/components/schemas/OrganizationRef'
         explanation_text:
@@ -6738,6 +7265,9 @@ components:
       type: object
       required:
         - receiver
+        - event_id
+        - sender
+        - entity_type
         - entity_id
         - state_version
         - status
@@ -6745,6 +7275,12 @@ components:
       properties:
         receiver:
           $ref: '#/components/schemas/ExchangeActorCode'
+        event_id:
+          $ref: '#/components/schemas/EventId'
+        sender:
+          $ref: '#/components/schemas/ExchangeActorCode'
+        entity_type:
+          type: string
         entity_id:
           type: string
         state_version:
@@ -6757,11 +7293,11 @@ components:
             - applied
             - stale_ignored
             - resync_triggered
-          description: applied — версия == local+1 применена; stale_ignored — версия <= local (дубль или опоздавший вебхук); resync_triggered — версия > local+1, запущено догоняющее GET-чтение.
+          description: applied — версия == local+1 применена; stale_ignored — версия <= local (дубль или опоздавший вебхук); resync_triggered — версия > local+1, запущен дозапрос пропущенных записей since_version (Q-020).
         received_at:
           type: string
           format: date-time
-      description: Подтверждение приёмки вебхук-события получателем по state_version (HTTP 200 OK, ADR-006, RFC-011).
+      description: Подтверждение приёмки вебхук-события получателем по потоку (entity_type, entity_id, sender) и state_version (HTTP 200 OK, ADR-006, RFC-011, Q-020).
     WinnerContractRefusalRecord:
       type: object
       required:
@@ -6773,6 +7309,10 @@ components:
       properties:
         refusal_id:
           type: string
+        state_version:
+          type: integer
+          format: int64
+          minimum: 1
         auction_id:
           $ref: '#/components/schemas/AuctionId'
         lot_id:
@@ -6789,12 +7329,20 @@ components:
         refused_at:
           type: string
           format: date-time
+        offered_to_runner_up:
+          type: boolean
+          description: Признак перехода предложения заключить договор к участнику со 2-м местом (runner_up; Q-024, NC-009#N16).
         supporting_document:
           $ref: '#/components/schemas/DocumentRef'
-      description: Сведения об отказе победителя от заключения договора после завершения аукциона — вход для K4 (NC-011#N6, NC-005#N12).
+        owner_signature:
+          allOf:
+            - $ref: '#/components/schemas/OperatorSignature'
+          description: ЭЦП оператора договора; обязательна в ответе GET-снимка (Q-020).
+      description: Сведения об отказе победителя от заключения договора после завершения аукциона — вход для K4 и переход права договора к 2-му участнику в контуре договора (NC-011#N6, NC-005#N12, Q-024).
     WinnerRefusedContractEvent:
       type: object
       required:
+        - event_id
         - kind
         - type
         - schema_version
@@ -6806,6 +7354,10 @@ components:
         - operator_signature
         - payload
       properties:
+        event_id:
+          allOf:
+            - $ref: '#/components/schemas/EventId'
+          description: Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
         kind:
           type: string
           enum:
@@ -6830,7 +7382,7 @@ components:
           type: integer
           format: int64
           minimum: 1
-          description: Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+          description: 'Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).'
         created_at:
           type: string
           format: date-time
@@ -6838,8 +7390,8 @@ components:
           $ref: '#/components/schemas/IdempotencyKey'
         replaces_operation_id:
           allOf:
-            - $ref: '#/components/schemas/IdempotencyKey'
-          description: Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+            - $ref: '#/components/schemas/EventId'
+          description: Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
         operator_signature:
           $ref: '#/components/schemas/OperatorSignature'
         payload:

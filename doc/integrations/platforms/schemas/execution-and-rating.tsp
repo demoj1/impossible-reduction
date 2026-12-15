@@ -25,9 +25,13 @@ model ContractExtensionRecord {
   recorded_at: utcDateTime;
 }
 
-@doc("Сведения об отказе победителя от заключения договора после завершения аукциона — вход для K4 (NC-011#N6, NC-005#N12).")
+@doc("Сведения об отказе победителя от заключения договора после завершения аукциона — вход для K4 и переход права договора к 2-му участнику в контуре договора (NC-011#N6, NC-005#N12, Q-024).")
 model WinnerContractRefusalRecord {
   refusal_id: string;
+
+  @minValue(1)
+  state_version?: int64;
+
   auction_id: AuctionId;
 
   @doc("Локальный или внешний идентификатор лота, упомянутый в норме (NC-011#N6, Q-007).")
@@ -38,7 +42,14 @@ model WinnerContractRefusalRecord {
   participant_operator?: OperatorCode;
   ktru_code?: KtruCode;
   refused_at: utcDateTime;
+
+  @doc("Признак перехода предложения заключить договор к участнику со 2-м местом (runner_up; Q-024, NC-009#N16).")
+  offered_to_runner_up?: boolean;
+
   supporting_document?: DocumentRef;
+
+  @doc("ЭЦП оператора договора; обязательна в ответе GET-снимка (Q-020).")
+  owner_signature?: OperatorSignature;
 }
 
 @doc("Карточка договора и сведений о его исполнении в межоператорском обмене (NC-011#N3-N15, PPT-execution-contract-id-unique, PPT-execution-dispute-flag).")
@@ -73,6 +84,9 @@ model ContractRecord {
 
   @doc("Признак исторического договора за прошлые 24 месяца до вступления постановления в силу (NC-011#N15, Q-004).")
   is_historical_24m: boolean;
+
+  @doc("ЭЦП оператора договора; обязательна в ответе GET-снимка (Q-020).")
+  owner_signature?: OperatorSignature;
 }
 
 @doc("Страница реестра договоров и сведений об их исполнении (GET /v1/contracts).")
@@ -153,6 +167,10 @@ model ParticipantOperatorMetrics {
 model DailyOperatorMetricsPackage {
   rating_day: RatingDayId;
   source_operator: OperatorCode;
+
+  @minValue(1)
+  state_version?: int64;
+
   window_24m_from: utcDateTime;
   window_24m_cutoff_at: utcDateTime;
 
@@ -160,14 +178,17 @@ model DailyOperatorMetricsPackage {
   package_sha256: string;
 
   participants: ParticipantOperatorMetrics[];
+
+  @doc("ЭЦП оператора-отправителя; обязательна в ответе GET-снимка (Q-020).")
+  operator_signature?: OperatorSignature;
 }
 
-@doc("Выбор входного пакета конкретного оператора в едином манифесте расчёта дня после отсечки 02:00 (NC-006#N10, NC-006#N11, PPT-reconciliation-common-input).")
+@doc("Выбор входного пакета конкретного оператора в едином манифесте расчёта дня после отсечки 02:00 (NC-006#N10, NC-006#N11, PPT-reconciliation-common-input, Q-020).")
 model OperatorInputSelection {
   operator: OperatorCode;
   source_kind: RatingMetricsSourceKind;
   selected_rating_day: RatingDayId;
-  metrics_operation_id: IdempotencyKey;
+  metrics_operation_id: EventId;
 
   @pattern("^[0-9a-f]{64}$")
   package_sha256: string;
@@ -179,15 +200,22 @@ model OperatorInputSelection {
   monthly_late_count: int32;
 }
 
-@doc("Единый манифест входного среза дня из 4 пакетов операторов, исключающий расхождение хешей из-за сетевой гонки в 02:00 (PPT-reconciliation-common-input).")
+@doc("[ПРЕДЛОЖЕНИЕ СПЕЦПОРТАЛУ, Q-022] Единый манифест входного среза дня из 4 пакетов операторов, исключающий расхождение хешей из-за сетевой гонки в 02:00 (PPT-reconciliation-common-input). Fallback без манифеста — жёсткий cutoff 02:00 по подписанным пакетам.")
 model DailyRatingInputManifest {
   rating_day: RatingDayId;
+
+  @minValue(1)
+  state_version?: int64;
+
   cutoff_at: utcDateTime;
   locked_at: utcDateTime;
 
   @minItems(4)
   @maxItems(4)
   inputs: OperatorInputSelection[];
+
+  @doc("ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).")
+  portal_signature?: PortalSignature;
 }
 
 @doc("Детализация расчёта одного критерия K1–K4 с явным различением пустой базы (0/0) и 0 процентов (PPT-rating-empty-base-distinct, Q-004).")
@@ -227,10 +255,10 @@ model ParticipantCodeRatingRow {
   rating_band: RatingScoreBand;
 }
 
-@doc("Каноническая таблица результатов расчёта рейтинга за сутки, от которой берётся контрольная сумма SHA-256 (NC-006#N3, NC-006#N4, Q-011).")
+@doc("Каноническая таблица результатов расчёта рейтинга за сутки, от которой берётся контрольная сумма SHA-256 (NC-006#N3, NC-006#N4, Q-011, Q-020).")
 model RatingResultTable {
   rating_day: RatingDayId;
-  manifest_operation_id: IdempotencyKey;
+  manifest_operation_id: EventId;
 
   @doc("Идентификатор версии правил округления, полуинтервалов и канонизации хеша (открыты в Q-004, Q-011).")
   calculation_rules_version: string;
@@ -239,11 +267,18 @@ model RatingResultTable {
   table_sha256: string;
 
   rows: ParticipantCodeRatingRow[];
+
+  @doc("ЭЦП владельца таблицы; обязательна в ответе GET-снимка (Q-020).")
+  owner_signature?: OperatorSignature;
 }
 
-@doc("Итоговый протокол сверки контрольных сумм таблиц рейтинга специальным порталом к 05:00–06:00 (NC-006#N5-N9, PPT-reconciliation-outcome-known).")
+@doc("Итоговый протокол сверки контрольных сумм таблиц рейтинга специальным порталом к 05:00–06:00 (NC-006#N5-N9, PPT-reconciliation-outcome-known, Q-020).")
 model RatingReconciliationReport {
   rating_day: RatingDayId;
+
+  @minValue(1)
+  state_version?: int64;
+
   outcome: RatingReconciliationOutcome;
 
   @doc("Дата таблицы, действующей с 06:00 (равна вчерашнему подтверждённому дню при fallback_previous_day; NC-006#N9).")
@@ -264,6 +299,9 @@ model RatingReconciliationReport {
 
   reconciled_at: utcDateTime;
   publish_at: utcDateTime;
+
+  @doc("ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).")
+  portal_signature?: PortalSignature;
 }
 
 @doc("Действующие подтверждённые рейтинговые показатели конкретного участника по его кодам КТРУ для отображения в ЛК любого оператора (NC-006#N12).")

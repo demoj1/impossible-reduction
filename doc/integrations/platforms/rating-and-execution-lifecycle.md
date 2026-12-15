@@ -58,6 +58,7 @@ sequenceDiagram
 
 ```json
 {
+  "event_id": "evt-hb-cnt-2027-00145-v3",
   "kind": "event",
   "type": "contract.completed",
   "schema_version": "1.0",
@@ -65,15 +66,15 @@ sequenceDiagram
   "entity_type": "contract_record",
   "entity_id": "hayotbirja:cnt-2027-00145",
   "state_version": 3,
-  "created_at": "2027-02-08T14:20:00Z",
+  "created_at": "2028-02-20T14:20:00Z",
   "operator_signature": {
     "signer_operator": "hayotbirja",
     "pkcs7_b64": "MIIHbAYJKoZIhvcNAQcCoIIHX...",
-    "signed_at": "2027-02-08T14:20:00Z"
+    "signed_at": "2028-02-20T14:20:00Z"
   },
   "payload": {
     "contract_id": "hayotbirja:cnt-2027-00145",
-    "completed_at": "2027-02-08T14:15:00Z",
+    "completed_at": "2028-02-20T14:15:00Z",
     "completed_on_time": true,
     "collateral_release_eligible": true,
     "contract": {
@@ -106,14 +107,14 @@ sequenceDiagram
       "ktru_code": "72.20.10.000-00001",
       "contract_amount": {
         "currency": "UZS",
-        "without_nds": 10800000000,
-        "with_nds": 12096000000,
-        "nds_amount": 1296000000,
+        "without_nds": 10500000000,
+        "with_nds": 11760000000,
+        "nds_amount": 1260000000,
         "nds_rate": 12
       },
-      "concluded_at": "2026-03-01T10:00:00Z",
-      "due_at": "2027-02-15T23:59:59Z",
-      "completed_at": "2027-02-08T14:15:00Z",
+      "concluded_at": "2027-02-20T10:00:00Z",
+      "due_at": "2028-02-25T23:59:59Z",
+      "completed_at": "2028-02-20T14:15:00Z",
       "completed_on_time": true,
       "is_disputed": false,
       "is_historical_24m": false
@@ -130,6 +131,7 @@ sequenceDiagram
 
 ```json
 {
+  "event_id": "evt-hb-metrics-2027-02-09",
   "kind": "event",
   "type": "rating.daily_metrics_published",
   "schema_version": "1.0",
@@ -196,6 +198,7 @@ sequenceDiagram
 
 ```json
 {
+  "event_id": "evt-portal-manifest-2027-02-09",
   "kind": "event",
   "type": "rating.input_manifest_locked",
   "schema_version": "1.0",
@@ -300,6 +303,7 @@ sequenceDiagram
 
 ```json
 {
+  "event_id": "evt-portal-reconcile-2027-02-09",
   "kind": "event",
   "type": "rating.reconciliation_completed",
   "schema_version": "1.0",

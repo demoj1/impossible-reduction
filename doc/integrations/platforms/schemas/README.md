@@ -1,6 +1,6 @@
 # TypeSpec-схемы межоператорского обмена: «специальный аукцион», предотбор, договоры и ночной рейтинг
 
-Статус: базовый проектный пакет схем `v0.4` (`agreed` проектом, вынесен на подпись операторам в [4 пачках RFC](../../../proposals/signoff-packs.md): [RFC-010](../../../proposals/RFC-010-money-envelopes-and-actors.md), [RFC-011](../../../proposals/RFC-011-idempotency-header-and-state-version.md), [RFC-007](../../../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../../../proposals/RFC-008-prequalification-long-short-list.md), [RFC-009](../../../proposals/RFC-009-contract-execution-and-nightly-rating.md) · по [SRC-017](../../../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md)–[SRC-021](../../../../incoming/session/2026-12-14-idempotency-header-and-state-version.md)).
+Статус: базовый проектный пакет схем `v0.5` (`agreed` проектом, вынесен на подпись участникам в [4 пачках RFC](../../../proposals/signoff-packs.md): [RFC-010](../../../proposals/RFC-010-money-envelopes-and-actors.md), [RFC-011](../../../proposals/RFC-011-idempotency-header-and-state-version.md), [RFC-007](../../../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../../../proposals/RFC-008-prequalification-long-short-list.md), [RFC-009](../../../proposals/RFC-009-contract-execution-and-nightly-rating.md) · по [SRC-017](../../../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md)–[SRC-024](../../../../incoming/session/2026-12-15-q020-q028-decisions.md)).
 
 Пакет формализует на TypeSpec весь сквозной межоператорский обмен — **специальный аукцион**, **предварительный отбор поставщиков (Long list, комиссия, Short list)**, **исполнение договоров** и **ежесуточный расчёт/хеш-сверку рейтинга (`02:00 / 04:00 / 06:00`)** — поверх принятых проектом решений:
 - [ADR-006](../../../adr/ADR-006-https-webhooks.md) (`RFC-006`) — прямой HTTPS (синхронные `POST`-команды с заголовком `Idempotency-Key`, `POST`-вебхуки событий по `state_version`, `GET` для чтения);
@@ -25,7 +25,7 @@
 | [execution-and-rating.tsp](execution-and-rating.tsp) | Карточка договора `ContractRecord` (с `is_disputed` для исключения из `K3`), этапы, продление, отказ победителя `WinnerContractRefusalRecord`, раздельные счётчики `DailyOperatorMetricsPackage` (`02:00`), манифест входов `DailyRatingInputManifest`, таблица рейтинга `RatingResultTable` (`participant × ktru_code`, `CriterionScoreDetail` с `has_empty_base`) и протокол сверки `RatingReconciliationReport` |
 | [execution-and-rating-commands.tsp](execution-and-rating-commands.tsp) | Команды пояснения участника по расторжению (`SubmitTerminationExplanationCommand`, 5 р.д.), обращения об ошибке в записи исполнения (`ReportExecutionRecordErrorCommand`, 5 р.д.) и сдачи контрольной суммы рейтинга до `04:00` (`SubmitRatingChecksumCommand`) |
 | [execution-and-rating-events.tsp](execution-and-rating-events.tsp) | 9 вебхук-событий исполнения договоров (`AnyContractExecutionEvent`) и 3 вебхук-события ночного цикла рейтинга (`DailyOperatorMetricsPublishedEvent`, `DailyRatingInputManifestLockedEvent`, `RatingReconciliationCompletedEvent`, `AnyRatingEvent`) |
-| [main.tsp](main.tsp) | **Единственный источник истины всех HTTP-маршрутов** (`35` операций): интерфейсы чтения (`GET`), синхронные команды (`POST`) и 4 вебхука событий (`OperatorEventWebhookApi`) |
+| [main.tsp](main.tsp) | **Единственный источник истины всех HTTP-маршрутов** (`41` операция): интерфейсы чтения (`GET`), дозапрос пропущенных записей (`since_version`), синхронные команды (`POST`) и 4 вебхука событий (`OperatorEventWebhookApi`) |
 | [package.json](package.json), [package-lock.json](package-lock.json), [tspconfig.yaml](tspconfig.yaml) | Зафиксированные зависимости и конфигурация компиляции TypeSpec в OpenAPI 3.0 |
 
 ## Автогенерируемые артефакты (`make generate`)
@@ -34,9 +34,9 @@
 
 | Артефакт | Назначение |
 |---|---|
-| [generated/api-reference.md](generated/api-reference.md) | Полный человекочитаемый справочник всех `35` HTTP-операций, вебхук-событий, `38` перечислений и `211` моделей с кликабельными якорями |
-| [generated/openapi.yaml](generated/openapi.yaml) | Готовая спецификация OpenAPI 3.0 (`v0.4.0`) — сразу для Swagger UI, Postman и генераторов клиентов/серверов (`openapi-generator`, `oapi-codegen`, `orval` и др.) |
-| [generated/schemas.json](generated/schemas.json) | Единый JSON Schema Draft-07 бандл всех `211` моделей для рантайм-валидации и автопроверки всех ```` ```json ```` примеров в `doc/` |
+| [generated/api-reference.md](generated/api-reference.md) | Полный человекочитаемый справочник всех `41` HTTP-операций, вебхук-событий, `38` перечислений и `212` моделей с кликабельными якорями |
+| [generated/openapi.yaml](generated/openapi.yaml) | Готовая спецификация OpenAPI 3.0 (`v0.5.0`) — сразу для Swagger UI, Postman и генераторов клиентов/серверов (`openapi-generator`, `oapi-codegen`, `orval` и др.) |
+| [generated/schemas.json](generated/schemas.json) | Единый JSON Schema Draft-07 бандл всех `212` моделей для рантайм-валидации и автопроверки всех ```` ```json ```` примеров в `doc/` |
 | [generated/types.ts](generated/types.ts) | Строгие TypeScript-интерфейсы, union-типы с JSDoc из `@doc` и типизированный каталог маршрутов `API_OPERATIONS` |
 
 ## Проверка компиляции, автогенерации и ссылок

@@ -94,7 +94,7 @@ model LongListIssueResolvedPayload {
   resolution_status:
     | LongListIssueStatus.corrected
     | LongListIssueStatus.rejected_with_explanation;
-  correction_operation_id?: IdempotencyKey;
+  correction_operation_id?: EventId;
   explanation: string;
   resolved_at: utcDateTime;
 }

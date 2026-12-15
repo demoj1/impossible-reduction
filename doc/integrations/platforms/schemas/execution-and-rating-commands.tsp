@@ -7,7 +7,7 @@ namespace SpecialAuctionExchange;
 @doc("Данные команды оператора участника оператору договора о внесении пояснения участника по расторжению за 5 р.д. (NC-011#N12, NC-011#N13, Q-016).")
 model SubmitTerminationExplanationPayload {
   contract_id: ContractId;
-  termination_operation_id: IdempotencyKey;
+  termination_operation_id: EventId;
   participant: OrganizationRef;
   explanation_text: string;
 
@@ -38,7 +38,7 @@ model SubmitTerminationExplanationResult {
 @doc("Данные команды обращения участника к оператору, зафиксировавшему неверные сведения об исполнении договора (срок ответа — 5 р.д.; NC-006#N13, NC-006#N14).")
 model ReportExecutionRecordErrorPayload {
   contract_id: ContractId;
-  target_operation_id: IdempotencyKey;
+  target_operation_id: EventId;
   participant: OrganizationRef;
   claim_text: string;
   supporting_documents?: DocumentRef[];
@@ -71,7 +71,7 @@ union AnyContractExecutionCommand {
 @doc("Данные команды оператора специальному порталу с контрольной суммой SHA-256 и ссылкой на рассчитанную таблицу рейтинга до 04:00 (NC-006#N3, NC-006#N4, Q-004, Q-011).")
 model SubmitRatingChecksumPayload {
   rating_day: RatingDayId;
-  manifest_operation_id: IdempotencyKey;
+  manifest_operation_id: EventId;
   calculation_rules_version: string;
 
   @minValue(0)

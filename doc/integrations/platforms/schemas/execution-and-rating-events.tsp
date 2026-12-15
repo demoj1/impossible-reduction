@@ -156,7 +156,7 @@ model ExecutionRecordErrorResolvedPayload {
   contract_id: ContractId;
   appeal_operation_id: IdempotencyKey;
   resolution_status: ExecutionErrorAppealStatus;
-  correction_operation_id?: IdempotencyKey;
+  correction_operation_id?: EventId;
   explanation: string;
   resolved_at: utcDateTime;
 }

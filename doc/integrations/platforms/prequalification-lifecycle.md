@@ -71,6 +71,7 @@ sequenceDiagram
 
 ```json
 {
+  "event_id": "evt-eb-ll-2027-00042-v1",
   "kind": "event",
   "type": "long_list.record_published",
   "schema_version": "1.0",
@@ -212,6 +213,7 @@ sequenceDiagram
 
 ```json
 {
+  "event_id": "evt-portal-cs-2027-02-v1",
   "kind": "event",
   "type": "commission.session_opened",
   "schema_version": "1.0",
@@ -317,6 +319,7 @@ sequenceDiagram
 
 ```json
 {
+  "event_id": "evt-portal-cs-dec-2027-02-001",
   "kind": "event",
   "type": "commission.decision_published",
   "schema_version": "1.0",
@@ -373,6 +376,7 @@ sequenceDiagram
 
 ```json
 {
+  "event_id": "evt-portal-sl-2027-00891-v1",
   "kind": "event",
   "type": "short_list.admission_updated",
   "schema_version": "1.0",

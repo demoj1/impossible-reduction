@@ -45,6 +45,10 @@ scalar RatingDayId extends string;
 @minLength(8)
 scalar IdempotencyKey extends string;
 
+@doc("Глобально уникальный идентификатор подписанной записи события в межоператорском обмене, используемый в ссылках replaces_operation_id / target_operation_id / metrics_operation_id (Q-020, PPT-exchange-correction-link).")
+@minLength(8)
+scalar EventId extends string;
+
 @doc("Целое количество тийинов (int64 >= 0, 1 UZS = 100 тийинов; SRC-017).")
 @minValue(0)
 scalar Tiyin extends int64;
@@ -64,7 +68,7 @@ model Money {
   currency: CurrencyCode = CurrencyCode.UZS;
 }
 
-@doc("Ценовая сумма с разбивкой НДС в тийинах; инвариант: with_nds == without_nds + (nds_amount ?? 0) (SRC-017).")
+@doc("Ценовая сумма с разбивкой НДС в тийинах; инвариант: with_nds == without_nds + (nds_amount ?? 0). Все ценовые правила спецаукциона (сравнение ставок, скидка >= 20 %, задаток 3 %, сбор 0,5 %, порог покрытия) считаются по with_nds (SRC-017, Q-027).")
 model PriceMoney {
   currency: CurrencyCode = CurrencyCode.UZS;
 
@@ -184,13 +188,16 @@ model CommandEnvelope<
   payload: TPayload;
 }
 
-@doc("Единый конверт исходящего вебхук-события оператора поверх HTTPS POST; дубли, порядок и пропуски определяются парой (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-011).")
+@doc("Единый конверт исходящего вебхук-события оператора поверх HTTPS POST; дубли, порядок и пропуски определяются составным ключом потока (entity_type, entity_id, sender) + state_version без HTTP-заголовка Idempotency-Key (ADR-006, RFC-011, Q-020).")
 model EventEnvelope<
   TType extends string,
   TPayload,
   TEntityType = "special_auction",
   TEntityId = AuctionId
 > {
+  @doc("Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).")
+  event_id: EventId;
+
   kind: "event";
   type: TType;
   schema_version: "1.0";
@@ -198,27 +205,30 @@ model EventEnvelope<
   entity_type: TEntityType;
   entity_id: TEntityId;
 
-  @doc("Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).")
+  @doc("Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).")
   @minValue(1)
   state_version: int64;
 
   created_at: utcDateTime;
   causation_id?: IdempotencyKey;
 
-  @doc("Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).")
-  replaces_operation_id?: IdempotencyKey;
+  @doc("Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).")
+  replaces_operation_id?: EventId;
 
   operator_signature: OperatorSignature;
   payload: TPayload;
 }
 
-@doc("Конверт исходящего вебхук-события специального информационного портала поверх HTTPS POST; дубли, порядок и пропуски определяются парой (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-011, Q-006).")
+@doc("Конверт исходящего вебхук-события специального информационного портала поверх HTTPS POST; дубли, порядок и пропуски определяются составным ключом потока (entity_type, entity_id, sender) + state_version без Idempotency-Key (ADR-006, RFC-011, Q-006, Q-020).")
 model PortalEventEnvelope<
   TType extends string,
   TPayload,
   TEntityType = "short_list_admission",
   TEntityId = ShortListAdmissionId
 > {
+  @doc("Глобально уникальный идентификатор этой подписанной записи события спецпортала (Q-020).")
+  event_id: EventId;
+
   kind: "event";
   type: TType;
   schema_version: "1.0";
@@ -226,18 +236,29 @@ model PortalEventEnvelope<
   entity_type: TEntityType;
   entity_id: TEntityId;
 
-  @doc("Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).")
+  @doc("Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).")
   @minValue(1)
   state_version: int64;
 
   created_at: utcDateTime;
   causation_id?: IdempotencyKey;
 
-  @doc("Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).")
-  replaces_operation_id?: IdempotencyKey;
+  @doc("Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).")
+  replaces_operation_id?: EventId;
 
   portal_signature: PortalSignature;
   payload: TPayload;
+}
+
+@doc("Страница подписанных записей событий потока для дозапроса пропущенных версий через HTTPS GET ?since_version=N (Q-020, RFC-011).")
+model EventLogPage<TEvent> {
+  entity_type: string;
+  entity_id: string;
+
+  @minValue(0)
+  latest_state_version: int64;
+
+  items: TEvent[];
 }
 
 @doc("Синхронный ответ обработчика команды (HTTP 200 OK), сохраняемый по Idempotency-Key на 30 дней для возврата на повторах POST (RFC-011).")
@@ -247,15 +268,18 @@ model CommandResponse<TResult = unknown> {
   result: TResult;
 }
 
-@doc("Подтверждение приёмки вебхук-события получателем по state_version (HTTP 200 OK, ADR-006, RFC-011).")
+@doc("Подтверждение приёмки вебхук-события получателем по потоку (entity_type, entity_id, sender) и state_version (HTTP 200 OK, ADR-006, RFC-011, Q-020).")
 model WebhookAck {
   receiver: ExchangeActorCode;
+  event_id: EventId;
+  sender: ExchangeActorCode;
+  entity_type: string;
   entity_id: string;
 
   @minValue(1)
   state_version: int64;
 
-  @doc("applied — версия == local+1 применена; stale_ignored — версия <= local (дубль или опоздавший вебхук); resync_triggered — версия > local+1, запущено догоняющее GET-чтение.")
+  @doc("applied — версия == local+1 применена; stale_ignored — версия <= local (дубль или опоздавший вебхук); resync_triggered — версия > local+1, запущен дозапрос пропущенных записей since_version (Q-020).")
   status: "applied" | "stale_ignored" | "resync_triggered";
 
   received_at: utcDateTime;

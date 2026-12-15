@@ -1,15 +1,15 @@
 # Команды, события и чтение между площадками
 
-Статус: проектный базовый контракт (`v0.4`, позиции остальных операторов — `pending`, вынесен в [4 пачки RFC на подпись](../../proposals/signoff-packs.md)).\
-Основания: [RFC-004](../../proposals/RFC-004-auction-master.md) ([ADR-007](../../adr/ADR-007-auction-master.md)), [RFC-005](../../proposals/RFC-005-command-event-read.md) ([ADR-008](../../adr/ADR-008-command-event-read.md)), [RFC-006](../../proposals/RFC-006-https-webhooks.md) ([ADR-006](../../adr/ADR-006-https-webhooks.md)), [RFC-010](../../proposals/RFC-010-money-envelopes-and-actors.md) ([ADR-009](../../adr/ADR-009-money-envelopes-and-actors.md)), [RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md). Формальные схемы всех `35` маршрутов и `211` моделей скомпилированы на TypeSpec в [schemas/README.md](schemas/README.md).
+Статус: проектный базовый контракт (`v0.5`, позиции остальных участников — `pending`, вынесен в [4 пачки RFC на подпись](../../proposals/signoff-packs.md)).\
+Основания: [RFC-004](../../proposals/RFC-004-auction-master.md) ([ADR-007](../../adr/ADR-007-auction-master.md)), [RFC-005 v2](../../proposals/RFC-005-command-event-read.md) ([ADR-008](../../adr/ADR-008-command-event-read.md)), [RFC-006 v2](../../proposals/RFC-006-https-webhooks.md) ([ADR-006](../../adr/ADR-006-https-webhooks.md)), [RFC-010](../../proposals/RFC-010-money-envelopes-and-actors.md) ([ADR-009](../../adr/ADR-009-money-envelopes-and-actors.md)), [RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md). Формальные схемы всех `41` маршрута и `212` моделей скомпилированы на TypeSpec в [schemas/README.md](schemas/README.md).
 
 ## Три способа взаимодействия
 
 | Взаимодействие | Транспорт (ADR-006, RFC-011) | Защита от дублей и порядка | Пример |
 |---|---|---|---|
 | Команда | Синхронный `HTTPS POST` владельцу + заголовок `Idempotency-Key` | Таблица `command_results` (30 дней) + `body_sha256` в одной транзакции | Подать ставку мастеру (`200 OK` с `CommandResponse`) |
-| Событие (вебхук) | `HTTPS POST` получателю **без `Idempotency-Key`** | Пара `(entity_id, state_version)` (`<= local` → `stale_ignored`, `> local + 1` → `GET`) | Ставка принята, аукцион завершён (`200 OK` с `WebhookAck`) |
-| Обычный запрос чтения | `HTTPS GET` | Идемпотентен по природе HTTP | Получить снимок аукциона, Long list, Short list, рейтинга |
+| Событие (вебхук) | `HTTPS POST` получателю **без `Idempotency-Key`** | `event_id` + составной ключ потока `(entity_type, entity_id, sender)` и `state_version` (`<= local` → `stale_ignored`, `> local + 1` → дозапрос `since_version`) | Ставка принята, аукцион завершён (`200 OK` с `WebhookAck`) |
+| Обычный запрос чтения | `HTTPS GET` | Идемпотентен по природе HTTP | Дозапросить пропущенные записи (`since_version`) или получить подписанный снимок |
 
 Никаких асинхронных `202 Accepted`, статусов `accepted/processing` и отдельного чтения статуса операции по ключу нет: при непонятном исходе (таймаут, обрыв, `5xx`) отправитель просто повторяет тот же `POST` с тем же `Idempotency-Key` ([RFC-011](../../proposals/RFC-011-idempotency-header-and-state-version.md)).
 
@@ -18,6 +18,7 @@
 | Поле | Где передаётся | Смысл |
 |---|---|---|
 | `Idempotency-Key` | **Только HTTP-заголовок команд** | Постоянный глобально уникальный ключ команды; в JSON-теле не дублируется, на вебхуках не передаётся |
+| `event_id` | JSON-тело **событий** | Глобально уникальный идентификатор подписанной записи события для ссылок (`replaces_operation_id` и др.) и 5-летнего аудита ([Q-020](../../questions/Q-020-event-record-recovery.md)) |
 | `kind` | JSON-тело | `"command"` или `"event"` |
 | `type` | JSON-тело | Имя конкретного действия или события |
 | `schema_version` | JSON-тело | Версия формата (`"1.0"`) |
@@ -45,11 +46,11 @@
    - На таймаут / разрыв сети / `429` / `5xx` отправитель повторяет **тот же `POST` с тем же `Idempotency-Key`** (до **24 часов**; для ставок — пока торги идут). На `400`, `401`, `403`, `409`, `422` ретраев нет.
 2. **Вебхуки событий (`OperatorEventWebhookApi` в [main.tsp](schemas/main.tsp)):**
    - Отправитель сохраняет событие в `outbox` и доставляет его каждому получателю независимо до получения `200 OK` (`WebhookAck`).
-   - Получатель сверяет `event.state_version` со своей локальной `local_version` по `entity_id`:
+   - Получатель сверяет `event.state_version` со своей локальной `local_version` по составному ключу потока `(entity_type, entity_id, sender)`:
      - `<= local_version` → игнорирует (`stale_ignored`, `200 OK`);
-     - `== local_version + 1` → применяет (`applied`, `200 OK`);
-     - `> local_version + 1` → делает `GET` свежего снимка у владельца (`resync_triggered`, `200 OK`).
-3. **Обычное чтение (`HTTPS GET`):** не требует `Idempotency-Key` и не создаёт записей в `command_results`. Полный перечень `35` маршрутов — в [schemas/main.tsp](schemas/main.tsp).
+     - `== local_version + 1` → применяет и сохраняет подписанную запись по `event_id` (`applied`, `200 OK`);
+     - `> local_version + 1` → дозапрашивает пропущенные подписанные записи через `?since_version=<local_version>` (`resync_triggered`, `200 OK`, [Q-020](../../questions/Q-020-event-record-recovery.md)).
+3. **Обычное чтение (`HTTPS GET`):** не требует `Idempotency-Key` и не создаёт записей в `command_results`. Полный перечень `41` маршрута — в [schemas/main.tsp](schemas/main.tsp) и автогенерируемом [api-reference.md](schemas/generated/api-reference.md).
 
 ## Сценарий потери ответа на ставку
 

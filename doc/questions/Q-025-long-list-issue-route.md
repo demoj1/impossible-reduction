@@ -1,6 +1,6 @@
 # Q-025: Кому направляется сообщение об ошибке в записи Long list
 
-Статус: open\
+Статус: closed\
 Создан: 2026-12-15\
 Кому адресован: проект (архитектурное решение — Дмитрий Дубина, [SRC-012](../../incoming/session/2026-12-10-normative-base-scope.md)); операторы — по мере подключения
 
@@ -28,16 +28,16 @@
 
 ## Предлагаемое решение
 
-Точный текст решения пока не подготовлен.
+Версия v1 (вариант 1): сообщающий оператор отправляет обращение напрямую **обоим** — ведущему оператору (`reportLongListIssue`) и на специальный портал (`registerLongListIssueAtPortal`); срок ответа 3 рабочих дня отсчитывается от регистрации записи на портале ([NC-004#N13](../../concepts/nc-004-long-list.md#N13)).
 
 ## Решение проекта
 
-Не принято.
+Принято проектом — Дмитрий Дубина, 2026-12-15 ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)): вариант 1.
 
 ## Позиции операторов
 
-Версия решения: v1 (текст ещё не подготовлен).
-[Операторы](../participants.md) подключаются по мере работы; строка pending решению не мешает.
+Версия решения: v1.
+[Участники](../participants.md) подключаются по мере работы; строка pending решению не мешает.
 
 | Оператор | Представитель | Позиция | Версия | Дата | Основание / замечание |
 |---|---|---|---|---|---|
@@ -48,8 +48,9 @@
 
 ## Применение решения
 
-Пока не выполнено. Для closed нужны решение проекта и ссылки на обновлённые документы.
+Выполнено 2026-12-15: добавлена операция `registerLongListIssueAtPortal` в [main.tsp](../integrations/platforms/schemas/main.tsp), обновлены [prequalification.tsp](../integrations/platforms/schemas/prequalification.tsp), [prequalification-commands.tsp](../integrations/platforms/schemas/prequalification-commands.tsp), [RFC-008](../proposals/RFC-008-prequalification-long-short-list.md) и [signoff-packs.md](../proposals/signoff-packs.md).
 
 ## История версий и позиций
 
 - 2026-12-15: вопрос открыт по проверке модели v1 ([SRC-022](../../incoming/session/2026-12-15-model-review.md)).
+- 2026-12-15: принято решение проекта (v1, вариант 1) и применено — статус `closed` ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)).

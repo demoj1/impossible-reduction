@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -36,7 +38,7 @@ jobs:
           path: |
             .cache/tools
             doc/integrations/platforms/schemas/node_modules
-          key: lint-tools-${{ runner.os }}-${{ runner.arch }}-lychee-v0.24.2-${{ hashFiles('doc/integrations/platforms/schemas/package-lock.json') }}
+          key: lint-tools-${{ runner.os }}-${{ runner.arch }}-lychee-v0.24.2-gitleaks-8.24.2-${{ hashFiles('doc/integrations/platforms/schemas/package-lock.json') }}
 
       - name: "1. Lint Markdown links & #anchors (lychee)"
         run: make check-links
@@ -50,6 +52,9 @@ jobs:
       - name: "4. Lint JSON blocks, SVG, ADR-005 boundaries & registries"
         run: make check-integrity
 
+      - name: "5. Security scan: secrets & platform internals leakage (gitleaks)"
+        run: make check-security
+
       - name: Publish Job Summary
         if: always()
         run: |
@@ -62,4 +67,5 @@ jobs:
             echo "| TypeSpec format & compile | \`make check-typespec\` | \`tsp format --check \"*.tsp\"\` + \`tsp compile main.tsp --warn-as-error\` |"
             echo "| Generated artifacts & JSON examples | \`make check-generated\` | \`scripts/generate_from_typespec.mjs --check\` (свежесть \`generated/{openapi.yaml,schemas.json,types.ts,api-reference.md}\` + валидация \`\`\`json примеров в \`doc/\` через Ajv) |"
             echo "| Repo & ADR-005 integrity | \`make check-integrity\` | \`python3 scripts/lint_repo.py\` (граница корня репа, \`.json\` и \`\`\`json блоки, SVG, ADR-005, запрет дублей маршрутов, реестры RFC/ADR/Q/NC/PPT/VTR, 0 сирот) |"
+            echo "| Security & leakage scan | \`make check-security\` | \`gitleaks dir + git --config .gitleaks.toml\` (секреты, токены, внутренние модули/хосты/очереди/SQL площадок, локальные пути, приватные IP, ПИНФЛ) |"
           } >> "$GITHUB_STEP_SUMMARY"

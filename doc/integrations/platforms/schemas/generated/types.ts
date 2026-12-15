@@ -63,6 +63,10 @@ export type Article36Ground = "tax_debt" | "bankruptcy" | "dishonest_executor_re
  * Событие: мастер опубликовал прошедшее модерацию объявление и разослал его всем операторам и на спецпортал.
  */
 export interface AuctionAnnouncedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.announced";
   schema_version: "1.0";
@@ -70,15 +74,15 @@ export interface AuctionAnnouncedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionAnnouncedPayload;
 }
@@ -94,6 +98,10 @@ export interface AuctionAnnouncedPayload {
  * Событие: мастер внёс исправление в объявление новой подписанной записью со ссылкой replaces_operation_id.
  */
 export interface AuctionAnnouncementUpdatedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.announcement_updated";
   schema_version: "1.0";
@@ -101,15 +109,15 @@ export interface AuctionAnnouncementUpdatedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionAnnouncementUpdatedPayload;
 }
@@ -126,6 +134,10 @@ export interface AuctionAnnouncementUpdatedPayload {
  * Событие: мастер принял ценовое предложение и обновил текущую наименьшую цену аукциона.
  */
 export interface AuctionBidAcceptedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.bid_accepted";
   schema_version: "1.0";
@@ -133,15 +145,15 @@ export interface AuctionBidAcceptedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionBidAcceptedPayload;
 }
@@ -160,6 +172,10 @@ export interface AuctionBidAcceptedPayload {
   unique_bidders_count: number;
   accepted_bids_count: number;
   effective_ends_at: string;
+  /**
+   * Если принятие этой ставки вызвало переторжку, здесь фиксируется прежний effective_ends_at (1 команда = 1 событие без конфликта state_version; Q-001, Q-020).
+   */
+  extended_from_ends_at?: string;
 }
 
 /**
@@ -173,9 +189,13 @@ export interface AuctionBidListResponse {
 }
 
 /**
- * Событие: мастер сдвинул effective_ends_at из-за ставки на последних минутах или компенсации паузы.
+ * [ЗАГОТОВКА до Q-001/Q-019] Событие: мастер сдвинул effective_ends_at отдельным переходом (например при компенсации паузы) с собственным инкрементом state_version (Q-028).
  */
 export interface AuctionBiddingExtendedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.bidding_extended";
   schema_version: "1.0";
@@ -183,15 +203,15 @@ export interface AuctionBiddingExtendedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionBiddingExtendedPayload;
 }
@@ -212,6 +232,10 @@ export interface AuctionBiddingExtendedPayload {
  * Событие: начался период торгов, открыт приём ставок SubmitBidCommand.
  */
 export interface AuctionBiddingStartedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.bidding_started";
   schema_version: "1.0";
@@ -219,15 +243,15 @@ export interface AuctionBiddingStartedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionBiddingStartedPayload;
 }
@@ -258,6 +282,10 @@ export interface AuctionCancellationInfo {
  * Событие: аукцион отменён мастером, все заблокированные задатки подлежат разблокировке.
  */
 export interface AuctionCancelledEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.cancelled";
   schema_version: "1.0";
@@ -265,15 +293,15 @@ export interface AuctionCancelledEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionCancelledPayload;
 }
@@ -291,6 +319,10 @@ export interface AuctionCancelledPayload {
  * Событие: приём ставок завершён, мастер формирует итоговый результат.
  */
 export interface AuctionClosingStartedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.closing_started";
   schema_version: "1.0";
@@ -298,15 +330,15 @@ export interface AuctionClosingStartedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionClosingStartedPayload;
 }
@@ -326,6 +358,10 @@ export interface AuctionClosingStartedPayload {
  * Событие: зафиксировано изменение состояния задатка/доп. задатка без смены статуса аукциона.
  */
 export interface AuctionCollateralStatusReportedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.collateral_status_updated";
   schema_version: "1.0";
@@ -333,15 +369,15 @@ export interface AuctionCollateralStatusReportedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionCollateralStatusUpdatedPayload;
 }
@@ -368,6 +404,10 @@ export type AuctionCommandType = "auction.report_collateral_status" | "auction.s
  * Событие: аукцион состоялся (>= 2 участников), определён победитель, раскрыты участники и разослан итог всем операторам и на спецпортал.
  */
 export interface AuctionCompletedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.completed";
   schema_version: "1.0";
@@ -375,15 +415,15 @@ export interface AuctionCompletedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionCompletedPayload;
 }
@@ -406,6 +446,10 @@ export type AuctionEventType = "auction.announced" | "auction.announcement_updat
  * Событие: аукцион признан несостоявшимся (< 2 участников подали ставки); задатки участников подлежат разблокировке.
  */
 export interface AuctionFailedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.failed";
   schema_version: "1.0";
@@ -413,15 +457,15 @@ export interface AuctionFailedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionFailedPayload;
 }
@@ -450,11 +494,11 @@ export interface AuctionFinancialTerms {
   base_collateral_percent: number;
   anti_dumping_discount_percent: number;
   /**
-   * Пороговая сумма (80 % от start_price), при достижении или снижении ниже которой требуется дополнительный задаток (NC-010#N7).
+   * Пороговая сумма (80 % от start_price.with_nds), при достижении или снижении ниже которой требуется дополнительный задаток (NC-010#N7, Q-027).
    */
   anti_dumping_trigger_price: Money;
   /**
-   * Опциональный минимальный шаг снижения цены, если он будет установлен регламентом (NC-009#N11, Q-001).
+   * [ЗАГОТОВКА до Q-001] Опциональный минимальный шаг снижения цены, если он будет установлен регламентом (NC-009#N11, Q-001, Q-028).
    */
   min_step_amount?: Money;
 }
@@ -486,6 +530,10 @@ export interface AuctionItem {
  * Событие: торги временно приостановлены мастером с сохранением остатка таймера.
  */
 export interface AuctionPausedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.paused";
   schema_version: "1.0";
@@ -493,15 +541,15 @@ export interface AuctionPausedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionPausedPayload;
 }
@@ -541,6 +589,10 @@ export interface AuctionResult {
  * Событие: торги возобновлены после паузы.
  */
 export interface AuctionResumedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "auction.resumed";
   schema_version: "1.0";
@@ -548,15 +600,15 @@ export interface AuctionResumedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: AuctionResumedPayload;
 }
@@ -682,6 +734,10 @@ export type CommissionDecisionOutcome = "included_by_vote" | "included_auto_no_d
  * Событие спецпортала: решение комиссии подписано председателем и автоматически передано всем операторам для публикации.
  */
 export interface CommissionDecisionPublishedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события спецпортала (Q-020).
+   */
+  event_id: EventId;
   kind: "event";
   type: "commission.decision_published";
   schema_version: "1.0";
@@ -689,15 +745,15 @@ export interface CommissionDecisionPublishedEvent {
   entity_type: "commission_session";
   entity_id: CommissionSessionId;
   /**
-   * Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   portal_signature: PortalSignature;
   payload: CommissionDecisionPublishedPayload;
 }
@@ -742,7 +798,7 @@ export interface CommissionDecisionRecord {
 export type CommissionOperatorNoteKind = "leading_operator_brief" | "additional_conclusion";
 
 /**
- * Детальный снимок сессии комиссии вместе с опубликованными решениями (GET /v1/commission/sessions/{sessionId}).
+ * Детальный снимок сессии комиссии вместе с опубликованными решениями (Q-020).
  */
 export interface CommissionSessionDetail {
   session_id: CommissionSessionId;
@@ -761,6 +817,10 @@ export interface CommissionSessionDetail {
   finalized_at?: string;
   agenda_items: CommissionAgendaItem[];
   decisions: CommissionDecisionRecord[];
+  /**
+   * ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).
+   */
+  portal_signature?: PortalSignature;
 }
 
 /**
@@ -787,6 +847,10 @@ export interface CommissionSessionListResponse {
  * Событие спецпортала: открыта сессия комиссии, запущены окна 3 р.д. для справок операторов и 5 р.д. для голосования.
  */
 export interface CommissionSessionOpenedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события спецпортала (Q-020).
+   */
+  event_id: EventId;
   kind: "event";
   type: "commission.session_opened";
   schema_version: "1.0";
@@ -794,15 +858,15 @@ export interface CommissionSessionOpenedEvent {
   entity_type: "commission_session";
   entity_id: CommissionSessionId;
   /**
-   * Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   portal_signature: PortalSignature;
   payload: CommissionSessionOpenedPayload;
 }
@@ -869,6 +933,10 @@ export interface ConfirmedResourceSummary {
  * Событие: договор полностью исполнен; оператор победителя вправе разблокировать удерживаемый задаток.
  */
 export interface ContractCompletedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "contract.completed";
   schema_version: "1.0";
@@ -876,15 +944,15 @@ export interface ContractCompletedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: ContractCompletedPayload;
 }
@@ -904,6 +972,10 @@ export interface ContractCompletedPayload {
  * Событие: зафиксирован заключённый договор с суммой в тийинах, кодом КТРУ и сроком исполнения.
  */
 export interface ContractConcludedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "contract.concluded";
   schema_version: "1.0";
@@ -911,15 +983,15 @@ export interface ContractConcludedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: ContractConcludedPayload;
 }
@@ -935,6 +1007,10 @@ export interface ContractConcludedPayload {
  * Событие: расторжение помечено новой записью (replaces_operation_id) как спорное и исключено из расчёта K3 до разрешения спора.
  */
 export interface ContractDisputeMarkedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "contract.dispute_marked";
   schema_version: "1.0";
@@ -942,15 +1018,15 @@ export interface ContractDisputeMarkedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: ContractDisputeMarkedPayload;
 }
@@ -971,6 +1047,10 @@ export interface ContractDisputeMarkedPayload {
  * Событие: спор по расторжению разрешён решением суда или Агентства новой подписанной записью (replaces_operation_id).
  */
 export interface ContractDisputeResolvedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "contract.dispute_resolved";
   schema_version: "1.0";
@@ -978,15 +1058,15 @@ export interface ContractDisputeResolvedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: ContractDisputeResolvedPayload;
 }
@@ -1085,12 +1165,20 @@ export interface ContractRecord {
    * Признак исторического договора за прошлые 24 месяца до вступления постановления в силу (NC-011#N15, Q-004).
    */
   is_historical_24m: boolean;
+  /**
+   * ЭЦП оператора договора; обязательна в ответе GET-снимка (Q-020).
+   */
+  owner_signature?: OperatorSignature;
 }
 
 /**
  * Событие: выполнен этап исполнения договора и подписан документ о приёмке.
  */
 export interface ContractStageCompletedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "contract.stage_completed";
   schema_version: "1.0";
@@ -1098,15 +1186,15 @@ export interface ContractStageCompletedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: ContractStageCompletedPayload;
 }
@@ -1147,6 +1235,10 @@ export interface ContractStatusDescriptor {
  * Событие: срок исполнения договора продлён по взаимному соглашению, вине заказчика или форс-мажору.
  */
 export interface ContractTermExtendedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "contract.term_extended";
   schema_version: "1.0";
@@ -1154,15 +1246,15 @@ export interface ContractTermExtendedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: ContractTermExtendedPayload;
 }
@@ -1179,6 +1271,10 @@ export interface ContractTermExtendedPayload {
  * Событие: договор расторгнут с фиксацией основания, стороны причины и подтверждающего документа.
  */
 export interface ContractTerminatedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "contract.terminated";
   schema_version: "1.0";
@@ -1186,15 +1282,15 @@ export interface ContractTerminatedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: ContractTerminatedPayload;
 }
@@ -1251,16 +1347,25 @@ export type CurrencyCode = "UZS";
 export interface DailyOperatorMetricsPackage {
   rating_day: RatingDayId;
   source_operator: OperatorCode;
+  state_version?: number;
   window_24m_from: string;
   window_24m_cutoff_at: string;
   package_sha256: string;
   participants: ParticipantOperatorMetrics[];
+  /**
+   * ЭЦП оператора-отправителя; обязательна в ответе GET-снимка (Q-020).
+   */
+  operator_signature?: OperatorSignature;
 }
 
 /**
  * Событие оператора (до 02:00): опубликован пакет явных сводных счётчиков за последние 24 месяца.
  */
 export interface DailyOperatorMetricsPublishedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "rating.daily_metrics_published";
   schema_version: "1.0";
@@ -1268,15 +1373,15 @@ export interface DailyOperatorMetricsPublishedEvent {
   entity_type: "rating_daily_metrics";
   entity_id: RatingDayId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: DailyOperatorMetricsPublishedPayload;
 }
@@ -1289,19 +1394,28 @@ export interface DailyOperatorMetricsPublishedPayload {
 }
 
 /**
- * Единый манифест входного среза дня из 4 пакетов операторов, исключающий расхождение хешей из-за сетевой гонки в 02:00 (PPT-reconciliation-common-input).
+ * [ПРЕДЛОЖЕНИЕ СПЕЦПОРТАЛУ, Q-022] Единый манифест входного среза дня из 4 пакетов операторов, исключающий расхождение хешей из-за сетевой гонки в 02:00 (PPT-reconciliation-common-input). Fallback без манифеста — жёсткий cutoff 02:00 по подписанным пакетам.
  */
 export interface DailyRatingInputManifest {
   rating_day: RatingDayId;
+  state_version?: number;
   cutoff_at: string;
   locked_at: string;
   inputs: OperatorInputSelection[];
+  /**
+   * ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).
+   */
+  portal_signature?: PortalSignature;
 }
 
 /**
  * Событие спецпортала (после 02:00): зафиксирован единый список 4 входных пакетов для всех операторов (свежие и fallback за вчера).
  */
 export interface DailyRatingInputManifestLockedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события спецпортала (Q-020).
+   */
+  event_id: EventId;
   kind: "event";
   type: "rating.input_manifest_locked";
   schema_version: "1.0";
@@ -1309,15 +1423,15 @@ export interface DailyRatingInputManifestLockedEvent {
   entity_type: "rating_day";
   entity_id: RatingDayId;
   /**
-   * Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   portal_signature: PortalSignature;
   payload: DailyRatingInputManifestLockedPayload;
 }
@@ -1353,6 +1467,11 @@ export interface DocumentRef {
 }
 
 /**
+ * Глобально уникальный идентификатор подписанной записи события в межоператорском обмене, используемый в ссылках replaces_operation_id / target_operation_id / metrics_operation_id (Q-020, PPT-exchange-correction-link).
+ */
+export type EventId = string;
+
+/**
  * Участник сетевого обмена: четыре оператора площадок и специальный информационный портал (doc/participants.md, Q-006).
  */
 export type ExchangeActorCode = "uzex" | "ebirja" | "hayotbirja" | "cooperation" | "special_portal";
@@ -1366,6 +1485,10 @@ export type ExecutionErrorAppealStatus = "corrected" | "rejected_with_explanatio
  * Событие: оператор договора ответил на обращение участника об ошибке либо внёс исправляющую запись.
  */
 export interface ExecutionRecordErrorResolvedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "contract.execution_error_resolved";
   schema_version: "1.0";
@@ -1373,15 +1496,15 @@ export interface ExecutionRecordErrorResolvedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: ExecutionRecordErrorResolvedPayload;
 }
@@ -1394,7 +1517,7 @@ export interface ExecutionRecordErrorResolvedPayload {
   contract_id: ContractId;
   appeal_operation_id: IdempotencyKey;
   resolution_status: ExecutionErrorAppealStatus;
-  correction_operation_id?: IdempotencyKey;
+  correction_operation_id?: EventId;
   explanation: string;
   resolved_at: string;
 }
@@ -1416,7 +1539,7 @@ export interface LeadingOperatorHistoryEntry {
   operator: OperatorCode;
   assigned_at: string;
   ended_at?: string;
-  transfer_operation_id?: IdempotencyKey;
+  transfer_operation_id?: EventId;
 }
 
 /**
@@ -1457,15 +1580,15 @@ export interface LongListCodeStatusChange {
 export type LongListCommandType = "long_list.report_issue" | "long_list.request_leading_transfer";
 
 /**
- * Элемент полной неизменяемой истории записи Long list для аудита и передачи при смене ведущего оператора (NC-004#N15, PPT-long-list-record-history).
+ * Элемент полной неизменяемой истории записи Long list для аудита и передачи при смене ведущего оператора (NC-004#N15, PPT-long-list-record-history, Q-020).
  */
 export interface LongListHistoryEntry {
   state_version: number;
-  operation_id: IdempotencyKey;
+  event_id: EventId;
   event_type: string;
   recorded_by_operator: OperatorCode;
   recorded_at: string;
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   snapshot: LongListRecord;
 }
@@ -1487,14 +1610,14 @@ export interface LongListHistoryResponse {
 export type LongListId = string;
 
 /**
- * Зарегистрированное сообщение другого оператора о неверных сведениях в записи Long list (NC-004#N13, NC-004#N14, PPT-long-list-error-report).
+ * Зарегистрированное сообщение другого оператора о неверных сведениях в записи Long list; направляется одновременно ведущему оператору и на спецпортал, срок 3 р.д. считается от записи на портале (NC-004#N13, NC-004#N14, Q-025).
  */
 export interface LongListIssueRecord {
   issue_id: string;
   long_list_id: LongListId;
   issue_operation_id: IdempotencyKey;
   reporter_operator: OperatorCode;
-  target_operation_id: IdempotencyKey;
+  target_operation_id: EventId;
   target_state_version: number;
   ktru_code?: KtruCode;
   claim_text: string;
@@ -1502,12 +1625,12 @@ export interface LongListIssueRecord {
   status: LongListIssueStatus;
   reported_at: string;
   /**
-   * Нормативный срок ответа или исправления ведущим оператором — 3 рабочих дня (NC-004#N14).
+   * Нормативный срок ответа или исправления ведущим оператором — 3 рабочих дня от регистрации на спецпортале (NC-004#N14, Q-025).
    */
   response_due_at: string;
   resolved_at?: string;
-  resolution_operation_id?: IdempotencyKey;
-  correction_operation_id?: IdempotencyKey;
+  resolution_operation_id?: EventId;
+  correction_operation_id?: EventId;
   explanation?: string;
 }
 
@@ -1515,6 +1638,10 @@ export interface LongListIssueRecord {
  * Событие: зафиксировано обоснованное сообщение другого оператора об ошибке в записи Long list (таймер ответа 3 р.д.).
  */
 export interface LongListIssueReportedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "long_list.issue_reported";
   schema_version: "1.0";
@@ -1522,15 +1649,15 @@ export interface LongListIssueReportedEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: LongListIssueReportedPayload;
 }
@@ -1546,6 +1673,10 @@ export interface LongListIssueReportedPayload {
  * Событие: ведущий оператор исправил запись Long list либо дал мотивированный ответ на сообщение об ошибке.
  */
 export interface LongListIssueResolvedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "long_list.issue_resolved";
   schema_version: "1.0";
@@ -1553,15 +1684,15 @@ export interface LongListIssueResolvedEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: LongListIssueResolvedPayload;
 }
@@ -1577,7 +1708,7 @@ export interface LongListIssueResolvedPayload {
    */
   issue_operation_id: IdempotencyKey;
   resolution_status: "corrected" | "rejected_with_explanation";
-  correction_operation_id?: IdempotencyKey;
+  correction_operation_id?: EventId;
   explanation: string;
   resolved_at: string;
 }
@@ -1591,6 +1722,10 @@ export type LongListIssueStatus = "open" | "corrected" | "rejected_with_explanat
  * Событие: завершена смена ведущего оператора записи Long list с передачей полной истории операций.
  */
 export interface LongListLeadingOperatorTransferredEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "long_list.leading_operator_transferred";
   schema_version: "1.0";
@@ -1598,15 +1733,15 @@ export interface LongListLeadingOperatorTransferredEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: LongListLeadingOperatorTransferredPayload;
 }
@@ -1659,12 +1794,20 @@ export interface LongListRecord {
   last_checked_at: string;
   updated_at: string;
   leading_operator_history: LeadingOperatorHistoryEntry[];
+  /**
+   * ЭЦП текущего ведущего оператора; обязательна в ответе GET-снимка (Q-020, PPT-exchange-creator-signature).
+   */
+  owner_signature?: OperatorSignature;
 }
 
 /**
  * Событие: ведущий оператор включил участника в Long list и разослал запись всем операторам и на спецпортал.
  */
 export interface LongListRecordPublishedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "long_list.record_published";
   schema_version: "1.0";
@@ -1672,15 +1815,15 @@ export interface LongListRecordPublishedEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: LongListRecordPublishedPayload;
 }
@@ -1696,6 +1839,10 @@ export interface LongListRecordPublishedPayload {
  * Событие: ведущий оператор обновил подтверждённые сведения, коды КТРУ или даты проверок записи Long list (при исправлении — со ссылкой replaces_operation_id).
  */
 export interface LongListRecordUpdatedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "long_list.record_updated";
   schema_version: "1.0";
@@ -1703,15 +1850,15 @@ export interface LongListRecordUpdatedEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: LongListRecordUpdatedPayload;
 }
@@ -1733,6 +1880,10 @@ export type LongListStatus = "active" | "suspended" | "excluded";
  * Событие: ведущий оператор изменил статус участника или его квалификации по коду КТРУ (active / suspended / excluded).
  */
 export interface LongListStatusChangedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "long_list.status_changed";
   schema_version: "1.0";
@@ -1740,15 +1891,15 @@ export interface LongListStatusChangedEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: LongListStatusChangedPayload;
 }
@@ -1800,13 +1951,13 @@ export interface OfficialSignature {
 export type OperatorCode = "uzex" | "ebirja" | "hayotbirja" | "cooperation";
 
 /**
- * Выбор входного пакета конкретного оператора в едином манифесте расчёта дня после отсечки 02:00 (NC-006#N10, NC-006#N11, PPT-reconciliation-common-input).
+ * Выбор входного пакета конкретного оператора в едином манифесте расчёта дня после отсечки 02:00 (NC-006#N10, NC-006#N11, PPT-reconciliation-common-input, Q-020).
  */
 export interface OperatorInputSelection {
   operator: OperatorCode;
   source_kind: RatingMetricsSourceKind;
   selected_rating_day: RatingDayId;
-  metrics_operation_id: IdempotencyKey;
+  metrics_operation_id: EventId;
   package_sha256: string;
   is_late: boolean;
   /**
@@ -1997,7 +2148,7 @@ export interface PortalSignature {
 export type PrequalificationEventType = "long_list.record_published" | "long_list.record_updated" | "long_list.status_changed" | "long_list.issue_reported" | "long_list.issue_resolved" | "long_list.leading_operator_transferred" | "commission.session_opened" | "commission.decision_published" | "short_list.admission_updated";
 
 /**
- * Ценовая сумма с разбивкой НДС в тийинах; инвариант: with_nds == without_nds + (nds_amount ?? 0) (SRC-017).
+ * Ценовая сумма с разбивкой НДС в тийинах; инвариант: with_nds == without_nds + (nds_amount ?? 0). Все ценовые правила спецаукциона (сравнение ставок, скидка >= 20 %, задаток 3 %, сбор 0,5 %, порог покрытия) считаются по with_nds (SRC-017, Q-027).
  */
 export interface PriceMoney {
   currency: CurrencyCode;
@@ -2069,6 +2220,10 @@ export type RatingMetricsSourceKind = "fresh_today" | "previous_day_fallback";
  * Событие спецпортала (к 06:00): опубликован итог сверки контрольных сумм (4/4, большинство 3/4 или результаты предыдущего дня).
  */
 export interface RatingReconciliationCompletedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события спецпортала (Q-020).
+   */
+  event_id: EventId;
   kind: "event";
   type: "rating.reconciliation_completed";
   schema_version: "1.0";
@@ -2076,15 +2231,15 @@ export interface RatingReconciliationCompletedEvent {
   entity_type: "rating_day";
   entity_id: RatingDayId;
   /**
-   * Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   portal_signature: PortalSignature;
   payload: RatingReconciliationCompletedPayload;
 }
@@ -2102,10 +2257,11 @@ export interface RatingReconciliationCompletedPayload {
 export type RatingReconciliationOutcome = "confirmed_unanimous" | "provisional_majority" | "fallback_previous_day";
 
 /**
- * Итоговый протокол сверки контрольных сумм таблиц рейтинга специальным порталом к 05:00–06:00 (NC-006#N5-N9, PPT-reconciliation-outcome-known).
+ * Итоговый протокол сверки контрольных сумм таблиц рейтинга специальным порталом к 05:00–06:00 (NC-006#N5-N9, PPT-reconciliation-outcome-known, Q-020).
  */
 export interface RatingReconciliationReport {
   rating_day: RatingDayId;
+  state_version?: number;
   outcome: RatingReconciliationOutcome;
   /**
    * Дата таблицы, действующей с 06:00 (равна вчерашнему подтверждённому дню при fallback_previous_day; NC-006#N9).
@@ -2125,20 +2281,28 @@ export interface RatingReconciliationReport {
   remediation_due_at?: string;
   reconciled_at: string;
   publish_at: string;
+  /**
+   * ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).
+   */
+  portal_signature?: PortalSignature;
 }
 
 /**
- * Каноническая таблица результатов расчёта рейтинга за сутки, от которой берётся контрольная сумма SHA-256 (NC-006#N3, NC-006#N4, Q-011).
+ * Каноническая таблица результатов расчёта рейтинга за сутки, от которой берётся контрольная сумма SHA-256 (NC-006#N3, NC-006#N4, Q-011, Q-020).
  */
 export interface RatingResultTable {
   rating_day: RatingDayId;
-  manifest_operation_id: IdempotencyKey;
+  manifest_operation_id: EventId;
   /**
    * Идентификатор версии правил округления, полуинтервалов и канонизации хеша (открыты в Q-004, Q-011).
    */
   calculation_rules_version: string;
   table_sha256: string;
   rows: ParticipantCodeRatingRow[];
+  /**
+   * ЭЦП владельца таблицы; обязательна в ответе GET-снимка (Q-020).
+   */
+  owner_signature?: OperatorSignature;
 }
 
 /**
@@ -2147,7 +2311,7 @@ export interface RatingResultTable {
 export type RatingScoreBand = "score_60_plus" | "score_40_59" | "below_40";
 
 /**
- * Команда оператора участника мастеру на освобождение ранее заявленной предблокировки задатка (кандидат Q-002).
+ * [ЗАГОТОВКА до Q-002] Команда ведущего оператора участника мастеру на освобождение ранее заявленной предблокировки задатка (Q-002, Q-028).
  */
 export interface ReleaseCollateralLockCommand {
   kind: "command";
@@ -2163,12 +2327,11 @@ export interface ReleaseCollateralLockCommand {
 }
 
 /**
- * Данные команды снятия предварительной блокировки задатка участника, не участвующего в лидерстве (доступна в announced, bidding; кандидат Q-002).
+ * [ЗАГОТОВКА до Q-002] Данные команды снятия предварительной блокировки задатка участника, не участвующего в лидерстве (доступна в announced, bidding; Q-002, Q-026, Q-028).
  */
 export interface ReleaseCollateralLockPayload {
   auction_id: AuctionId;
   participant: OrganizationRef;
-  participant_operator: OperatorCode;
   collateral_lock_ref: string;
   reason?: string;
 }
@@ -2201,12 +2364,11 @@ export interface ReportCollateralStatusCommand {
 }
 
 /**
- * Данные команды подтверждения блокировки задатка и сбора участника в РКП его оператора (доступна в announced, bidding; NC-010#N6, N10, Q-002).
+ * Данные команды подтверждения блокировки задатка и сбора участника в РКП его ведущего оператора (sender обязан совпадать с leading_operator участника в Long list; NC-010#N6, N10, Q-026, Q-027).
  */
 export interface ReportCollateralStatusPayload {
   auction_id: AuctionId;
   participant: OrganizationRef;
-  participant_operator: OperatorCode;
   shortlist_admission_ref: ShortListAdmissionId;
   collateral_lock_ref: string;
   collateral_status: "locked" | "additional_locked";
@@ -2214,7 +2376,7 @@ export interface ReportCollateralStatusPayload {
   locked_base_collateral_amount: Money;
   locked_additional_collateral_amount?: Money;
   /**
-   * Минимальный порог цены ставки, который покрывает заблокированный базовый и дополнительный задаток (NC-010#N7, N11).
+   * Минимальный порог цены ставки с НДС (bid_amount.with_nds), который покрывает заблокированный базовый и дополнительный задаток (NC-010#N7, N11, Q-027).
    */
   covered_min_bid_price: Money;
   locked_at: string;
@@ -2252,7 +2414,7 @@ export interface ReportExecutionRecordErrorCommand {
  */
 export interface ReportExecutionRecordErrorPayload {
   contract_id: ContractId;
-  target_operation_id: IdempotencyKey;
+  target_operation_id: EventId;
   participant: OrganizationRef;
   claim_text: string;
   supporting_documents?: DocumentRef[];
@@ -2271,7 +2433,7 @@ export interface ReportExecutionRecordErrorResult {
 }
 
 /**
- * Команда оператора ведущему оператору записи Long list о выявленных неверных сведениях (HTTPS POST).
+ * Команда оператора ведущему оператору и специальному порталу о выявленных неверных сведениях в записи Long list (HTTPS POST, Q-025).
  */
 export interface ReportLongListIssueCommand {
   kind: "command";
@@ -2287,14 +2449,14 @@ export interface ReportLongListIssueCommand {
 }
 
 /**
- * Данные команды другого оператора о выявленных неверных сведениях в записи Long list (NC-004#N13, PPT-long-list-error-report).
+ * Данные команды другого оператора о выявленных неверных сведениях в записи Long list; направляется одновременно ведущему оператору и на спецпортал, срок 3 р.д. отсчитывается от регистрации на портале (NC-004#N13, Q-025).
  */
 export interface ReportLongListIssuePayload {
   long_list_id: LongListId;
   /**
-   * Ключ идемпотентности оспариваемой версии записи Long list (PPT-long-list-error-report).
+   * Идентификатор event_id оспариваемой версии записи Long list (PPT-long-list-error-report, Q-020).
    */
-  target_operation_id: IdempotencyKey;
+  target_operation_id: EventId;
   target_state_version: number;
   ktru_code?: KtruCode;
   claim_text: string;
@@ -2302,14 +2464,14 @@ export interface ReportLongListIssuePayload {
 }
 
 /**
- * Результат приёма сообщения об ошибке ведущим оператором (срок ответа — 3 рабочих дня; NC-004#N14).
+ * Результат приёма сообщения об ошибке (срок ответа ведущего оператора — 3 рабочих дня от регистрации на спецпортале; NC-004#N14, Q-025).
  */
 export interface ReportLongListIssueResult {
   issue_id: string;
   long_list_id: LongListId;
   status: "open";
   response_due_at: string;
-  recorded_at_leading_operator: string;
+  recorded_at: string;
 }
 
 /**
@@ -2329,7 +2491,7 @@ export interface RequestLeadingOperatorTransferCommand {
 }
 
 /**
- * Данные команды нового выбранного оператора текущему ведущему оператору на передачу записи Long list с полной историей (NC-004#N15, PPT-long-list-record-history, Q-009).
+ * Данные команды нового выбранного оператора текущему ведущему оператору на передачу записи Long list с полной историей; запрещено при наличии активного заблокированного задатка участника в торгах (NC-004#N15, Q-009, Q-026).
  */
 export interface RequestLeadingOperatorTransferPayload {
   long_list_id: LongListId;
@@ -2379,6 +2541,10 @@ export interface ShortListAdmission {
   updated_at: string;
   valid_until_review_at?: string;
   status_reason?: string;
+  /**
+   * ЭЦП специального портала; обязательна в ответе GET-снимка (Q-020).
+   */
+  portal_signature?: PortalSignature;
 }
 
 /**
@@ -2400,6 +2566,10 @@ export interface ShortListAdmissionListResponse {
  * Событие спецпортала: обновлён статус допуска участника в Short list (active / suspended / excluded) в разрезе участник × код КТРУ.
  */
 export interface ShortListAdmissionUpdatedEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события спецпортала (Q-020).
+   */
+  event_id: EventId;
   kind: "event";
   type: "short_list.admission_updated";
   schema_version: "1.0";
@@ -2407,15 +2577,15 @@ export interface ShortListAdmissionUpdatedEvent {
   entity_type: "short_list_admission";
   entity_id: ShortListAdmissionId;
   /**
-   * Монотонная версия состояния сессии комиссии, записи Short list или суточного цикла рейтинга на спецпортале (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   portal_signature: PortalSignature;
   payload: ShortListAdmissionUpdatedPayload;
 }
@@ -2484,6 +2654,10 @@ export interface SpecialAuction {
   accepted_bids_count: number;
   result?: AuctionResult;
   cancellation?: AuctionCancellationInfo;
+  /**
+   * [ЗАГОТОВКА до Q-005] Ссылка на прежний несостоявшийся аукцион при повторном/продлённом раунде (Q-024, Q-028).
+   */
+  previous_auction_id?: AuctionId;
   master_signature: OperatorSignature;
   updated_at: string;
 }
@@ -2534,7 +2708,7 @@ export interface SubmitBidCommand {
 }
 
 /**
- * Данные команды подачи ценового предложения участника через его оператора мастеру (доступна только в статусе bidding; NC-009#N4-N6).
+ * Данные команды подачи ценового предложения участника через его ведущего оператора мастеру (только в статусе bidding; sender обязан совпадать с leading_operator участника; сравнение по bid_amount.with_nds; NC-009#N4-N6, Q-026, Q-027).
  */
 export interface SubmitBidPayload {
   auction_id: AuctionId;
@@ -2542,17 +2716,16 @@ export interface SubmitBidPayload {
    * Идентичность участника для различения одного и двух участников мастером (PPT-bidding-participant-identity).
    */
   participant: OrganizationRef;
-  participant_operator: OperatorCode;
   /**
    * Ссылка на действующую запись допуска участника в Short list по коду закупки (PPT-short-list-admission-check, Q-013, RFC-008).
    */
   shortlist_admission_ref: ShortListAdmissionId;
   /**
-   * Ссылка на активную блокировку задатка (и доп. задатка при скидке >= 20 %) у оператора участника (NC-010#N6, N7, Q-002).
+   * Ссылка на активную блокировку задатка (и доп. задатка при скидке >= 20 % от start_price.with_nds) у ведущего оператора участника (NC-010#N6, N7, Q-027).
    */
   collateral_lock_ref: string;
   /**
-   * Общая предложенная цена по аукциону с разбивкой НДС участника, ниже прежней цены участника и текущей наименьшей цены (NC-009#N4, N5, Q-001).
+   * Общая предложенная цена по аукциону с разбивкой НДС участника; сравнение и пороги считаются по with_nds (NC-009#N4, N5, Q-027).
    */
   bid_amount: PriceMoney;
   item_prices?: BidItemPrice[];
@@ -2638,7 +2811,7 @@ export interface SubmitRatingChecksumCommand {
  */
 export interface SubmitRatingChecksumPayload {
   rating_day: RatingDayId;
-  manifest_operation_id: IdempotencyKey;
+  manifest_operation_id: EventId;
   calculation_rules_version: string;
   row_count: number;
   table_sha256: string;
@@ -2661,7 +2834,7 @@ export interface SubmitRatingChecksumResult {
 }
 
 /**
- * Команда оператора специальному порталу на регистрацию возражения участника по решению комиссии (кандидат Q-005, NC-007#N33).
+ * [ЗАГОТОВКА до Q-005] Команда оператора специальному порталу на регистрацию возражения участника по решению комиссии (Q-005, Q-028, NC-007#N33).
  */
 export interface SubmitShortListAppealCommand {
   kind: "command";
@@ -2677,7 +2850,7 @@ export interface SubmitShortListAppealCommand {
 }
 
 /**
- * Данные команды подачи возражения участника на решение комиссии через его оператора (кандидат Q-005 — порядок прил. 7 отсутствует; NC-007#N33).
+ * [ЗАГОТОВКА до Q-005] Данные команды подачи возражения участника на решение комиссии через его оператора — порядок прил. 7 отсутствует (NC-007#N33, Q-005, Q-028).
  */
 export interface SubmitShortListAppealPayload {
   decision_id: string;
@@ -2691,7 +2864,7 @@ export interface SubmitShortListAppealPayload {
 }
 
 /**
- * Результат регистрации возражения участника на специальном портале (кандидат Q-005).
+ * [ЗАГОТОВКА до Q-005] Результат регистрации возражения участника на специальном портале (Q-005, Q-028).
  */
 export interface SubmitShortListAppealResult {
   appeal_id: string;
@@ -2721,7 +2894,7 @@ export interface SubmitTerminationExplanationCommand {
  */
 export interface SubmitTerminationExplanationPayload {
   contract_id: ContractId;
-  termination_operation_id: IdempotencyKey;
+  termination_operation_id: EventId;
   participant: OrganizationRef;
   explanation_text: string;
   /**
@@ -2749,24 +2922,28 @@ export interface SubmitTerminationExplanationResult {
 export type Tiyin = number;
 
 /**
- * Подтверждение приёмки вебхук-события получателем по state_version (HTTP 200 OK, ADR-006, RFC-011).
+ * Подтверждение приёмки вебхук-события получателем по потоку (entity_type, entity_id, sender) и state_version (HTTP 200 OK, ADR-006, RFC-011, Q-020).
  */
 export interface WebhookAck {
   receiver: ExchangeActorCode;
+  event_id: EventId;
+  sender: ExchangeActorCode;
+  entity_type: string;
   entity_id: string;
   state_version: number;
   /**
-   * applied — версия == local+1 применена; stale_ignored — версия <= local (дубль или опоздавший вебхук); resync_triggered — версия > local+1, запущено догоняющее GET-чтение.
+   * applied — версия == local+1 применена; stale_ignored — версия <= local (дубль или опоздавший вебхук); resync_triggered — версия > local+1, запущен дозапрос пропущенных записей since_version (Q-020).
    */
   status: "applied" | "stale_ignored" | "resync_triggered";
   received_at: string;
 }
 
 /**
- * Сведения об отказе победителя от заключения договора после завершения аукциона — вход для K4 (NC-011#N6, NC-005#N12).
+ * Сведения об отказе победителя от заключения договора после завершения аукциона — вход для K4 и переход права договора к 2-му участнику в контуре договора (NC-011#N6, NC-005#N12, Q-024).
  */
 export interface WinnerContractRefusalRecord {
   refusal_id: string;
+  state_version?: number;
   auction_id: AuctionId;
   /**
    * Локальный или внешний идентификатор лота, упомянутый в норме (NC-011#N6, Q-007).
@@ -2777,13 +2954,25 @@ export interface WinnerContractRefusalRecord {
   participant_operator?: OperatorCode;
   ktru_code?: KtruCode;
   refused_at: string;
+  /**
+   * Признак перехода предложения заключить договор к участнику со 2-м местом (runner_up; Q-024, NC-009#N16).
+   */
+  offered_to_runner_up?: boolean;
   supporting_document?: DocumentRef;
+  /**
+   * ЭЦП оператора договора; обязательна в ответе GET-снимка (Q-020).
+   */
+  owner_signature?: OperatorSignature;
 }
 
 /**
  * Событие: победитель аукциона отказался от заключения договора.
  */
 export interface WinnerRefusedContractEvent {
+  /**
+   * Глобально уникальный идентификатор этой подписанной записи события для ссылок и 5-летнего аудита (Q-020, PPT-exchange-correction-link).
+   */
+  event_id: EventId;
   kind: "event";
   type: "contract.winner_refused";
   schema_version: "1.0";
@@ -2791,15 +2980,15 @@ export interface WinnerRefusedContractEvent {
   entity_type: "contract_refusal";
   entity_id: string;
   /**
-   * Монотонная версия состояния сущности у владельца оригинала (1, 2, 3...) — единственный ключ дедупликации и упорядочивания вебхуков (RFC-011).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
    */
   state_version: number;
   created_at: string;
   causation_id?: IdempotencyKey;
   /**
-   * Ссылка на исправляемую запись при исправлении новой записью (PPT-exchange-correction-link).
+   * Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020).
    */
-  replaces_operation_id?: IdempotencyKey;
+  replaces_operation_id?: EventId;
   operator_signature: OperatorSignature;
   payload: WinnerRefusedContractPayload;
 }
@@ -2825,21 +3014,26 @@ export const API_OPERATIONS = {
   submitBid: { method: "POST", path: "/v1/auctions/{auctionId}/commands/bids", tag: "Auction Commands", operationId: "MasterAuctionCommandApi_submitBid" },
   reportCollateralStatus: { method: "POST", path: "/v1/auctions/{auctionId}/commands/collateral", tag: "Auction Commands", operationId: "MasterAuctionCommandApi_reportCollateralStatus" },
   releaseCollateralLock: { method: "POST", path: "/v1/auctions/{auctionId}/commands/collateral-release", tag: "Auction Commands", operationId: "MasterAuctionCommandApi_releaseCollateralLock" },
+  listAuctionEvents: { method: "GET", path: "/v1/auctions/{auctionId}/events", tag: "Auction Read", operationId: "MasterAuctionReadApi_listAuctionEvents" },
   listCommissionSessions: { method: "GET", path: "/v1/commission/sessions", tag: "Commission Read", operationId: "SpecialPortalCommissionReadApi_listCommissionSessions" },
   getCommissionSession: { method: "GET", path: "/v1/commission/sessions/{sessionId}", tag: "Commission Read", operationId: "SpecialPortalCommissionReadApi_getCommissionSession" },
   submitCommissionOperatorNote: { method: "POST", path: "/v1/commission/sessions/{sessionId}/commands/operator-notes", tag: "Commission Commands", operationId: "SpecialPortalCommissionCommandApi_submitCommissionOperatorNote" },
   listContracts: { method: "GET", path: "/v1/contracts", tag: "Contracts Read", operationId: "OperatorContractExecutionReadApi_listContracts" },
+  getWinnerContractRefusal: { method: "GET", path: "/v1/contracts/refusals/{refusalId}", tag: "Contracts Read", operationId: "OperatorContractExecutionReadApi_getWinnerContractRefusal" },
   listContractStatuses: { method: "GET", path: "/v1/contracts/statuses", tag: "Contracts Read", operationId: "OperatorContractExecutionReadApi_listContractStatuses" },
   getContract: { method: "GET", path: "/v1/contracts/{contractId}", tag: "Contracts Read", operationId: "OperatorContractExecutionReadApi_getContract" },
   reportExecutionRecordError: { method: "POST", path: "/v1/contracts/{contractId}/commands/error-appeals", tag: "Contracts Commands", operationId: "OperatorContractExecutionCommandApi_reportExecutionRecordError" },
   submitTerminationExplanation: { method: "POST", path: "/v1/contracts/{contractId}/commands/termination-explanation", tag: "Contracts Commands", operationId: "OperatorContractExecutionCommandApi_submitTerminationExplanation" },
+  listContractEvents: { method: "GET", path: "/v1/contracts/{contractId}/events", tag: "Contracts Read", operationId: "OperatorContractExecutionReadApi_listContractEvents" },
   listLongListRecords: { method: "GET", path: "/v1/long-list", tag: "Long List Read", operationId: "LeadingOperatorLongListReadApi_listLongListRecords" },
   listLongListStatuses: { method: "GET", path: "/v1/long-list/statuses", tag: "Long List Read", operationId: "LeadingOperatorLongListReadApi_listLongListStatuses" },
   getLongListRecord: { method: "GET", path: "/v1/long-list/{longListId}", tag: "Long List Read", operationId: "LeadingOperatorLongListReadApi_getLongListRecord" },
   reportLongListIssue: { method: "POST", path: "/v1/long-list/{longListId}/commands/issues", tag: "Long List Commands", operationId: "LeadingOperatorLongListCommandApi_reportLongListIssue" },
   requestLeadingOperatorTransfer: { method: "POST", path: "/v1/long-list/{longListId}/commands/transfer", tag: "Long List Commands", operationId: "LeadingOperatorLongListCommandApi_requestLeadingOperatorTransfer" },
+  listLongListEvents: { method: "GET", path: "/v1/long-list/{longListId}/events", tag: "Long List Read", operationId: "LeadingOperatorLongListReadApi_listLongListEvents" },
   getLongListHistory: { method: "GET", path: "/v1/long-list/{longListId}/history", tag: "Long List Read", operationId: "LeadingOperatorLongListReadApi_getLongListHistory" },
   submitRatingChecksum: { method: "POST", path: "/v1/rating/days/{ratingDay}/commands/checksums", tag: "Rating Commands", operationId: "SpecialPortalRatingCommandApi_submitRatingChecksum" },
+  listRatingEvents: { method: "GET", path: "/v1/rating/days/{ratingDay}/events", tag: "Rating Read", operationId: "NightlyRatingReadApi_listRatingEvents" },
   getDailyRatingManifest: { method: "GET", path: "/v1/rating/days/{ratingDay}/manifest", tag: "Rating Read", operationId: "NightlyRatingReadApi_getDailyRatingManifest" },
   getOperatorDailyMetrics: { method: "GET", path: "/v1/rating/days/{ratingDay}/operator-metrics/{operatorCode}", tag: "Rating Read", operationId: "NightlyRatingReadApi_getOperatorDailyMetrics" },
   getDailyRatingReconciliation: { method: "GET", path: "/v1/rating/days/{ratingDay}/reconciliation", tag: "Rating Read", operationId: "NightlyRatingReadApi_getDailyRatingReconciliation" },
@@ -2847,6 +3041,7 @@ export const API_OPERATIONS = {
   getParticipantActiveRatings: { method: "GET", path: "/v1/rating/participants/{inn}", tag: "Rating Read", operationId: "NightlyRatingReadApi_getParticipantActiveRatings" },
   listShortListAdmissions: { method: "GET", path: "/v1/short-list", tag: "Short List Read", operationId: "SpecialPortalShortListReadApi_listShortListAdmissions" },
   submitShortListAppeal: { method: "POST", path: "/v1/short-list/commands/appeals", tag: "Short List Commands", operationId: "SpecialPortalShortListCommandApi_submitShortListAppeal" },
+  registerLongListIssueAtPortal: { method: "POST", path: "/v1/short-list/commands/long-list/{longListId}/issues", tag: "Short List Commands", operationId: "SpecialPortalShortListCommandApi_registerLongListIssueAtPortal" },
   listShortListStatuses: { method: "GET", path: "/v1/short-list/statuses", tag: "Short List Read", operationId: "SpecialPortalShortListReadApi_listShortListStatuses" },
   getShortListAdmission: { method: "GET", path: "/v1/short-list/{admissionId}", tag: "Short List Read", operationId: "SpecialPortalShortListReadApi_getShortListAdmission" },
   receiveAuctionEvent: { method: "POST", path: "/v1/webhooks/auction-events", tag: "Event Webhooks", operationId: "OperatorEventWebhookApi_receiveAuctionEvent" },

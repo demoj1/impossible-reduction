@@ -19,10 +19,10 @@ using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 
 @service(#{
-  title: "Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.4)",
+  title: "Special Auction, Prequalification & Rating Inter-Operator Exchange API (Draft v0.5)",
 })
-@info(#{ version: "0.4.0" })
-@doc("Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006, ADR-007, ADR-008, RFC-007..RFC-011, Q-006).")
+@info(#{ version: "0.5.0" })
+@doc("Межоператорский HTTPS-контракт специального аукциона, контура предотбора (Long list, комиссия, Short list), исполнения договоров и ночной сверки рейтинга (ADR-006..ADR-009, RFC-004..RFC-011, Q-006, Q-020..Q-030).")
 namespace SpecialAuctionExchange;
 
 @tag("Auction Read")
@@ -57,6 +57,20 @@ interface MasterAuctionReadApi {
   @get
   listAuctionBids(@path auctionId: AuctionId):
     | AuctionBidListResponse
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
+
+  @doc("Дозапрос пропущенных подписанных записей событий аукциона после указанной версии state_version (Q-020, RFC-011).")
+  @route("/{auctionId}/events")
+  @get
+  listAuctionEvents(
+    @path auctionId: AuctionId,
+    @query since_version?: int64 = 0,
+    @query limit?: int32 = 100,
+  ):
+    | EventLogPage<AnyAuctionEvent>
     | {
         @statusCode statusCode: 404;
         @body error: CommandError;
@@ -108,7 +122,7 @@ interface MasterAuctionCommandApi {
         @body error: CommandError;
       };
 
-  @doc("Синхронно освободить предварительную блокировку задатка участника без лидерства (кандидат Q-002; статусы announced, bidding).")
+  @doc("[ЗАГОТОВКА до Q-002] Синхронно освободить предварительную блокировку задатка участника без лидерства (статусы announced, bidding; Q-002, Q-028).")
   @route("/collateral-release")
   @post
   releaseCollateralLock(
@@ -163,6 +177,20 @@ interface LeadingOperatorLongListReadApi {
   @get
   getLongListHistory(@path longListId: LongListId):
     | LongListHistoryResponse
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
+
+  @doc("Дозапрос пропущенных подписанных записей событий Long list после указанной версии state_version (Q-020, RFC-011).")
+  @route("/{longListId}/events")
+  @get
+  listLongListEvents(
+    @path longListId: LongListId,
+    @query since_version?: int64 = 0,
+    @query limit?: int32 = 100,
+  ):
+    | EventLogPage<AnyPrequalificationEvent>
     | {
         @statusCode statusCode: 404;
         @body error: CommandError;
@@ -296,7 +324,7 @@ interface SpecialPortalShortListReadApi {
 @tag("Short List Commands")
 @route("/v1/short-list/commands")
 interface SpecialPortalShortListCommandApi {
-  @doc("Подать через оператора подписанное участником возражение на решение комиссии (кандидат Q-005 — прил. 7 отсутствует; NC-007#N33).")
+  @doc("[ЗАГОТОВКА до Q-005] Подать через оператора подписанное участником возражение на решение комиссии — порядок прил. 7 отсутствует (NC-007#N33, Q-005, Q-028).")
   @route("/appeals")
   @post
   submitShortListAppeal(
@@ -306,6 +334,27 @@ interface SpecialPortalShortListCommandApi {
     | {
         @statusCode statusCode: 200;
         @body response: CommandResponse<SubmitShortListAppealResult>;
+      }
+    | {
+        @statusCode statusCode: 409;
+        @body error: CommandError;
+      }
+    | {
+        @statusCode statusCode: 422;
+        @body error: CommandError;
+      };
+
+  @doc("Зарегистрировать на специальном портале сообщение другого оператора о неверных сведениях в записи Long list — направляется напрямую ведущему оператору и порталу, срок 3 р.д. отсчитывается от записи на портале (NC-004#N13, Q-025).")
+  @route("/long-list/{longListId}/issues")
+  @post
+  registerLongListIssueAtPortal(
+    @path longListId: LongListId,
+    @header("Idempotency-Key") idempotencyKey: IdempotencyKey,
+    @body command: ReportLongListIssueCommand,
+  ):
+    | {
+        @statusCode statusCode: 200;
+        @body response: CommandResponse<ReportLongListIssueResult>;
       }
     | {
         @statusCode statusCode: 409;
@@ -336,11 +385,35 @@ interface OperatorContractExecutionReadApi {
   @get
   listContractStatuses(): ContractStatusDescriptor[];
 
-  @doc("Актуальный снимок карточки договора и его исполнения по идентификатору (PPT-execution-contract-id-unique).")
+  @doc("Актуальный снимок карточки договора и его исполнения по идентификатору с подписью владельца (PPT-execution-contract-id-unique, Q-020).")
   @route("/{contractId}")
   @get
   getContract(@path contractId: ContractId):
     | ContractRecord
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
+
+  @doc("Дозапрос пропущенных подписанных записей событий договора после указанной версии state_version (Q-020, RFC-011).")
+  @route("/{contractId}/events")
+  @get
+  listContractEvents(
+    @path contractId: ContractId,
+    @query since_version?: int64 = 0,
+    @query limit?: int32 = 100,
+  ):
+    | EventLogPage<AnyContractExecutionEvent>
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
+
+  @doc("Снимок записи об отказе победителя от заключения договора (NC-011#N6, Q-020, Q-024).")
+  @route("/refusals/{refusalId}")
+  @get
+  getWinnerContractRefusal(@path refusalId: string):
+    | WinnerContractRefusalRecord
     | {
         @statusCode statusCode: 404;
         @body error: CommandError;
@@ -448,6 +521,20 @@ interface NightlyRatingReadApi {
         @statusCode statusCode: 404;
         @body error: CommandError;
       };
+
+  @doc("Дозапрос пропущенных подписанных записей событий суточного цикла рейтинга после указанной версии state_version (Q-020, RFC-011).")
+  @route("/days/{ratingDay}/events")
+  @get
+  listRatingEvents(
+    @path ratingDay: RatingDayId,
+    @query since_version?: int64 = 0,
+    @query limit?: int32 = 100,
+  ):
+    | EventLogPage<AnyRatingEvent>
+    | {
+        @statusCode statusCode: 404;
+        @body error: CommandError;
+      };
 }
 
 @tag("Rating Commands")
@@ -478,7 +565,7 @@ interface SpecialPortalRatingCommandApi {
 @tag("Event Webhooks")
 @route("/v1/webhooks")
 interface OperatorEventWebhookApi {
-  @doc("Входящий HTTPS-вебхук событий аукциона; дедупликация, порядок и обнаружение пропусков выполняются по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-011).")
+  @doc("Входящий HTTPS-вебхук событий аукциона; дедупликация, порядок и обнаружение пропусков выполняются по составному ключу потока (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-011, Q-020).")
   @route("/auction-events")
   @post
   receiveAuctionEvent(@body event: AnyAuctionEvent): {
@@ -486,7 +573,7 @@ interface OperatorEventWebhookApi {
     @body ack: WebhookAck;
   };
 
-  @doc("Входящий HTTPS-вебхук событий предотбора (Long list, комиссия, Short list); дедупликация и порядок — по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-008, RFC-011).")
+  @doc("Входящий HTTPS-вебхук событий предотбора (Long list, комиссия, Short list); дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-008, RFC-011, Q-020).")
   @route("/prequalification-events")
   @post
   receivePrequalificationEvent(@body event: AnyPrequalificationEvent): {
@@ -494,7 +581,7 @@ interface OperatorEventWebhookApi {
     @body ack: WebhookAck;
   };
 
-  @doc("Входящий HTTPS-вебхук событий исполнения договоров; дедупликация и порядок — по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-009, RFC-011).")
+  @doc("Входящий HTTPS-вебхук событий исполнения договоров; дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-009, RFC-011, Q-020).")
   @route("/execution-events")
   @post
   receiveExecutionEvent(@body event: AnyContractExecutionEvent): {
@@ -502,7 +589,7 @@ interface OperatorEventWebhookApi {
     @body ack: WebhookAck;
   };
 
-  @doc("Входящий HTTPS-вебхук ночного цикла рейтинга (02:00, манифест, сверка 06:00); дедупликация и порядок — по (entity_id, state_version) без Idempotency-Key (ADR-006, RFC-009, RFC-011).")
+  @doc("Входящий HTTPS-вебхук ночного цикла рейтинга (02:00, манифест, сверка 06:00); дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key — устраняет коллизию пакетов 4 операторов за одну дату (ADR-006, RFC-009, RFC-011, Q-020).")
   @route("/rating-events")
   @post
   receiveRatingEvent(@body event: AnyRatingEvent): {

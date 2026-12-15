@@ -87,10 +87,10 @@
 
 | Команда (TypeSpec-модель) | `type` в конверте | Кто → Кому | Допустимое состояние | Суть и нормативное основание |
 |---|---|---|---|---|
-| `ReportLongListIssueCommand` | `long_list.report_issue` | Другой оператор → Ведущий оператор | Запись опубликована (`active` / `suspended`) | Обоснованное сообщение о неверных сведениях в конкретной версии записи ([NC-004#N13](../../concepts/nc-004-long-list.md#N13), [PPT-long-list-error-report](../requirements/preproject/PPT-long-list-error-report.md)). Запускает таймер 3 р.д. и порождает `LongListIssueReportedEvent` для всех узлов, включая спецпортал |
-| `RequestLeadingOperatorTransferCommand` | `long_list.request_leading_transfer` | Новый ведущий оператор → Текущий ведущий оператор | Любой статус записи, нет незавершённой передачи | Запрос на смену ведущего оператора по заявлению участника, подписанному `ParticipantSignature` ([NC-004#N15](../../concepts/nc-004-long-list.md#N15), [PPT-long-list-record-history](../requirements/preproject/PPT-long-list-record-history.md), [Q-009](../questions/Q-009-leading-operator.md)). Передаёт право записи и полную историю новому ведущему оператору |
+| `ReportLongListIssueCommand` | `long_list.report_issue` | Другой оператор → Ведущий оператор **и** `special_portal` ([Q-025](../questions/Q-025-long-list-issue-route.md)) | Запись опубликована (`active` / `suspended`) | Обоснованное сообщение о неверных сведениях в конкретной версии записи ([NC-004#N13](../../concepts/nc-004-long-list.md#N13), [PPT-long-list-error-report](../requirements/preproject/PPT-long-list-error-report.md)). Отправляется напрямую обоим (`reportLongListIssue` ведущему и `registerLongListIssueAtPortal` на спецпортал); таймер 3 р.д. отсчитывается от записи на портале |
+| `RequestLeadingOperatorTransferCommand` | `long_list.request_leading_transfer` | Новый ведущий оператор → Текущий ведущий оператор | Любой статус записи, нет незавершённой передачи и **нет активного заблокированного задатка в торгах** ([Q-026](../questions/Q-026-participant-operator-vs-leading.md)) | Запрос на смену ведущего оператора по заявлению участника, подписанному `ParticipantSignature` ([NC-004#N15](../../concepts/nc-004-long-list.md#N15), [PPT-long-list-record-history](../requirements/preproject/PPT-long-list-record-history.md), [Q-009](../questions/Q-009-leading-operator.md)). Передаёт право записи и полную историю новому ведущему оператору |
 | `SubmitCommissionOperatorNoteCommand` | `commission.submit_operator_note` | Оператор → `special_portal` | Сессия комиссии в `open_for_notes` (`<= 3` р.д.) | Внесение представителем оператора дополнительной справки или заключения в кабинет комиссии по пункту повестки `участник × ktru_code` ([NC-007#N18](../../concepts/nc-007-short-list-commission.md#N18), [NC-007#N19](../../concepts/nc-007-short-list-commission.md#N19)) |
-| `SubmitShortListAppealCommand` *(кандидат `?`, [Q-005](../questions/Q-005-sources.md))* | `short_list.submit_appeal` | Оператор участника → `special_portal` | После `commission.decision_published` | Подача подписанного участником (`ParticipantSignature`) возражения на решение комиссии ([NC-007#N33](../../concepts/nc-007-short-list-commission.md#N33); сроки и основания зависят от отсутствующего приложения 7 — [Q-005](../questions/Q-005-sources.md)) |
+| `SubmitShortListAppealCommand` *(`[ЗАГОТОВКА до Q-005]`, [Q-028](../questions/Q-028-agreed-scope.md))* | `short_list.submit_appeal` | Оператор участника → `special_portal` | После `commission.decision_published` | Подача подписанного участником (`ParticipantSignature`) возражения на решение комиссии ([NC-007#N33](../../concepts/nc-007-short-list-commission.md#N33); необязательная заготовка до получения приложения 7 — [Q-005](../questions/Q-005-sources.md)) |
 
 ## 4. Каталог вебхук-событий (`receivePrequalificationEvent`)
 
@@ -123,7 +123,12 @@
   - `listCommissionSessions` и `getCommissionSession` — повестка, сроки и опубликованные решения сессии комиссии;
   - `listShortListAdmissions`, `listShortListStatuses` и `getShortListAdmission` — актуальный реестр и снимок записей допуска `ShortListAdmission` в разрезе `участник × ktru_code`.
 
-## 6. Связь с открытыми вопросами
+## 6. Граница закреплённого контракта и заготовок ([Q-028](../questions/Q-028-agreed-scope.md))
+
+- **Закреплено (идёт на подпись и в реализацию):** владение `LongListRecord` за ведущим оператором, владение `CommissionSessionSummary` / `ShortListAdmission` за `special_portal` ([Q-006](../questions/Q-006-admission-owner.md)), 4 канонических основания `Article36Ground` ([Q-030](../questions/Q-030-article-36-grounds.md)), маршрут жалобы напрямую ведущему и на портал ([Q-025](../questions/Q-025-long-list-issue-route.md)), запрет смены ведущего при активном задатке ([Q-026](../questions/Q-026-participant-operator-vs-leading.md)), дозапрос записей `listLongListEvents` (`since_version`, [Q-020](../questions/Q-020-event-record-recovery.md)), все 9 вебхук-событий и команды `reportLongListIssue`, `registerLongListIssueAtPortal`, `requestLeadingOperatorTransfer`, `submitCommissionOperatorNote`.
+- **Заготовки до закрытия `Q-*` (необязательны к реализации до решения вопроса):** команда `submitShortListAppeal` (`Q-005`), точные триггеры `suspended` vs `excluded` (`Q-018`), точные регламентные сроки смены ведущего (`Q-009`), единый ключ филиалов (`Q-010`), многокодовое участие (`Q-013`).
+
+## 7. Связь с открытыми вопросами
 
 | Вопрос | Статус | Как отражён в RFC-008 и TypeSpec-схемах |
 |---|---|---|
@@ -142,8 +147,10 @@
 | EBIRJA | Не назначен | pending | — | — | Нет подтверждения |
 | Hayotbirja | Не назначен | pending | — | — | Нет подтверждения |
 | Cooperation | Не назначен | pending | — | — | Нет подтверждения |
+| Special Portal | Не назначен | pending | — | — | Добавлен по Q-022 |
 
 ## История версий
 
 - 2026-12-14: v1 подготовлена по поручению пользователя ([SRC-018](../../incoming/session/2026-12-14-prequalification-lists-design.md)) вместе со сквозным руководством и пакетом TypeSpec-схем.
 - 2026-12-14: v1 закреплена решением проекта (`agreed`, [SRC-020](../../incoming/session/2026-12-14-rfc-signoff-packs-and-audit.md)) и включена в [Пачку 3 на подпись операторам](signoff-packs.md). Позиции операторов — `pending`; связанные открытые вопросы `Q-*` оставлены `open`.
+- 2026-12-15: уточнено по [SRC-023](../../incoming/session/2026-12-15-cleanup-and-q029-q030.md) и [SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md): 4 основания ст. 36 ([Q-030](../questions/Q-030-article-36-grounds.md)), двойная отправка жалобы ведущему и на спецпортал ([Q-025](../questions/Q-025-long-list-issue-route.md)), запрет смены ведущего при активном задатке ([Q-026](../questions/Q-026-participant-operator-vs-leading.md)), разметка заготовок ([Q-028](../questions/Q-028-agreed-scope.md)), добавлен Special Portal ([Q-022](../questions/Q-022-special-portal-role.md)).

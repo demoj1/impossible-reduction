@@ -95,11 +95,12 @@
 ## Завершение и публикация
 
 - Исходники и документацию правь через apply_patch/Edit/Write.
-- **Обязательный гейт перед коммитом и публикацией:** после любой правки `*.tsp` запусти `make fmt && make generate`, затем перед коммитом запусти **`make check`** ([Makefile](Makefile), CI — [.github/workflows/check.yml](.github/workflows/check.yml)) и убедись в коде возврата `0`. `make check` обязан проходить без единой ошибки и предупреждения и включает четыре проверки:
+- **Обязательный гейт перед коммитом и публикацией:** после любой правки `*.tsp` запусти `make fmt && make generate`, затем перед коммитом запусти **`make check`** ([Makefile](Makefile), CI — [.github/workflows/check.yml](.github/workflows/check.yml)) и убедись в коде возврата `0`. `make check` обязан проходить без единой ошибки и предупреждения и включает пять проверок:
   1. `make check-links` — все Markdown-ссылки и `#якоря` (`lychee --config lychee.toml .`, [lychee.toml](lychee.toml));
   2. `make check-typespec` — каноническое форматирование (`tsp format --check "*.tsp"`, автоформат — `make fmt`) и компиляция TypeSpec-схем (`tsp compile main.tsp --warn-as-error`);
   3. `make check-generated` — байт-в-байт свежесть автогенерируемых `doc/integrations/platforms/schemas/generated/{openapi.yaml,schemas.json,types.ts,api-reference.md}` и строгая валидация всех ```` ```json ```` примеров команд/событий в `doc/` против TypeSpec-схем ([scripts/generate_from_typespec.mjs](scripts/generate_from_typespec.mjs));
-  4. `make check-integrity` — выход ссылок за корень репа, валидность всех `.json`, ```` ```json ```` блоков и `.svg`, границы домов знаний `ADR-005`, запрет дублирования HTTP-маршрутов `/v1/...` вне `main.tsp`, синхронность всех реестров (`RFC`, `ADR`, `Q`, `NC`, `PPT`, `VTR`, `incoming/session`) и отсутствие файлов-сирот ([scripts/lint_repo.py](scripts/lint_repo.py)).
+  4. `make check-integrity` — выход ссылок за корень репа, валидность всех `.json`, ```` ```json ```` блоков и `.svg`, границы домов знаний `ADR-005`, запрет дублирования HTTP-маршрутов `/v1/...` вне `main.tsp`, синхронность всех реестров (`RFC`, `ADR`, `Q`, `NC`, `PPT`, `VTR`, `incoming/session`) и отсутствие файлов-сирот ([scripts/lint_repo.py](scripts/lint_repo.py));
+  5. `make check-security` — скан секретов, токенов и утечек внутренностей площадок по рабочему дереву и git-истории (`gitleaks dir + git --config .gitleaks.toml`, [.gitleaks.toml](.gitleaks.toml)).
   Коммит и push при красном `make check` запрещены. Проверь фактический состав изменений.
 - Обновляй только затронутые реестры, документы и сценарии; гипотезы и открытые вопросы не закрывай автоматически.
 - Коммит/push должны включать только порученные изменения; отдельно проверь файлы, скрытые глобальным ignore, например SQL.

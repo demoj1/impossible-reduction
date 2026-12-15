@@ -4,11 +4,10 @@ import "./auction.tsp";
 
 namespace SpecialAuctionExchange;
 
-@doc("Данные команды подтверждения блокировки задатка и сбора участника в РКП его оператора (доступна в announced, bidding; NC-010#N6, N10, Q-002).")
+@doc("Данные команды подтверждения блокировки задатка и сбора участника в РКП его ведущего оператора (sender обязан совпадать с leading_operator участника в Long list; NC-010#N6, N10, Q-026, Q-027).")
 model ReportCollateralStatusPayload {
   auction_id: AuctionId;
   participant: OrganizationRef;
-  participant_operator: OperatorCode;
   shortlist_admission_ref: ShortListAdmissionId;
   collateral_lock_ref: string;
   collateral_status:
@@ -18,7 +17,7 @@ model ReportCollateralStatusPayload {
   locked_base_collateral_amount: Money;
   locked_additional_collateral_amount?: Money;
 
-  @doc("Минимальный порог цены ставки, который покрывает заблокированный базовый и дополнительный задаток (NC-010#N7, N11).")
+  @doc("Минимальный порог цены ставки с НДС (bid_amount.with_nds), который покрывает заблокированный базовый и дополнительный задаток (NC-010#N7, N11, Q-027).")
   covered_min_bid_price: Money;
 
   locked_at: utcDateTime;
@@ -48,22 +47,20 @@ model BidItemPrice {
   line_total: PriceMoney;
 }
 
-@doc("Данные команды подачи ценового предложения участника через его оператора мастеру (доступна только в статусе bidding; NC-009#N4-N6).")
+@doc("Данные команды подачи ценового предложения участника через его ведущего оператора мастеру (только в статусе bidding; sender обязан совпадать с leading_operator участника; сравнение по bid_amount.with_nds; NC-009#N4-N6, Q-026, Q-027).")
 model SubmitBidPayload {
   auction_id: AuctionId;
 
   @doc("Идентичность участника для различения одного и двух участников мастером (PPT-bidding-participant-identity).")
   participant: OrganizationRef;
 
-  participant_operator: OperatorCode;
-
   @doc("Ссылка на действующую запись допуска участника в Short list по коду закупки (PPT-short-list-admission-check, Q-013, RFC-008).")
   shortlist_admission_ref: ShortListAdmissionId;
 
-  @doc("Ссылка на активную блокировку задатка (и доп. задатка при скидке >= 20 %) у оператора участника (NC-010#N6, N7, Q-002).")
+  @doc("Ссылка на активную блокировку задатка (и доп. задатка при скидке >= 20 % от start_price.with_nds) у ведущего оператора участника (NC-010#N6, N7, Q-027).")
   collateral_lock_ref: string;
 
-  @doc("Общая предложенная цена по аукциону с разбивкой НДС участника, ниже прежней цены участника и текущей наименьшей цены (NC-009#N4, N5, Q-001).")
+  @doc("Общая предложенная цена по аукциону с разбивкой НДС участника; сравнение и пороги считаются по with_nds (NC-009#N4, N5, Q-027).")
   bid_amount: PriceMoney;
 
   item_prices?: BidItemPrice[];
@@ -92,16 +89,15 @@ model SubmitBidResult {
   rejection_message?: string;
 }
 
-@doc("Данные команды снятия предварительной блокировки задатка участника, не участвующего в лидерстве (доступна в announced, bidding; кандидат Q-002).")
+@doc("[ЗАГОТОВКА до Q-002] Данные команды снятия предварительной блокировки задатка участника, не участвующего в лидерстве (доступна в announced, bidding; Q-002, Q-026, Q-028).")
 model ReleaseCollateralLockPayload {
   auction_id: AuctionId;
   participant: OrganizationRef;
-  participant_operator: OperatorCode;
   collateral_lock_ref: string;
   reason?: string;
 }
 
-@doc("Команда оператора участника мастеру на освобождение ранее заявленной предблокировки задатка (кандидат Q-002).")
+@doc("[ЗАГОТОВКА до Q-002] Команда ведущего оператора участника мастеру на освобождение ранее заявленной предблокировки задатка (Q-002, Q-028).")
 model ReleaseCollateralLockCommand is CommandEnvelope<
   "auction.release_collateral_lock",
   ReleaseCollateralLockPayload

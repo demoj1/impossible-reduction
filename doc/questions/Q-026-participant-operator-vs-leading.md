@@ -1,6 +1,6 @@
 # Q-026: Оператор участника в аукционе и ведущий оператор — один и тот же?
 
-Статус: open\
+Статус: closed\
 Создан: 2026-12-15\
 Кому адресован: проект (архитектурное решение — Дмитрий Дубина, [SRC-012](../../incoming/session/2026-12-10-normative-base-scope.md)); операторы — по мере подключения
 
@@ -29,16 +29,16 @@
 
 ## Предлагаемое решение
 
-Точный текст решения пока не подготовлен.
+Версия v1 (вариант 3): оператор участника в аукционе всегда равен его текущему `leading_operator` из записи Long list (мастер проверяет `sender == leading_operator`; дублирующее поле `participant_operator` удалено из команд аукциона), а смена ведущего оператора запрещена, пока у участника есть активный заблокированный задаток в торгах.
 
 ## Решение проекта
 
-Не принято.
+Принято проектом — Дмитрий Дубина, 2026-12-15 ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)): вариант 3.
 
 ## Позиции операторов
 
-Версия решения: v1 (текст ещё не подготовлен).
-[Операторы](../participants.md) подключаются по мере работы; строка pending решению не мешает.
+Версия решения: v1.
+[Участники](../participants.md) подключаются по мере работы; строка pending решению не мешает.
 
 | Оператор | Представитель | Позиция | Версия | Дата | Основание / замечание |
 |---|---|---|---|---|---|
@@ -49,8 +49,9 @@
 
 ## Применение решения
 
-Пока не выполнено. Для closed нужны решение проекта и ссылки на обновлённые документы.
+Выполнено 2026-12-15: поле `participant_operator` удалено из команд в [commands.tsp](../integrations/platforms/schemas/commands.tsp), обновлены [prequalification-commands.tsp](../integrations/platforms/schemas/prequalification-commands.tsp), [RFC-007](../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../proposals/RFC-008-prequalification-long-short-list.md), [auction-lifecycle.md](../integrations/platforms/auction-lifecycle.md) и [signoff-packs.md](../proposals/signoff-packs.md).
 
 ## История версий и позиций
 
 - 2026-12-15: вопрос открыт по проверке модели v1 ([SRC-022](../../incoming/session/2026-12-15-model-review.md)).
+- 2026-12-15: принято решение проекта (v1, вариант 3) и применено — статус `closed` ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)).

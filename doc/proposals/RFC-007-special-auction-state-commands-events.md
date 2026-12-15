@@ -91,37 +91,45 @@
 
 По решению проекта ([SRC-017](../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md)) все суммы передаются строго в **тийинах** (`Tiyin`, `int64 >= 0`, `1 UZS = 100 тийинов`) с разделением на два типа в [common.tsp](../integrations/platforms/schemas/common.tsp):
 - **`Money` (`{ amount, currency }`)** — суммы без налоговой разбивки: блокировки задатка 3 %, дополнительного задатка, сбора 0,5 %, порог покрытия `covered_min_bid_price`, триггер антидемпинга и минимальный шаг;
-- **`PriceMoney` (`{ currency, without_nds, with_nds, nds_amount, nds_rate }`)** — все цены позиций, стартовая цена, ставка участника, текущая наименьшая цена и финальная цена договора (`nds_amount` и `nds_rate` равны `null` для операций/участников без НДС; инвариант `with_nds == without_nds + (nds_amount ?? 0)`). База сравнения ставок мастером (`without_nds` или `with_nds`) фиксируется отдельно в [Q-001](../questions/Q-001-bid-authority.md).
+- **`PriceMoney` (`{ currency, without_nds, with_nds, nds_amount, nds_rate }`)** — все цены позиций, стартовая цена, ставка участника, текущая наименьшая цена и финальная цена договора (`nds_amount` и `nds_rate` равны `null` для операций/участников без НДС; инвариант `with_nds == without_nds + (nds_amount ?? 0)`). По решению проекта [Q-027](../questions/Q-027-price-base-with-vat.md) ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)) **все ценовые правила (сравнение ставок, порог `-20 %`, задаток `3 %`, сбор `0,5 %`, `covered_min_bid_price`) рассчитываются по `with_nds`**.
 
-В соответствии с [ADR-008](../adr/ADR-008-command-event-read.md):
+В соответствии с [ADR-008](../adr/ADR-008-command-event-read.md) и [Q-020](../questions/Q-020-event-record-recovery.md):
 
 - `listAuctions` ([main.tsp](../integrations/platforms/schemas/main.tsp)) — каталог объявленных аукционов мастера с фильтрацией по статусу, коду КТРУ и пагинацией;
-- `getAuction` — актуальный снимок `SpecialAuction` с текущим `state_version` (для прямого чтения по [RFC-001](RFC-001-auction-state.md) и восстановления после пропуска вебхуков);
+- `getAuction` — актуальный подписанный снимок `SpecialAuction` с текущим `state_version` (для первичного старта и сверки);
 - `listAuctionBids` — обезличенная лента принятых ставок во время `bidding` и раскрытая — после `completed`;
-- Повтор синхронного `POST` команды с тем же `Idempotency-Key` возвращает сохранённый `CommandResponse` из `command_results` ([RFC-011](RFC-011-idempotency-header-and-state-version.md)).
+- `listAuctionEvents` (`?since_version=N`) — дозапрос пропущенных подписанных записей событий аукциона;
+- Мастер ставит вебхук в `outbox` в той же транзакции, что и обновление цены для своего UI (без ожидания HTTP-ответа других площадок), а все принятые и отклонённые команды сохраняет в аудит-журнале `command_results` ([Q-023](../questions/Q-023-equal-conditions-in-bidding.md)). Статусы `completed` и `failed` терминальны для торгов; отказ победителя и переход ко 2-му участнику ведутся в контуре договора ([Q-024](../questions/Q-024-auction-after-result.md)). Ставки и уведомления о задатке принимаются только от текущего `leading_operator` участника ([Q-026](../questions/Q-026-participant-operator-vs-leading.md)).
 
-## 5. Связь с открытыми вопросами (что схема параметризует, но не закрывает сама)
+## 5. Граница закреплённого контракта и заготовок ([Q-028](../questions/Q-028-agreed-scope.md))
+
+- **Закреплено (идёт на подпись и в реализацию):** статусы `announced`, `bidding`, `closing`, `completed`, `failed`, `cancelled`, команды `reportCollateralStatus` и `submitBid` (от `leading_operator`, сравнение по `with_nds`), все события с `event_id` и дозапрос `listAuctionEvents`.
+- **Заготовки до закрытия `Q-*` (необязательны к реализации до решения вопроса):** команда `releaseCollateralLock` (`Q-002`), минимальный шаг `min_step_amount` и отдельное событие `AuctionBiddingExtendedEvent` (`Q-001`, `Q-019`), поле `previous_auction_id` (`Q-005`), точные основания отмены/исправления объявления (`Q-014`).
+
+## 6. Связь с открытыми вопросами (что схема параметризует, но не закрывает сама)
 
 | Вопрос | Как отражён в TypeSpec-схемах |
 |---|---|
-| [Q-001](../questions/Q-001-bid-authority.md) | В `SubmitBidCommand` и `BidRejectionReason` заложены коды для шага, равных цен и переторжки; выбор точного бизнес-правила остаётся за Q-001 |
-| [Q-002](../questions/Q-002-collateral.md) | Поддержаны оба варианта подтверждения обеспечения: предварительный `ReportCollateralStatusCommand` и ссылка `collateral_lock_ref` внутри `SubmitBidCommand` |
+| [Q-001](../questions/Q-001-bid-authority.md) | В `SubmitBidCommand` и `BidRejectionCode` заложены коды для шага, равных цен и переторжки; выбор точного бизнес-правила остаётся за Q-001 |
+| [Q-002](../questions/Q-002-collateral.md) | Поддержаны оба варианта подтверждения обеспечения: предварительный `ReportCollateralStatusCommand` и ссылка `collateral_lock_ref` внутри `SubmitBidCommand`; `releaseCollateralLock` помечена заготовкой |
 | [Q-007](../questions/Q-007-auction-id.md) | `AuctionId` описан строковым скаляром с примером композитного формата (`<master>:<local_id>`); окончательный шаблон закрепит Q-007 |
 | [Q-010](../questions/Q-010-company-matching.md) | `OrganizationRef` передаёт `inn` вместе с картой филиальных кодов `branches` и локальным ID источника, не сводя компанию к одному ИНН |
-| [Q-012](../questions/Q-012-operation-delivery.md) | Конверты `CommandEnvelope` / `EventEnvelope`, HTTP-заголовок `Idempotency-Key` и `state_version` типизированы; TTL и расписание ретраев остаются в Q-012 |
+| [Q-012](../questions/Q-012-operation-delivery.md) | Конверты `CommandEnvelope` / `EventEnvelope`, HTTP-заголовок `Idempotency-Key`, `event_id` и `state_version` типизированы; TTL, mTLS и SLA остаются в Q-012 |
 | [Q-013](../questions/Q-013-shortlist-code-participation.md) | В аукционе и ставке передаются `ktru_codes` и `shortlist_admission_ref` |
-| [Q-014](../questions/Q-014-announcement-states.md) | Предпубликационные статусы оставлены внутренними у мастера, а `UpdateAnnouncement` и `CancelAuction` выделены явно |
+| [Q-014](../questions/Q-014-announcement-states.md) | Предпубликационные статусы оставлены внутренними у мастера, а события `AuctionAnnouncementUpdatedEvent` и `AuctionCancelledEvent` выделены явно |
 
-## Позиции операторов по v1
+## Позиции участников по v1
 
-| Оператор | Представитель | Позиция | Версия | Дата | Основание / замечание |
+| Участник | Представитель | Позиция | Версия | Дата | Основание / замечание |
 |---|---|---|---|---|---|
 | UZEX | Не назначен | pending | — | — | Нет подтверждения |
 | EBIRJA | Не назначен | pending | — | — | Нет подтверждения |
 | Hayotbirja | Не назначен | pending | — | — | Нет подтверждения |
 | Cooperation | Не назначен | pending | — | — | Нет подтверждения |
+| Special Portal | Не назначен | pending | — | — | Добавлен по Q-022 |
 
 ## История версий
 
 - 2026-12-14: v1 подготовлена по поручению пользователя ([SRC-017](../../incoming/session/2026-12-14-accept-foundational-rfcs-and-auction-typespec.md)) вместе с полным пакетом TypeSpec-схем.
 - 2026-12-14: v1 закреплена решением проекта (`agreed`, [SRC-020](../../incoming/session/2026-12-14-rfc-signoff-packs-and-audit.md)) и включена в [Пачку 3 на подпись операторам](signoff-packs.md). Позиции операторов — `pending`; уточняющие вопросы `Q-*` оставлены `open`.
+- 2026-12-15: уточнено по [SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md): сравнение цен и пороги строго по `with_nds` ([Q-027](../questions/Q-027-price-base-with-vat.md)), привязка ставки к `leading_operator` без дубля `participant_operator` ([Q-026](../questions/Q-026-participant-operator-vs-leading.md)), `completed`/`failed` конечны ([Q-024](../questions/Q-024-auction-after-result.md)), равные условия через outbox + аудит `command_results` ([Q-023](../questions/Q-023-equal-conditions-in-bidding.md)), разметка заготовок ([Q-028](../questions/Q-028-agreed-scope.md)), добавлен Special Portal ([Q-022](../questions/Q-022-special-portal-role.md)) и дозапрос `listAuctionEvents` ([Q-020](../questions/Q-020-event-record-recovery.md)).

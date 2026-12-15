@@ -117,14 +117,20 @@
 
 ### 4.3. Запросы обычного чтения (`HTTPS GET`)
 
-- `listContracts` и `getContract` ([main.tsp](../integrations/platforms/schemas/main.tsp)) — чтение карточек и фактов исполнения договоров у `recording_operator` для ЛК участника и проверки расхождений ([NC-006#N12](../../concepts/nc-006-rating-reconciliation.md#N12), [PPT-rating-fact-traceability](../requirements/preproject/PPT-rating-fact-traceability.md));
-- `getOperatorDailyMetrics` — чтение суточного пакета сводных счётчиков оператора;
+- `listContracts`, `getContract`, `listContractEvents` (`?since_version=N`) и `getWinnerContractRefusal` ([main.tsp](../integrations/platforms/schemas/main.tsp)) — чтение карточек, отказов победителя и дозапрос пропущенных подписанных записей исполнения договоров у `recording_operator` ([NC-006#N12](../../concepts/nc-006-rating-reconciliation.md#N12), [PPT-rating-fact-traceability](../requirements/preproject/PPT-rating-fact-traceability.md), [Q-020](../questions/Q-020-event-record-recovery.md));
+- `getOperatorDailyMetrics` и `listRatingEvents` (`?since_version=N`) — чтение суточного пакета сводных счётчиков оператора и дозапрос пропущенных событий суточного цикла рейтинга;
 - `getDailyRatingTable` — чтение рассчитанной канонической таблицы результатов (у оператора при сверке и на `special_portal` для действующего итога);
 - `getDailyRatingReconciliation` и `getParticipantActiveRatings` — чтение протокола сверки дня и действующих баллов участника по кодам КТРУ.
 
 ---
 
-## 5. Открытые вопросы (сохраняют статус `open`, решением не закрываются)
+## 5. Граница закреплённого контракта, предложение спецпорталу и заготовки ([Q-022](../questions/Q-022-special-portal-role.md), [Q-028](../questions/Q-028-agreed-scope.md))
+
+- **Закреплено (идёт на подпись и в реализацию):** дневные события исполнения договоров (включая `WinnerRefusedContractEvent` с переходом права договора ко 2-му месту по [Q-024](../questions/Q-024-auction-after-result.md) и флаг `is_disputed`), явные раздельные счётчики `overall_counters` / `code_counters` до `02:00`, составной ключ потока `(entity_type, entity_id, sender)` для исключения коллизии 4 пакетов дня ([Q-020](../questions/Q-020-event-record-recovery.md)), сдача `table_sha256` + `result_table_url` до `04:00`, итог сверки к `06:00` и дозапрос записей `since_version`.
+- **Предложение владельцу `special_portal` (с fallback, [Q-022](../questions/Q-022-special-portal-role.md)):** публикация единого манифеста входного среза после `02:00` (`DailyRatingInputManifestLockedEvent`) — если портал не примет эту обязанность, операторы используют запасной вариант с жёстким cutoff `02:00` по подписанным пакетам и фиксированным буфером приёма.
+- **Заготовки до закрытия `Q-*`:** точная формула `K3` при `0` договоров, полуинтервалы и канонизация `SHA-256` (`Q-004`, `Q-011`), детали межплощадочного подписания договора (`Q-016`), часовой пояс и секунды отсечек (`Q-019`).
+
+## 6. Открытые вопросы (сохраняют статус `open`, решением не закрываются)
 
 | Открытый вопрос | Что остаётся нерешённым и параметризовано в схемах |
 |---|---|
@@ -143,8 +149,10 @@
 | EBIRJA | Не назначен | pending | — | — | Нет подтверждения |
 | Hayotbirja | Не назначен | pending | — | — | Нет подтверждения |
 | Cooperation | Не назначен | pending | — | — | Нет подтверждения |
+| Special Portal | Не назначен | pending | — | — | Добавлен по Q-022 |
 
 ## История версий
 
 - 2026-12-14: v1 подготовлена по поручению пользователя ([SRC-019](../../incoming/session/2026-12-14-rating-critique-and-exchange.md)) вместе с критическим разбором ночной сверки, сквозным руководством и TypeSpec-схемами.
 - 2026-12-14: v1 закреплена решением проекта (`agreed`, [SRC-020](../../incoming/session/2026-12-14-rfc-signoff-packs-and-audit.md)) и включена в [Пачку 4 на подпись операторам](signoff-packs.md). Все связанные вопросы `Q-*` оставлены `open`; позиции операторов — `pending`.
+- 2026-12-15: уточнено по [SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md): составной ключ потока `(entity_type, entity_id, sender)` и `event_id` + дозапрос записей `listContractEvents` / `listRatingEvents` ([Q-020](../questions/Q-020-event-record-recovery.md)), добавлен Special Portal и пометка fallback для манифеста `02:00` ([Q-022](../questions/Q-022-special-portal-role.md)), отказ победителя и переход ко 2-му месту закреплены в контуре договора ([Q-024](../questions/Q-024-auction-after-result.md)), добавлена разметка заготовок ([Q-028](../questions/Q-028-agreed-scope.md)).

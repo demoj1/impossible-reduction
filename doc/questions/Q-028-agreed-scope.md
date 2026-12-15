@@ -1,6 +1,6 @@
 # Q-028: Что в принятой модели v1 — решение, а что — заготовка под открытый вопрос
 
-Статус: open\
+Статус: closed\
 Создан: 2026-12-15\
 Кому адресован: проект (архитектурное решение — Дмитрий Дубина, [SRC-012](../../incoming/session/2026-12-10-normative-base-scope.md)); операторы — по мере подключения
 
@@ -30,16 +30,16 @@ RFC-007, RFC-008 и RFC-009 приняты целиком вместе со сх
 
 ## Предлагаемое решение
 
-Точный текст решения пока не подготовлен.
+Версия v1 (вариант 1): в принятых [RFC-007](../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../proposals/RFC-008-prequalification-long-short-list.md), [RFC-009](../proposals/RFC-009-contract-execution-and-nightly-rating.md) и [signoff-packs.md](../proposals/signoff-packs.md) явно разметить закреплённый контракт (идёт на подпись и в реализацию) и заготовки до закрытия открытых `Q-*` (необязательные до решения вопроса), а в TypeSpec пометить соответствующие команды и поля меткой `[ЗАГОТОВКА до Q-NNN]`.
 
 ## Решение проекта
 
-Не принято.
+Принято проектом — Дмитрий Дубина, 2026-12-15 ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)): вариант 1.
 
 ## Позиции операторов
 
-Версия решения: v1 (текст ещё не подготовлен).
-[Операторы](../participants.md) подключаются по мере работы; строка pending решению не мешает.
+Версия решения: v1.
+[Участники](../participants.md) подключаются по мере работы; строка pending решению не мешает.
 
 | Оператор | Представитель | Позиция | Версия | Дата | Основание / замечание |
 |---|---|---|---|---|---|
@@ -50,8 +50,9 @@ RFC-007, RFC-008 и RFC-009 приняты целиком вместе со сх
 
 ## Применение решения
 
-Пока не выполнено. Для closed нужны решение проекта и ссылки на обновлённые документы.
+Выполнено 2026-12-15: разметка добавлена в [RFC-007](../proposals/RFC-007-special-auction-state-commands-events.md), [RFC-008](../proposals/RFC-008-prequalification-long-short-list.md), [RFC-009](../proposals/RFC-009-contract-execution-and-nightly-rating.md), [signoff-packs.md](../proposals/signoff-packs.md) и TypeSpec-схемы (`auction.tsp`, `commands.tsp`, `events.tsp`, `prequalification-commands.tsp`, `main.tsp`).
 
 ## История версий и позиций
 
 - 2026-12-15: вопрос открыт по проверке модели v1 ([SRC-022](../../incoming/session/2026-12-15-model-review.md)).
+- 2026-12-15: принято решение проекта (v1, вариант 1) и применено — статус `closed` ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)).

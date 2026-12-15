@@ -37,7 +37,7 @@
 | **3. Договоры и ночной рейтинг `02/04/06`** | [contracts-and-rating.md](doc/model/contracts-and-rating.md) | [rating-and-execution-lifecycle.md](doc/integrations/platforms/rating-and-execution-lifecycle.md) | [schemas/README.md](doc/integrations/platforms/schemas/README.md) | [RFC-009](doc/proposals/RFC-009-contract-execution-and-nightly-rating.md) |
 
 Отдельно стоит посмотреть:
-- **[TypeSpec-схемы и автогенерируемые артефакты](doc/integrations/platforms/schemas/README.md)** — `35` HTTP-маршрутов и `211` схем (базовый провод — [RFC-010](doc/proposals/RFC-010-money-envelopes-and-actors.md), [RFC-011](doc/proposals/RFC-011-idempotency-header-and-state-version.md)); сразу готовы из коробки: [справочник API](doc/integrations/platforms/schemas/generated/api-reference.md), [OpenAPI 3.0](doc/integrations/platforms/schemas/generated/openapi.yaml), [JSON Schema](doc/integrations/platforms/schemas/generated/schemas.json) и [TypeScript-типы](doc/integrations/platforms/schemas/generated/types.ts).
+- **[TypeSpec-схемы и автогенерируемые артефакты](doc/integrations/platforms/schemas/README.md)** — `41` HTTP-маршрут и `212` схем (базовый провод — [RFC-010](doc/proposals/RFC-010-money-envelopes-and-actors.md), [RFC-011](doc/proposals/RFC-011-idempotency-header-and-state-version.md)); сразу готовы из коробки: [справочник API](doc/integrations/platforms/schemas/generated/api-reference.md), [OpenAPI 3.0](doc/integrations/platforms/schemas/generated/openapi.yaml), [JSON Schema](doc/integrations/platforms/schemas/generated/schemas.json) и [TypeScript-типы](doc/integrations/platforms/schemas/generated/types.ts).
 - **[Внешние интеграции и требования к источникам](doc/integrations/README.md)** — какие внешние гос. ИС и контуры нужны операторам в модели обмена и какие источники пока не определены нормой.
 - **[Обработка ошибок и сбоев по каждой команде](doc/integrations/platforms/error-handling.md)** — практический справочник для разработчиков: что ретраить, когда нельзя трогать задаток в РКП и как реагировать на каждый бизнес-отказ.
 - **[Сценарии проверки](doc/scenarios/README.md)** — разбор крайних случаев (исключение во время торгов, смена ведущего оператора, спорное расторжение, рассинхрон ночного рейтинга).
@@ -60,7 +60,7 @@
 make check
 ```
 
-Он проверяет все Markdown-ссылки и `#якоря` ([lychee.toml](lychee.toml)), форматирование и компиляцию TypeSpec (`tsp format --check`, `tsp compile --warn-as-error`), свежесть автогенерируемых файлов в `generated/` + строгую валидацию всех ```` ```json ```` примеров в `doc/` против TypeSpec-схем (`make check-generated`, обновление — `make generate`), валидность SVG, границы домов знаний и синхронность всех реестров ([Makefile](Makefile), [scripts/lint_repo.py](scripts/lint_repo.py)).
+Он проверяет все Markdown-ссылки и `#якоря` ([lychee.toml](lychee.toml)), форматирование и компиляцию TypeSpec (`tsp format --check`, `tsp compile --warn-as-error`), свежесть автогенерируемых файлов в `generated/` + строгую валидацию всех ```` ```json ```` примеров в `doc/` против TypeSpec-схем (`make check-generated`, обновление — `make generate`), валидность SVG, границы домов знаний, синхронность всех реестров ([Makefile](Makefile), [scripts/lint_repo.py](scripts/lint_repo.py)) и отсутствие секретов или утечек внутренностей площадок (`make check-security`, [.gitleaks.toml](.gitleaks.toml)).
 
 ### Установка окружения для `make check`
 

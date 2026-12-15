@@ -70,6 +70,7 @@ sequenceDiagram
 
 ```json
 {
+  "event_id": "evt-hb-auc-2026-000145-v1",
   "kind": "event",
   "type": "auction.announced",
   "schema_version": "1.0",
@@ -194,9 +195,9 @@ sequenceDiagram
 ### А. Основной поток — входящий вебхук (`receiveAuctionEvent`)
 
 1. Проверить `operator_signature` (`pkcs7_b64` отправителя) и убедиться, что `sender == payload.auction.master_operator` (другая площадка не может объявить себя мастером чужого `auction_id` — [ADR-007](../../adr/ADR-007-auction-master.md)).
-2. Проверить `state_version` по `entity_id` (в данном примере `1`):
+2. Проверить `state_version` по составному ключу потока `(entity_type, entity_id, sender)` (в данном примере `1`):
    - если `event.state_version <= local.state_version` → ничего не менять, вернуть `200 OK` (`WebhookAck { status: "stale_ignored" }`);
-   - если `event.state_version > local.state_version + 1` → пропуск события, догнать через операцию `getAuction` ([schemas/main.tsp](schemas/main.tsp)) и вернуть `200 OK` (`WebhookAck { status: "resync_triggered" }`).
+   - если `event.state_version > local.state_version + 1` → пропуск событий, дозапросить пропущенные подписанные записи через `listAuctionEvents` (`?since_version=<local>`, [schemas/main.tsp](schemas/main.tsp), [Q-020](../../questions/Q-020-event-record-recovery.md)) и вернуть `200 OK` (`WebhookAck { status: "resync_triggered" }`).
 3. Сохранить у себя индекс/проекцию `SpecialAuction` (`auction_id`, `master_operator = "hayotbirja"`, `state_version = 1`, `status = "announced"`), опубликовать объявление в своей витрине ([NC-008#N8](../../../concepts/nc-008-announcement.md#N8), [PPT-announcement-full-content](../../requirements/preproject/PPT-announcement-full-content.md)) и вернуть `200 OK` (`WebhookAck { status: "applied" }`).
 4. Получив `200 OK`, Мастер помечает доставку для `ebirja` завершённой. Если `ebirja` была недоступна или вернула `5xx`/`429`, воркер `outbox` Мастера продолжает ретраить тот же вебхук, не блокируя доставку в `uzex` и `cooperation`.
 
@@ -254,25 +255,26 @@ sequenceDiagram
     "participant": {
       "inn": "305112233",
       "source_operator": "ebirja",
-      "source_company_id": "eb-8891",
-      "branches": {},
-      "title": "MChJ TehnoServis Navoi",
+      "source_company_id": "eb-8841",
+      "branches": {
+        "gnk-code": "000"
+      },
+      "title": "MChJ PromAvtomatika Servis",
       "is_resident": true
     },
-    "participant_operator": "ebirja",
-    "shortlist_admission_ref": "sl-2027-305112233-72.20.10",
-    "collateral_lock_ref": "lock-ebirja-2026-000145-8891",
+    "shortlist_admission_ref": "portal:sl-2027-00891",
+    "collateral_lock_ref": "lock-ebirja-2026-000145-8841",
     "bid_amount": {
       "currency": "UZS",
-      "without_nds": 11000000000,
-      "with_nds": 12320000000,
-      "nds_amount": 1320000000,
+      "without_nds": 10500000000,
+      "with_nds": 11760000000,
+      "nds_amount": 1260000000,
       "nds_rate": 12
     },
     "expected_current_lowest_price": {
       "currency": "UZS",
-      "without_nds": 11500000000,
-      "with_nds": 11500000000,
+      "without_nds": 12000000000,
+      "with_nds": 12000000000,
       "nds_amount": null,
       "nds_rate": null
     },
@@ -371,6 +373,7 @@ sequenceDiagram
 
 ```json
 {
+  "event_id": "evt-hb-auc-2026-000145-v9",
   "kind": "event",
   "type": "auction.completed",
   "schema_version": "1.0",
@@ -395,18 +398,20 @@ sequenceDiagram
       "winner": {
         "inn": "305112233",
         "source_operator": "ebirja",
-        "source_company_id": "eb-8891",
-        "branches": {},
-        "title": "MChJ TehnoServis Navoi",
+        "source_company_id": "eb-8841",
+        "branches": {
+          "gnk-code": "000"
+        },
+        "title": "MChJ PromAvtomatika Servis",
         "is_resident": true
       },
       "winner_operator": "ebirja",
       "winning_bid_id": "bid-0004",
       "final_price": {
         "currency": "UZS",
-        "without_nds": 11000000000,
-        "with_nds": 12320000000,
-        "nds_amount": 1320000000,
+        "without_nds": 10500000000,
+        "with_nds": 11760000000,
+        "nds_amount": 1260000000,
         "nds_rate": 12
       },
       "runner_up": {
@@ -424,18 +429,20 @@ sequenceDiagram
           "participant": {
             "inn": "305112233",
             "source_operator": "ebirja",
-            "source_company_id": "eb-8891",
-            "branches": {},
-            "title": "MChJ TehnoServis Navoi",
+            "source_company_id": "eb-8841",
+            "branches": {
+              "gnk-code": "000"
+            },
+            "title": "MChJ PromAvtomatika Servis",
             "is_resident": true
           },
           "participant_operator": "ebirja",
           "best_bid_id": "bid-0004",
           "best_bid_amount": {
             "currency": "UZS",
-            "without_nds": 11000000000,
-            "with_nds": 12320000000,
-            "nds_amount": 1320000000,
+            "without_nds": 10500000000,
+            "with_nds": 11760000000,
+            "nds_amount": 1260000000,
             "nds_rate": 12
           },
           "is_winner": true,
@@ -456,8 +463,8 @@ sequenceDiagram
           "best_bid_id": "bid-0003",
           "best_bid_amount": {
             "currency": "UZS",
-            "without_nds": 11500000000,
-            "with_nds": 11500000000,
+            "without_nds": 12000000000,
+            "with_nds": 12000000000,
             "nds_amount": null,
             "nds_rate": null
           },

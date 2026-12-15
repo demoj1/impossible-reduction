@@ -1,6 +1,6 @@
 # Q-020: Обозначение записи события и восстановление пропущенных записей
 
-Статус: open\
+Статус: closed\
 Создан: 2026-12-15\
 Кому адресован: проект (архитектурное решение — Дмитрий Дубина, [SRC-012](../../incoming/session/2026-12-10-normative-base-scope.md)); операторы — по мере подключения
 
@@ -33,16 +33,16 @@
 
 ## Предлагаемое решение
 
-Точный текст решения пока не подготовлен.
+Версия v1 (вариант 2): в `EventEnvelope` и `PortalEventEnvelope` добавляется глобально уникальный идентификатор события `event_id` (`EventId`), ключ дедупликации и упорядочивания вебхуков становится составным `(entity_type, entity_id, sender)` + `state_version`, добавляются `HTTPS GET`-методы дозапроса пропущенных подписанных записей `?since_version=N` (`listAuctionEvents`, `listLongListEvents`, `listContractEvents`, `listRatingEvents`) и `getWinnerContractRefusal`, а `GET`-снимки сущностей несут подпись владельца. Хеш-цепочка (`prev_hash`) не вводится.
 
 ## Решение проекта
 
-Не принято.
+Принято проектом — Дмитрий Дубина, 2026-12-15 ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)): вариант 2.
 
 ## Позиции операторов
 
-Версия решения: v1 (текст ещё не подготовлен).
-[Операторы](../participants.md) подключаются по мере работы; строка pending решению не мешает.
+Версия решения: v1.
+[Участники](../participants.md) подключаются по мере работы; строка pending решению не мешает.
 
 | Оператор | Представитель | Позиция | Версия | Дата | Основание / замечание |
 |---|---|---|---|---|---|
@@ -53,8 +53,11 @@
 
 ## Применение решения
 
-Пока не выполнено. Для closed нужны решение проекта и ссылки на обновлённые документы.
+Выполнено 2026-12-15:
+- TypeSpec-схемы `v0.5`: [common.tsp](../integrations/platforms/schemas/common.tsp), [events.tsp](../integrations/platforms/schemas/events.tsp), [prequalification.tsp](../integrations/platforms/schemas/prequalification.tsp), [execution-and-rating.tsp](../integrations/platforms/schemas/execution-and-rating.tsp), [main.tsp](../integrations/platforms/schemas/main.tsp) и пересобранный `generated/`.
+- Обновлены [RFC-005 v2](../proposals/RFC-005-command-event-read.md), [RFC-006 v2](../proposals/RFC-006-https-webhooks.md), [RFC-011](../proposals/RFC-011-idempotency-header-and-state-version.md), [exchange.md](../integrations/platforms/exchange.md) и все три сквозных гайда с JSON-примерами.
 
 ## История версий и позиций
 
 - 2026-12-15: вопрос открыт по проверке модели v1 ([SRC-022](../../incoming/session/2026-12-15-model-review.md)).
+- 2026-12-15: принято решение проекта (v1, вариант 2) и применено в схемах, RFC и гайдах — статус `closed` ([SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)).

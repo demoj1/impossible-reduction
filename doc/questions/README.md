@@ -48,16 +48,16 @@
 | [Q-017 — Межоператорские расчёты](Q-017-interoperator-settlements.md) | open |
 | [Q-018 — Запись Long list в обмене после включения](Q-018-long-list-record-exchange.md) | open |
 | [Q-019 — Отсчёт сроков и времени в общем процессе](Q-019-time-and-deadlines.md) | open |
-| [Q-020 — Обозначение записи события и восстановление пропущенных записей](Q-020-event-record-recovery.md) | open |
-| [Q-021 — Какая редакция гарантий доставки действует](Q-021-delivery-guarantees-edition.md) | open |
-| [Q-022 — Специальный портал: наблюдатель или узел с обязанностями модели](Q-022-special-portal-role.md) | open |
-| [Q-023 — Равные условия участникам основного оператора и остальных](Q-023-equal-conditions-in-bidding.md) | open |
-| [Q-024 — Аукцион после подведения итогов](Q-024-auction-after-result.md) | open |
-| [Q-025 — Кому направляется сообщение об ошибке в записи Long list](Q-025-long-list-issue-route.md) | open |
-| [Q-026 — Оператор участника в аукционе и ведущий оператор](Q-026-participant-operator-vs-leading.md) | open |
-| [Q-027 — Какая сумма считается ценой: с НДС или без](Q-027-price-base-with-vat.md) | open |
-| [Q-028 — Что в принятой модели v1 решение, а что заготовка](Q-028-agreed-scope.md) | open |
+| [Q-020 — Обозначение записи события и восстановление пропущенных записей](Q-020-event-record-recovery.md) | **closed** — вариант 2 (2026-12-15, SRC-024) |
+| [Q-021 — Какая редакция гарантий доставки действует](Q-021-delivery-guarantees-edition.md) | **closed** — вариант 1 (2026-12-15, SRC-024) |
+| [Q-022 — Специальный портал: наблюдатель или узел с обязанностями модели](Q-022-special-portal-role.md) | **closed** — гибрид 2+3 (2026-12-15, SRC-024) |
+| [Q-023 — Равные условия участникам основного оператора и остальных](Q-023-equal-conditions-in-bidding.md) | **closed** — вариант 3 (2026-12-15, SRC-024) |
+| [Q-024 — Аукцион после подведения итогов](Q-024-auction-after-result.md) | **closed** — вариант 1 (2026-12-15, SRC-024) |
+| [Q-025 — Кому направляется сообщение об ошибке в записи Long list](Q-025-long-list-issue-route.md) | **closed** — вариант 1 (2026-12-15, SRC-024) |
+| [Q-026 — Оператор участника в аукционе и ведущий оператор](Q-026-participant-operator-vs-leading.md) | **closed** — вариант 3 (2026-12-15, SRC-024) |
+| [Q-027 — Какая сумма считается ценой: с НДС или без](Q-027-price-base-with-vat.md) | **closed** — вариант 1 (2026-12-15, SRC-024) |
+| [Q-028 — Что в принятой модели v1 решение, а что заготовка](Q-028-agreed-scope.md) | **closed** — вариант 1 (2026-12-15, SRC-024) |
 | [Q-029 — Чем подтверждены интеграции, названные проверенными](Q-029-integration-evidence.md) | **closed** — вариант 2 (2026-12-15, SRC-023) |
 | [Q-030 — Перечень оснований проверки участника в записи Long list](Q-030-article-36-grounds.md) | **closed** — вариант 1 (2026-12-15, SRC-023) |
 
-Решением проекта принят [Q-006](Q-006-admission-owner.md) (`agreed`, входит в [Пачку 2 на подпись операторам](../proposals/signoff-packs.md)), закрыты [Q-029](Q-029-integration-evidence.md) и [Q-030](Q-030-article-36-grounds.md) (`closed`, [SRC-023](../../incoming/session/2026-12-15-cleanup-and-q029-q030.md)); остальные 27 вопросов открыты (`open`). Вопросы Q-020–Q-030 открыты 2026-12-15 по [проверке модели v1](../research/exchange-model-v1-review.md) · по [SRC-022](../../incoming/session/2026-12-15-model-review.md). Операторы к работе пока не подключались: все позиции операторов — `pending`.
+Решением проекта принят [Q-006](Q-006-admission-owner.md) (`agreed`, входит в [Пачку 2 на подпись операторам](../proposals/signoff-packs.md)), закрыты все 11 вопросов ревью модели `v1` — [Q-020](Q-020-event-record-recovery.md)–[Q-030](Q-030-article-36-grounds.md) (`closed`, [SRC-023](../../incoming/session/2026-12-15-cleanup-and-q029-q030.md), [SRC-024](../../incoming/session/2026-12-15-q020-q028-decisions.md)); остальные 18 узких вопросов (`Q-001`–`Q-005`, `Q-007`–`Q-019`) остаются `open`. Все позиции внешних участников — `pending`.
