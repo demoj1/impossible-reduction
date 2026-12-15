@@ -14,7 +14,7 @@
 - [2. Подробное описание операций по контурам](#2-подробное-описание-операций-по-контурам)
 - [3. Каталог вебхук-событий](#3-каталог-вебхук-событий)
 - [4. Перечисления — статусы, коды отказов и роли (38)](#4-перечисления-статусы-коды-отказов-и-роли)
-- [5. Все модели данных (213)](#5-все-модели-данных)
+- [5. Все модели данных (214)](#5-все-модели-данных)
 
 <a id="1-сводная-таблица-http-операций"></a>
 ## 1. Сводная таблица HTTP-операций
@@ -746,7 +746,7 @@
 <a id="op-receiveauctionevent"></a>
 #### `receiveAuctionEvent` — `POST /v1/webhooks/auction-events`
 
-Входящий HTTPS-вебхук событий аукциона; дедупликация, порядок и обнаружение пропусков выполняются по составному ключу потока (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-011, Q-020).
+Входящий HTTPS-вебхук событий аукциона; дедупликация, порядок и обнаружение пропусков выполняются по единому ключу потока (entity_type, entity_id) и state_version без Idempotency-Key (ADR-006, RFC-011, Q-020, SRC-025).
 
 - **Интерфейс:** `OperatorEventWebhookApi` (`operationId: OperatorEventWebhookApi_receiveAuctionEvent`)
 - **Тело запроса (`application/json`):** [AnyAuctionEvent](#model-anyauctionevent)
@@ -760,7 +760,7 @@
 <a id="op-receiveexecutionevent"></a>
 #### `receiveExecutionEvent` — `POST /v1/webhooks/execution-events`
 
-Входящий HTTPS-вебхук событий исполнения договоров; дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-009, RFC-011, Q-020).
+Входящий HTTPS-вебхук событий исполнения договоров; дедупликация и порядок — по единому ключу потока (entity_type, entity_id) и state_version без Idempotency-Key (ADR-006, RFC-009, RFC-011, Q-020, SRC-025).
 
 - **Интерфейс:** `OperatorEventWebhookApi` (`operationId: OperatorEventWebhookApi_receiveExecutionEvent`)
 - **Тело запроса (`application/json`):** [AnyContractExecutionEvent](#model-anycontractexecutionevent)
@@ -774,7 +774,7 @@
 <a id="op-receiveprequalificationevent"></a>
 #### `receivePrequalificationEvent` — `POST /v1/webhooks/prequalification-events`
 
-Входящий HTTPS-вебхук событий предотбора (Long list, комиссия, Short list); дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-008, RFC-011, Q-020).
+Входящий HTTPS-вебхук событий предотбора (Long list, комиссия, Short list); дедупликация и порядок — по единому ключу потока (entity_type, entity_id) и state_version без Idempotency-Key — не ломается при смене ведущего оператора Long list (ADR-006, RFC-008, RFC-011, Q-020, SRC-025).
 
 - **Интерфейс:** `OperatorEventWebhookApi` (`operationId: OperatorEventWebhookApi_receivePrequalificationEvent`)
 - **Тело запроса (`application/json`):** [AnyPrequalificationEvent](#model-anyprequalificationevent)
@@ -788,7 +788,7 @@
 <a id="op-receiveratingevent"></a>
 #### `receiveRatingEvent` — `POST /v1/webhooks/rating-events`
 
-Входящий HTTPS-вебхук ночного цикла рейтинга (02:00, манифест, сверка 06:00); дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key — устраняет коллизию пакетов 4 операторов за одну дату (ADR-006, RFC-009, RFC-011, Q-020).
+Входящий HTTPS-вебхук ночного цикла рейтинга (02:00, манифест, сверка 06:00); дедупликация и порядок — по единому ключу потока (entity_type, entity_id) и state_version без Idempotency-Key, где пакеты 4 операторов имеют entity_id = <YYYY-MM-DD>:<operator> (ADR-006, RFC-009, RFC-011, Q-020, SRC-025).
 
 - **Интерфейс:** `OperatorEventWebhookApi` (`operationId: OperatorEventWebhookApi_receiveRatingEvent`)
 - **Тело запроса (`application/json`):** [AnyRatingEvent](#model-anyratingevent)
@@ -859,7 +859,7 @@
 
 | Модель | `type` | `entity_type` | `sender` | Описание |
 |---|---|---|---|---|
-| [DailyOperatorMetricsPublishedEvent](#model-dailyoperatormetricspublishedevent) | `rating.daily_metrics_published` | `rating_daily_metrics` | [OperatorCode](#model-operatorcode) | Событие оператора (до 02:00): опубликован пакет явных сводных счётчиков за последние 24 месяца. |
+| [DailyOperatorMetricsPublishedEvent](#model-dailyoperatormetricspublishedevent) | `rating.daily_metrics_published` | `rating_daily_metrics` | [OperatorCode](#model-operatorcode) | Событие оператора (до 02:00): опубликован пакет явных сводных счётчиков за последние 24 месяца; entity_id имеет формат <YYYY-MM-DD>:<operator> для единого ключа потока (entity_type, entity_id) без участия sender (SRC-025). |
 | [DailyRatingInputManifestLockedEvent](#model-dailyratinginputmanifestlockedevent) | `rating.input_manifest_locked` | `rating_day` | `"special_portal"` | Событие спецпортала (после 02:00): зафиксирован единый список 4 входных пакетов для всех операторов (свежие и fallback за вчера). |
 | [RatingReconciliationCompletedEvent](#model-ratingreconciliationcompletedevent) | `rating.reconciliation_completed` | `rating_day` | `"special_portal"` | Событие спецпортала (к 06:00): опубликован итог сверки контрольных сумм (4/4, большинство 3/4 или результаты предыдущего дня). |
 
@@ -999,7 +999,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1029,7 +1029,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1060,7 +1060,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1109,7 +1109,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1144,7 +1144,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1191,7 +1191,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1223,7 +1223,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1257,7 +1257,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1300,7 +1300,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1339,7 +1339,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1420,7 +1420,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1476,7 +1476,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"special_auction"` | да | — |
 | `entity_id` | [AuctionId](#model-auctionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1630,7 +1630,7 @@
 | `sender` | `"special_portal"` | да | — |
 | `entity_type` | `"commission_session"` | да | — |
 | `entity_id` | [CommissionSessionId](#model-commissionsessionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1735,7 +1735,7 @@
 | `sender` | `"special_portal"` | да | — |
 | `entity_type` | `"commission_session"` | да | — |
 | `entity_id` | [CommissionSessionId](#model-commissionsessionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1815,7 +1815,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"contract_record"` | да | — |
 | `entity_id` | [ContractId](#model-contractid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1849,7 +1849,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"contract_record"` | да | — |
 | `entity_id` | [ContractId](#model-contractid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1879,7 +1879,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"contract_record"` | да | — |
 | `entity_id` | [ContractId](#model-contractid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -1914,7 +1914,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"contract_record"` | да | — |
 | `entity_id` | [ContractId](#model-contractid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2041,7 +2041,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"contract_record"` | да | — |
 | `entity_id` | [ContractId](#model-contractid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2100,7 +2100,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"contract_record"` | да | — |
 | `entity_id` | [ContractId](#model-contractid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2131,7 +2131,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"contract_record"` | да | — |
 | `entity_id` | [ContractId](#model-contractid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2203,7 +2203,7 @@
 <a id="model-dailyoperatormetricspublishedevent"></a>
 ### `DailyOperatorMetricsPublishedEvent`
 
-Событие оператора (до 02:00): опубликован пакет явных сводных счётчиков за последние 24 месяца.
+Событие оператора (до 02:00): опубликован пакет явных сводных счётчиков за последние 24 месяца; entity_id имеет формат <YYYY-MM-DD>:<operator> для единого ключа потока (entity_type, entity_id) без участия sender (SRC-025).
 
 | Поле | Тип | Обяз. | Описание |
 |---|---|---|---|
@@ -2213,8 +2213,8 @@
 | `schema_version` | `"1.0"` | да | — |
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"rating_daily_metrics"` | да | — |
-| `entity_id` | [RatingDayId](#model-ratingdayid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `entity_id` | [RatingDailyMetricsId](#model-ratingdailymetricsid) | да | — |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2258,7 +2258,7 @@
 | `sender` | `"special_portal"` | да | — |
 | `entity_type` | `"rating_day"` | да | — |
 | `entity_id` | [RatingDayId](#model-ratingdayid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2330,7 +2330,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"contract_record"` | да | — |
 | `entity_id` | [ContractId](#model-contractid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2489,7 +2489,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"long_list_record"` | да | — |
 | `entity_id` | [LongListId](#model-longlistid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2519,7 +2519,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"long_list_record"` | да | — |
 | `entity_id` | [LongListId](#model-longlistid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2562,7 +2562,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"long_list_record"` | да | — |
 | `entity_id` | [LongListId](#model-longlistid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2631,7 +2631,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"long_list_record"` | да | — |
 | `entity_id` | [LongListId](#model-longlistid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2661,7 +2661,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"long_list_record"` | да | — |
 | `entity_id` | [LongListId](#model-longlistid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2699,7 +2699,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"long_list_record"` | да | — |
 | `entity_id` | [LongListId](#model-longlistid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -2973,6 +2973,13 @@
 | `participation_token` | `string` | да | Обезличенный идентификатор участия для сверки оператором своей ставки без раскрытия ИНН конкурентам. |
 | `disclosed_participant` | [OrganizationRef](#model-organizationref) | нет | Заполняется только после перехода аукциона в статус completed (NC-009#N14, NC-009#N15). |
 
+<a id="model-ratingdailymetricsid"></a>
+### `RatingDailyMetricsId`
+
+Глобально уникальный идентификатор суточного пакета сводных счётчиков конкретного оператора в формате <YYYY-MM-DD>:<operator> (например 2027-02-09:hayotbirja); позволяет вести единый ключ потока вебхуков (entity_type, entity_id) без участия sender (NC-006#N2, RFC-011, SRC-025).
+
+**Тип:** `string` (pattern: `^[0-9]{4}-[0-9]{2}-[0-9]{2}:(uzex|ebirja|hayotbirja|cooperation)$`)
+
 <a id="model-ratingdayid"></a>
 ### `RatingDayId`
 
@@ -3015,7 +3022,7 @@
 | `sender` | `"special_portal"` | да | — |
 | `entity_type` | `"rating_day"` | да | — |
 | `entity_id` | [RatingDayId](#model-ratingdayid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -3367,7 +3374,7 @@
 | `sender` | `"special_portal"` | да | — |
 | `entity_type` | `"short_list_admission"` | да | — |
 | `entity_id` | [ShortListAdmissionId](#model-shortlistadmissionid) | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |
@@ -3718,7 +3725,7 @@
 <a id="model-webhookack"></a>
 ### `WebhookAck`
 
-Подтверждение приёмки вебхук-события получателем по потоку (entity_type, entity_id, sender) и state_version (HTTP 200 OK, ADR-006, RFC-011, Q-020).
+Подтверждение приёмки вебхук-события получателем по потоку (entity_type, entity_id) и state_version (HTTP 200 OK, ADR-006, RFC-011, Q-020, SRC-025).
 
 | Поле | Тип | Обяз. | Описание |
 |---|---|---|---|
@@ -3765,7 +3772,7 @@
 | `sender` | [OperatorCode](#model-operatorcode) | да | — |
 | `entity_type` | `"contract_refusal"` | да | — |
 | `entity_id` | `string` | да | — |
-| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020). (>= 1) |
+| `state_version` | `integer (int64)` | да | Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025). (>= 1) |
 | `created_at` | `string (date-time)` | да | — |
 | `causation_id` | [IdempotencyKey](#model-idempotencykey) | нет | — |
 | `replaces_operation_id` | [EventId](#model-eventid) | нет | Ссылка на event_id исправляемой записи при исправлении новой записью (PPT-exchange-correction-link, Q-020). |

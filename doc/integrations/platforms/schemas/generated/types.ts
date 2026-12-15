@@ -74,7 +74,7 @@ export interface AuctionAnnouncedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -109,7 +109,7 @@ export interface AuctionAnnouncementUpdatedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -145,7 +145,7 @@ export interface AuctionBidAcceptedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -203,7 +203,7 @@ export interface AuctionBiddingExtendedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -243,7 +243,7 @@ export interface AuctionBiddingStartedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -293,7 +293,7 @@ export interface AuctionCancelledEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -330,7 +330,7 @@ export interface AuctionClosingStartedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -369,7 +369,7 @@ export interface AuctionCollateralStatusReportedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -415,7 +415,7 @@ export interface AuctionCompletedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -457,7 +457,7 @@ export interface AuctionFailedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -541,7 +541,7 @@ export interface AuctionPausedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -600,7 +600,7 @@ export interface AuctionResumedEvent {
   entity_type: "special_auction";
   entity_id: AuctionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -759,7 +759,7 @@ export interface CommissionDecisionPublishedEvent {
   entity_type: "commission_session";
   entity_id: CommissionSessionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -872,7 +872,7 @@ export interface CommissionSessionOpenedEvent {
   entity_type: "commission_session";
   entity_id: CommissionSessionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -958,7 +958,7 @@ export interface ContractCompletedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -997,7 +997,7 @@ export interface ContractConcludedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1032,7 +1032,7 @@ export interface ContractDisputeMarkedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1072,7 +1072,7 @@ export interface ContractDisputeResolvedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1200,7 +1200,7 @@ export interface ContractStageCompletedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1260,7 +1260,7 @@ export interface ContractTermExtendedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1296,7 +1296,7 @@ export interface ContractTerminatedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1377,7 +1377,7 @@ export interface DailyOperatorMetricsPackage {
 }
 
 /**
- * Событие оператора (до 02:00): опубликован пакет явных сводных счётчиков за последние 24 месяца.
+ * Событие оператора (до 02:00): опубликован пакет явных сводных счётчиков за последние 24 месяца; entity_id имеет формат <YYYY-MM-DD>:<operator> для единого ключа потока (entity_type, entity_id) без участия sender (SRC-025).
  */
 export interface DailyOperatorMetricsPublishedEvent {
   /**
@@ -1389,9 +1389,9 @@ export interface DailyOperatorMetricsPublishedEvent {
   schema_version: "1.0";
   sender: OperatorCode;
   entity_type: "rating_daily_metrics";
-  entity_id: RatingDayId;
+  entity_id: RatingDailyMetricsId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1441,7 +1441,7 @@ export interface DailyRatingInputManifestLockedEvent {
   entity_type: "rating_day";
   entity_id: RatingDayId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1514,7 +1514,7 @@ export interface ExecutionRecordErrorResolvedEvent {
   entity_type: "contract_record";
   entity_id: ContractId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1667,7 +1667,7 @@ export interface LongListIssueReportedEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1702,7 +1702,7 @@ export interface LongListIssueResolvedEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1751,7 +1751,7 @@ export interface LongListLeadingOperatorTransferredEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1833,7 +1833,7 @@ export interface LongListRecordPublishedEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1868,7 +1868,7 @@ export interface LongListRecordUpdatedEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -1909,7 +1909,7 @@ export interface LongListStatusChangedEvent {
   entity_type: "long_list_record";
   entity_id: LongListId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -2227,6 +2227,11 @@ export interface PublicBidEntry {
 }
 
 /**
+ * Глобально уникальный идентификатор суточного пакета сводных счётчиков конкретного оператора в формате <YYYY-MM-DD>:<operator> (например 2027-02-09:hayotbirja); позволяет вести единый ключ потока вебхуков (entity_type, entity_id) без участия sender (NC-006#N2, RFC-011, SRC-025).
+ */
+export type RatingDailyMetricsId = string;
+
+/**
  * Дата расчётного суточного цикла рейтинга в формате YYYY-MM-DD (NC-006#N2-N6, RFC-009, Q-019).
  */
 export type RatingDayId = string;
@@ -2261,7 +2266,7 @@ export interface RatingReconciliationCompletedEvent {
   entity_type: "rating_day";
   entity_id: RatingDayId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -2607,7 +2612,7 @@ export interface ShortListAdmissionUpdatedEvent {
   entity_type: "short_list_admission";
   entity_id: ShortListAdmissionId;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;
@@ -2952,7 +2957,7 @@ export interface SubmitTerminationExplanationResult {
 export type Tiyin = number;
 
 /**
- * Подтверждение приёмки вебхук-события получателем по потоку (entity_type, entity_id, sender) и state_version (HTTP 200 OK, ADR-006, RFC-011, Q-020).
+ * Подтверждение приёмки вебхук-события получателем по потоку (entity_type, entity_id) и state_version (HTTP 200 OK, ADR-006, RFC-011, Q-020, SRC-025).
  */
 export interface WebhookAck {
   receiver: ExchangeActorCode;
@@ -3010,7 +3015,7 @@ export interface WinnerRefusedContractEvent {
   entity_type: "contract_refusal";
   entity_id: string;
   /**
-   * Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).
+   * Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).
    */
   state_version: number;
   created_at: string;

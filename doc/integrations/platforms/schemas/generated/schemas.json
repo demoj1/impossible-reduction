@@ -266,7 +266,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -362,7 +362,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -462,7 +462,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -628,7 +628,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -748,7 +748,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -894,7 +894,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -1001,7 +1001,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -1121,7 +1121,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -1254,7 +1254,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -1379,7 +1379,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -1613,7 +1613,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -1798,7 +1798,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -2181,7 +2181,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -2482,7 +2482,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -2697,7 +2697,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -2810,7 +2810,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -2906,7 +2906,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -3028,7 +3028,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -3366,7 +3366,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -3536,7 +3536,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -3636,7 +3636,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -3884,13 +3884,13 @@
           ]
         },
         "entity_id": {
-          "$ref": "#/definitions/RatingDayId"
+          "$ref": "#/definitions/RatingDailyMetricsId"
         },
         "state_version": {
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -3914,7 +3914,7 @@
           "$ref": "#/definitions/DailyOperatorMetricsPublishedPayload"
         }
       },
-      "description": "Событие оператора (до 02:00): опубликован пакет явных сводных счётчиков за последние 24 месяца."
+      "description": "Событие оператора (до 02:00): опубликован пакет явных сводных счётчиков за последние 24 месяца; entity_id имеет формат <YYYY-MM-DD>:<operator> для единого ключа потока (entity_type, entity_id) без участия sender (SRC-025)."
     },
     "DailyOperatorMetricsPublishedPayload": {
       "type": "object",
@@ -4033,7 +4033,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -4197,7 +4197,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -4591,7 +4591,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -4687,7 +4687,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -4834,7 +4834,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -5074,7 +5074,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -5170,7 +5170,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -5279,7 +5279,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -6012,6 +6012,11 @@
       },
       "description": "Запись принятого ценового предложения: обезличена во время торгов и раскрыта после completed (NC-009#N7, NC-009#N14)."
     },
+    "RatingDailyMetricsId": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}:(uzex|ebirja|hayotbirja|cooperation)$",
+      "description": "Глобально уникальный идентификатор суточного пакета сводных счётчиков конкретного оператора в формате <YYYY-MM-DD>:<operator> (например 2027-02-09:hayotbirja); позволяет вести единый ключ потока вебхуков (entity_type, entity_id) без участия sender (NC-006#N2, RFC-011, SRC-025)."
+    },
     "RatingDayId": {
       "type": "string",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
@@ -6105,7 +6110,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -7131,7 +7136,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",
@@ -8175,7 +8180,7 @@
           "format": "date-time"
         }
       },
-      "description": "Подтверждение приёмки вебхук-события получателем по потоку (entity_type, entity_id, sender) и state_version (HTTP 200 OK, ADR-006, RFC-011, Q-020)."
+      "description": "Подтверждение приёмки вебхук-события получателем по потоку (entity_type, entity_id) и state_version (HTTP 200 OK, ADR-006, RFC-011, Q-020, SRC-025)."
     },
     "WinnerContractRefusalRecord": {
       "type": "object",
@@ -8294,7 +8299,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 1,
-          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020)."
+          "description": "Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025)."
         },
         "created_at": {
           "type": "string",

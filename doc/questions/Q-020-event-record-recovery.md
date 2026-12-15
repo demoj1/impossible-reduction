@@ -33,7 +33,7 @@
 
 ## Предлагаемое решение
 
-Версия v1 (вариант 2): в `EventEnvelope` и `PortalEventEnvelope` добавляется глобально уникальный идентификатор события `event_id` (`EventId`), ключ дедупликации и упорядочивания вебхуков становится составным `(entity_type, entity_id, sender)` + `state_version`, добавляются `HTTPS GET`-методы дозапроса пропущенных подписанных записей `?since_version=N` (`listAuctionEvents`, `listLongListEvents`, `listContractEvents`, `listRatingEvents`) и `getWinnerContractRefusal`, а `GET`-снимки сущностей несут подпись владельца. Хеш-цепочка (`prev_hash`) не вводится.
+Версия v1 (вариант 2): в `EventEnvelope` и `PortalEventEnvelope` добавляется глобально уникальный идентификатор события `event_id` (`EventId`), ключ дедупликации и упорядочивания вебхуков — единый `(entity_type, entity_id)` + `state_version` (у суточного пакета рейтинга `rating_daily_metrics` код оператора входит в `entity_id` как `<YYYY-MM-DD>:<operator>`, `RatingDailyMetricsId`, поэтому `sender` в ключе не нужен и смена ведущего оператора Long list не вызывает лишний resync · уточнение [SRC-025](../../incoming/session/2026-12-15-http-errors-branches-bidding-hash.md)), добавляются `HTTPS GET`-методы дозапроса пропущенных подписанных записей `?since_version=N` (`listAuctionEvents`, `listLongListEvents`, `listContractEvents`, `listRatingEvents`) и `getWinnerContractRefusal`, а `GET`-снимки сущностей несут подпись владельца. Хеш-цепочка (`prev_hash`) не вводится.
 
 ## Решение проекта
 

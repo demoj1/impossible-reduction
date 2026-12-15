@@ -194,12 +194,12 @@ model DailyOperatorMetricsPublishedPayload {
   package: DailyOperatorMetricsPackage;
 }
 
-@doc("Событие оператора (до 02:00): опубликован пакет явных сводных счётчиков за последние 24 месяца.")
+@doc("Событие оператора (до 02:00): опубликован пакет явных сводных счётчиков за последние 24 месяца; entity_id имеет формат <YYYY-MM-DD>:<operator> для единого ключа потока (entity_type, entity_id) без участия sender (SRC-025).")
 model DailyOperatorMetricsPublishedEvent is EventEnvelope<
   "rating.daily_metrics_published",
   DailyOperatorMetricsPublishedPayload,
   "rating_daily_metrics",
-  RatingDayId
+  RatingDailyMetricsId
 >;
 
 @doc("Полезная нагрузка события фиксации единого манифеста 4 входных пакетов дня сразу после 02:00 (NC-006#N10, PPT-reconciliation-common-input).")

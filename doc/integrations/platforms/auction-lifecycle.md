@@ -195,7 +195,7 @@ sequenceDiagram
 ### А. Основной поток — входящий вебхук (`receiveAuctionEvent`)
 
 1. Проверить `operator_signature` (`pkcs7_b64` отправителя) и убедиться, что `sender == payload.auction.master_operator` (другая площадка не может объявить себя мастером чужого `auction_id` — [ADR-007](../../adr/ADR-007-auction-master.md)).
-2. Проверить `state_version` по составному ключу потока `(entity_type, entity_id, sender)` (в данном примере `1`):
+2. Проверить `state_version` по единому ключу потока `(entity_type, entity_id)` (в данном примере `1`):
    - если `event.state_version <= local.state_version` → ничего не менять, вернуть `200 OK` (`WebhookAck { status: "stale_ignored" }`);
    - если `event.state_version > local.state_version + 1` → пропуск событий, дозапросить пропущенные подписанные записи через `listAuctionEvents` (`?since_version=<local>`, [schemas/main.tsp](schemas/main.tsp), [Q-020](../../questions/Q-020-event-record-recovery.md)) и вернуть `200 OK` (`WebhookAck { status: "resync_triggered" }`).
 3. Сохранить у себя индекс/проекцию `SpecialAuction` (`auction_id`, `master_operator = "hayotbirja"`, `state_version = 1`, `status = "announced"`), опубликовать объявление в своей витрине ([NC-008#N8](../../../concepts/nc-008-announcement.md#N8), [PPT-announcement-full-content](../../requirements/preproject/PPT-announcement-full-content.md)) и вернуть `200 OK` (`WebhookAck { status: "applied" }`).

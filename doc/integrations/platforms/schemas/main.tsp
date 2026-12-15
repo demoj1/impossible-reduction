@@ -489,7 +489,7 @@ interface SpecialPortalRatingCommandApi {
 @tag("Event Webhooks")
 @route("/v1/webhooks")
 interface OperatorEventWebhookApi {
-  @doc("Входящий HTTPS-вебхук событий аукциона; дедупликация, порядок и обнаружение пропусков выполняются по составному ключу потока (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-011, Q-020).")
+  @doc("Входящий HTTPS-вебхук событий аукциона; дедупликация, порядок и обнаружение пропусков выполняются по единому ключу потока (entity_type, entity_id) и state_version без Idempotency-Key (ADR-006, RFC-011, Q-020, SRC-025).")
   @route("/auction-events")
   @post
   receiveAuctionEvent(@body event: AnyAuctionEvent):
@@ -499,7 +499,7 @@ interface OperatorEventWebhookApi {
       }
     | StandardWebhookErrors;
 
-  @doc("Входящий HTTPS-вебхук событий предотбора (Long list, комиссия, Short list); дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-008, RFC-011, Q-020).")
+  @doc("Входящий HTTPS-вебхук событий предотбора (Long list, комиссия, Short list); дедупликация и порядок — по единому ключу потока (entity_type, entity_id) и state_version без Idempotency-Key — не ломается при смене ведущего оператора Long list (ADR-006, RFC-008, RFC-011, Q-020, SRC-025).")
   @route("/prequalification-events")
   @post
   receivePrequalificationEvent(@body event: AnyPrequalificationEvent):
@@ -509,7 +509,7 @@ interface OperatorEventWebhookApi {
       }
     | StandardWebhookErrors;
 
-  @doc("Входящий HTTPS-вебхук событий исполнения договоров; дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key (ADR-006, RFC-009, RFC-011, Q-020).")
+  @doc("Входящий HTTPS-вебхук событий исполнения договоров; дедупликация и порядок — по единому ключу потока (entity_type, entity_id) и state_version без Idempotency-Key (ADR-006, RFC-009, RFC-011, Q-020, SRC-025).")
   @route("/execution-events")
   @post
   receiveExecutionEvent(@body event: AnyContractExecutionEvent):
@@ -519,7 +519,7 @@ interface OperatorEventWebhookApi {
       }
     | StandardWebhookErrors;
 
-  @doc("Входящий HTTPS-вебхук ночного цикла рейтинга (02:00, манифест, сверка 06:00); дедупликация и порядок — по (entity_type, entity_id, sender) и state_version без Idempotency-Key — устраняет коллизию пакетов 4 операторов за одну дату (ADR-006, RFC-009, RFC-011, Q-020).")
+  @doc("Входящий HTTPS-вебхук ночного цикла рейтинга (02:00, манифест, сверка 06:00); дедупликация и порядок — по единому ключу потока (entity_type, entity_id) и state_version без Idempotency-Key, где пакеты 4 операторов имеют entity_id = <YYYY-MM-DD>:<operator> (ADR-006, RFC-009, RFC-011, Q-020, SRC-025).")
   @route("/rating-events")
   @post
   receiveRatingEvent(@body event: AnyRatingEvent):

@@ -137,7 +137,7 @@ sequenceDiagram
   "schema_version": "1.0",
   "sender": "hayotbirja",
   "entity_type": "rating_daily_metrics",
-  "entity_id": "2027-02-09",
+  "entity_id": "2027-02-09:hayotbirja",
   "state_version": 1,
   "created_at": "2027-02-08T20:45:00Z",
   "operator_signature": {

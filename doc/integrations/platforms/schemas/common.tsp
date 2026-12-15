@@ -41,6 +41,10 @@ scalar ContractId extends string;
 @pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 scalar RatingDayId extends string;
 
+@doc("Глобально уникальный идентификатор суточного пакета сводных счётчиков конкретного оператора в формате <YYYY-MM-DD>:<operator> (например 2027-02-09:hayotbirja); позволяет вести единый ключ потока вебхуков (entity_type, entity_id) без участия sender (NC-006#N2, RFC-011, SRC-025).")
+@pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}:(uzex|ebirja|hayotbirja|cooperation)$")
+scalar RatingDailyMetricsId extends string;
+
 @doc("Постоянный глобально уникальный ключ идемпотентности команды, передаваемый в HTTP-заголовке Idempotency-Key (ADR-008, RFC-011).")
 @minLength(8)
 scalar IdempotencyKey extends string;
@@ -201,7 +205,7 @@ model CommandEnvelope<
   payload: TPayload;
 }
 
-@doc("Единый конверт исходящего вебхук-события оператора поверх HTTPS POST; дубли, порядок и пропуски определяются составным ключом потока (entity_type, entity_id, sender) + state_version без HTTP-заголовка Idempotency-Key (ADR-006, RFC-011, Q-020).")
+@doc("Единый конверт исходящего вебхук-события оператора поверх HTTPS POST; дубли, порядок и пропуски определяются единым ключом потока (entity_type, entity_id) + state_version без HTTP-заголовка Idempotency-Key (ADR-006, RFC-011, Q-020, SRC-025).")
 model EventEnvelope<
   TType extends string,
   TPayload,
@@ -218,7 +222,7 @@ model EventEnvelope<
   entity_type: TEntityType;
   entity_id: TEntityId;
 
-  @doc("Монотонная версия состояния внутри потока (entity_type, entity_id, sender): 1, 2, 3... (RFC-011, Q-020).")
+  @doc("Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... — сохраняется непрерывно и при смене ведущего оператора Long list (RFC-011, Q-020, SRC-025).")
   @minValue(1)
   state_version: int64;
 
@@ -232,7 +236,7 @@ model EventEnvelope<
   payload: TPayload;
 }
 
-@doc("Конверт исходящего вебхук-события специального информационного портала поверх HTTPS POST; дубли, порядок и пропуски определяются составным ключом потока (entity_type, entity_id, sender) + state_version без Idempotency-Key (ADR-006, RFC-011, Q-006, Q-020).")
+@doc("Конверт исходящего вебхук-события специального информационного портала поверх HTTPS POST; дубли, порядок и пропуски определяются единым ключом потока (entity_type, entity_id) + state_version без Idempotency-Key (ADR-006, RFC-011, Q-006, Q-020, SRC-025).")
 model PortalEventEnvelope<
   TType extends string,
   TPayload,
@@ -249,7 +253,7 @@ model PortalEventEnvelope<
   entity_type: TEntityType;
   entity_id: TEntityId;
 
-  @doc("Монотонная версия состояния внутри потока (entity_type, entity_id, special_portal): 1, 2, 3... (RFC-011, Q-020).")
+  @doc("Монотонная версия состояния внутри потока (entity_type, entity_id): 1, 2, 3... (RFC-011, Q-020, SRC-025).")
   @minValue(1)
   state_version: int64;
 
@@ -281,7 +285,7 @@ model CommandResponse<TResult = unknown> {
   result: TResult;
 }
 
-@doc("Подтверждение приёмки вебхук-события получателем по потоку (entity_type, entity_id, sender) и state_version (HTTP 200 OK, ADR-006, RFC-011, Q-020).")
+@doc("Подтверждение приёмки вебхук-события получателем по потоку (entity_type, entity_id) и state_version (HTTP 200 OK, ADR-006, RFC-011, Q-020, SRC-025).")
 model WebhookAck {
   receiver: ExchangeActorCode;
   event_id: EventId;

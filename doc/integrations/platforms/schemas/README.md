@@ -34,9 +34,9 @@
 
 | Артефакт | Назначение |
 |---|---|
-| [generated/api-reference.md](generated/api-reference.md) | Полный человекочитаемый справочник всех `41` HTTP-операций, вебхук-событий, `38` перечислений и `213` моделей с кликабельными якорями |
+| [generated/api-reference.md](generated/api-reference.md) | Полный человекочитаемый справочник всех `41` HTTP-операций, вебхук-событий, `38` перечислений и `214` моделей с кликабельными якорями |
 | [generated/openapi.yaml](generated/openapi.yaml) | Готовая спецификация OpenAPI 3.0 (`v0.6.0`) — сразу для Swagger UI, Postman и генераторов клиентов/серверов (`openapi-generator`, `oapi-codegen`, `orval` и др.) |
-| [generated/schemas.json](generated/schemas.json) | Единый JSON Schema Draft-07 бандл всех `213` моделей для рантайм-валидации и автопроверки всех ```` ```json ```` примеров в `doc/` |
+| [generated/schemas.json](generated/schemas.json) | Единый JSON Schema Draft-07 бандл всех `214` моделей для рантайм-валидации и автопроверки всех ```` ```json ```` примеров в `doc/` |
 | [generated/types.ts](generated/types.ts) | Строгие TypeScript-интерфейсы, union-типы с JSDoc из `@doc` и типизированный каталог маршрутов `API_OPERATIONS` |
 
 ## Проверка компиляции, автогенерации и ссылок

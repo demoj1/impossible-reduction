@@ -25,7 +25,7 @@
 
 1. Межоператорский обмен выполняется напрямую по **HTTPS** без WebSocket и без центрального брокера.
 2. **Команды** отправляются синхронным `HTTPS POST` владельцу объекта с HTTP-заголовком `Idempotency-Key` (хранение ответа в `command_results` 30 дней, без `202` и без поллинга операций); при сетевом сбое, таймауте, `429` или `5xx` отправитель повторяет тот же `POST` с тем же `Idempotency-Key`.
-3. **События** рассылаются `HTTPS POST` (вебхуками) без `Idempotency-Key`: каждое событие несёт уникальный `event_id` и монотонный `state_version` внутри потока `(entity_type, entity_id, sender)` ([Q-020](../questions/Q-020-event-record-recovery.md)).
+3. **События** рассылаются `HTTPS POST` (вебхуками) без `Idempotency-Key`: каждое событие несёт уникальный `event_id` и монотонный `state_version` внутри потока `(entity_type, entity_id)` (у суточных пакетов рейтинга код оператора входит в `entity_id` как `<YYYY-MM-DD>:<operator>`, [Q-020](../questions/Q-020-event-record-recovery.md), [SRC-025](../../incoming/session/2026-12-15-http-errors-branches-bidding-hash.md)).
 4. **Чтение и восстановление** выполняются `HTTPS GET` без `Idempotency-Key`: дозапрос пропущенных подписанных записей по `since_version` и чтение подписанных снимков для быстрого старта.
 
 Это решение проекта по [порядку принятия решений](../participants.md), а не согласованная всеми операторами позиция; лист позиций участников ведётся только в [RFC-006](../proposals/RFC-006-https-webhooks.md).
