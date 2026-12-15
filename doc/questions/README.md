@@ -48,5 +48,16 @@
 | [Q-017 — Межоператорские расчёты](Q-017-interoperator-settlements.md) | open |
 | [Q-018 — Запись Long list в обмене после включения](Q-018-long-list-record-exchange.md) | open |
 | [Q-019 — Отсчёт сроков и времени в общем процессе](Q-019-time-and-deadlines.md) | open |
+| [Q-020 — Обозначение записи события и восстановление пропущенных записей](Q-020-event-record-recovery.md) | open |
+| [Q-021 — Какая редакция гарантий доставки действует](Q-021-delivery-guarantees-edition.md) | open |
+| [Q-022 — Специальный портал: наблюдатель или узел с обязанностями модели](Q-022-special-portal-role.md) | open |
+| [Q-023 — Равные условия участникам основного оператора и остальных](Q-023-equal-conditions-in-bidding.md) | open |
+| [Q-024 — Аукцион после подведения итогов](Q-024-auction-after-result.md) | open |
+| [Q-025 — Кому направляется сообщение об ошибке в записи Long list](Q-025-long-list-issue-route.md) | open |
+| [Q-026 — Оператор участника в аукционе и ведущий оператор](Q-026-participant-operator-vs-leading.md) | open |
+| [Q-027 — Какая сумма считается ценой: с НДС или без](Q-027-price-base-with-vat.md) | open |
+| [Q-028 — Что в принятой модели v1 решение, а что заготовка](Q-028-agreed-scope.md) | open |
+| [Q-029 — Чем подтверждены интеграции, названные проверенными](Q-029-integration-evidence.md) | open |
+| [Q-030 — Перечень оснований проверки участника в записи Long list](Q-030-article-36-grounds.md) | open |
 
-Решением проекта принят [Q-006](Q-006-admission-owner.md) (`agreed`, входит в [Пачку 2 на подпись операторам](../proposals/signoff-packs.md)); остальные 18 вопросов открыты (`open`). Операторы к работе пока не подключались: все позиции операторов — `pending`.
+Решением проекта принят [Q-006](Q-006-admission-owner.md) (`agreed`, входит в [Пачку 2 на подпись операторам](../proposals/signoff-packs.md)); остальные 29 вопросов открыты (`open`). Вопросы Q-020–Q-030 открыты 2026-12-15 по [проверке модели v1](../research/exchange-model-v1-review.md) · по [SRC-022](../../incoming/session/2026-12-15-model-review.md). Операторы к работе пока не подключались: все позиции операторов — `pending`.
